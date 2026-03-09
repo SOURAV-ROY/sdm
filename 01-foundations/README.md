@@ -6,130 +6,193 @@
 
 ## 1.1 How the Web Works
 
-When you type `https://google.com` in your browser, here's what happens:
+When you type `https://google.com` in your browser, a complex sequence of events is triggered to resolve the name and fetch the content.
 
-```
-[User Browser]
-     │
-     ▼ DNS Lookup
-[DNS Resolver] ──► [Root DNS] ──► [TLD DNS] ──► [Authoritative DNS]
-     │
-     ▼ Returns IP Address (142.250.80.46)
-[TCP Handshake + TLS]
-     │
-     ▼
-[Load Balancer]
-     │
-     ├──► [Web Server 1]
-     ├──► [Web Server 2]
-     └──► [Web Server 3]
+### System Architecture Flow
+
+```mermaid
+graph TD
+    A[User Browser] -->|DNS Lookup| B(DNS Resolver)
+    B --> C{Cache?}
+    C -->|No| D[Root DNS]
+    D --> E[TLD DNS]
+    E --> F[Authoritative DNS]
+    F --> B
+    B -->|IP Address| A
+    A -->|TCP + TLS| G[Load Balancer]
+    G --> H[Web Server 1]
+    G --> I[Web Server 2]
+    G --> J[Web Server 3]
 ```
 
 ### Flow Diagram: HTTP Request-Response Cycle
 
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Server
+    participant DB
+
+    Client->>Server: HTTP GET /page
+    Server->>DB: Query User Data
+    DB-->>Server: User Data Response
+    Server-->>Client: HTTP 200 OK + HTML/JSON
 ```
-Client                  Server
-  │                       │
-  │── HTTP GET /page ───►│
-  │                       │── Query DB
-  │                       │◄─ DB Response
-  │◄── HTTP 200 + HTML ──│
-  │                       │
+
+### 💻 JS Example: Basic Fetch
+
+Most web interactions start with a `fetch` request in JavaScript.
+
+```javascript
+// A simple client-side request
+async function getPageData() {
+  try {
+    const response = await fetch("https://api.example.com/data");
+    if (!response.ok) throw new Error("Network response was not ok");
+    const data = await response.json();
+    console.log("Success:", data);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+}
 ```
 
 ---
 
 ## 1.2 Load Balancing
 
-A Load Balancer distributes incoming traffic across multiple servers.
+A Load Balancer distributes incoming traffic across multiple servers to ensure high availability and reliability.
 
 ### Types of Load Balancing
 
-| Type | Description | Use Case |
-|------|-------------|----------|
-| Round Robin | Each server gets requests in turn | Equal server capacity |
-| Least Connections | Sends to least busy server | Varying request lengths |
-| IP Hash | Same client → same server | Session persistence |
-| Weighted | Powerful servers get more traffic | Mixed hardware |
+| Type                  | Description                       | Use Case                |
+| --------------------- | --------------------------------- | ----------------------- |
+| **Round Robin**       | Each server gets requests in turn | Equal server capacity   |
+| **Least Connections** | Sends to least busy server        | Varying request lengths |
+| **IP Hash**           | Same client → same server         | Session persistence     |
+| **Weighted**          | Powerful servers get more traffic | Mixed hardware          |
 
-### Flow Diagram: Load Balancer
+### Visualizing Load Distribution
 
+```mermaid
+graph LR
+    U[Users] --- LB{Load Balancer}
+    LB --> S1[Server 1]
+    LB --> S2[Server 2]
+    LB --> S3[Server 3]
+
+    style LB fill:#f9f,stroke:#333,stroke-width:4px
 ```
-                    ┌─────────────────┐
-  Requests ──────►  │  Load Balancer  │
-                    └────────┬────────┘
-                             │
-              ┌──────────────┼──────────────┐
-              ▼              ▼              ▼
-        ┌──────────┐  ┌──────────┐  ┌──────────┐
-        │ Server 1 │  │ Server 2 │  │ Server 3 │
-        └──────────┘  └──────────┘  └──────────┘
+
+### 💻 JS Example: Simplified Round Robin
+
+Here's how a basic round-robin algorithm looks in code:
+
+```javascript
+class LoadBalancer {
+  constructor(servers) {
+    this.servers = servers;
+    this.currentIndex = 0;
+  }
+
+  getNextServer() {
+    const server = this.servers[this.currentIndex];
+    // Rotate to next server, loop back to 0 if at end
+    this.currentIndex = (this.currentIndex + 1) % this.servers.length;
+    return server;
+  }
+}
+
+const lb = new LoadBalancer(["Server-A", "Server-B", "Server-C"]);
+console.log(lb.getNextServer()); // Server-A
+console.log(lb.getNextServer()); // Server-B
 ```
 
 ---
 
 ## 1.3 DNS — Domain Name System
 
-DNS translates human-readable domain names to IP addresses.
+DNS translates human-readable domain names (like `example.com`) to IP addresses.
 
 ### DNS Resolution Flow
 
-```
-User types: www.example.com
-       │
-       ▼
-[Browser Cache] ──── Found? Return IP ──────────────────────► Done
-       │ Not Found
-       ▼
-[OS Cache / hosts file] ── Found? ──────────────────────────► Done
-       │ Not Found
-       ▼
-[Recursive Resolver (ISP)]
-       │
-       ▼
-[Root Nameserver]  ──► Returns .com TLD server address
-       │
-       ▼
-[.com TLD Nameserver] ──► Returns example.com nameserver
-       │
-       ▼
-[Authoritative Nameserver for example.com] ──► Returns 93.184.216.34
-       │
-       ▼
-IP returned to browser ──► Connection established
+```mermaid
+graph TD
+    User((User Input)) --> Cache{Local Cache?}
+    Cache -- Yes --> Done((Browser Connects))
+    Cache -- No --> Resolver[Recursive Resolver / ISP]
+    Resolver --> Root[Root Nameserver]
+    Root --> TLD[.com TLD Server]
+    TLD --> Auth[Authoritative Server]
+    Auth --> Resolver
+    Resolver --> Done
 ```
 
 ---
 
 ## 1.4 CDN — Content Delivery Network
 
-CDNs cache static content (images, CSS, JS) at servers close to users globally.
+CDNs cache static content (images, CSS, JS) at servers close to users globally to reduce latency.
 
 ### CDN Flow Diagram
 
-```
-WITHOUT CDN:
-User (Tokyo) ─────────────────────────────► Origin (New York) 🐢 ~200ms
+```mermaid
+sequenceDiagram
+    participant User in Tokyo
+    participant Edge as CDN Edge (Tokyo)
+    participant Origin as Origin Server (NY)
 
-WITH CDN:
-User (Tokyo) ──► CDN Edge (Tokyo) ────────► Cache Hit! 🚀 ~5ms
-                      │ Cache Miss?
-                      └──────────────────► Origin (New York)
-                                           └──► Caches result for next user
+    User->>Edge: Request image.png
+    alt Cache Hit
+        Edge-->>User: Serve from Cache (5ms)
+    else Cache Miss
+        Edge->>Origin: Request from Origin
+        Origin-->>Edge: Full File (200ms)
+        Edge-->>User: Serve + Cache for next time
+    end
 ```
 
 ---
 
 ## 1.5 Proxies: Forward vs Reverse
 
-```
-FORWARD PROXY (client-side):
-[Client] ──► [Forward Proxy] ──► [Internet] ──► [Server]
-  Use cases: VPN, anonymity, content filtering
+> [!NOTE]
+> **Forward Proxy**: Protects/Hides the **Client**.
+> **Reverse Proxy**: Protects/Optimizes the **Server**.
 
-REVERSE PROXY (server-side):
-[Client] ──► [Internet] ──► [Reverse Proxy] ──► [Server]
-  Use cases: Load balancing, SSL termination, caching
+### Visual Comparison
+
+```mermaid
+graph LR
+    subgraph "Forward Proxy (Client Side)"
+    C1[Client] --> FP[Forward Proxy] --> I1[Internet] --> S1[Server]
+    end
+
+    subgraph "Reverse Proxy (Server Side)"
+    C2[Client] --> I2[Internet] --> RP[Reverse Proxy] --> S2[Server]
+    end
+```
+
+### 💻 JS Example: Reverse Proxy Logic (Node.js style)
+
+A reverse proxy usually intercepts requests and forwards them.
+
+```javascript
+const http = require("http");
+const httpProxy = require("http-proxy");
+
+const proxy = httpProxy.createProxyServer({});
+
+// A simple reverse proxy server
+http
+  .createServer((req, res) => {
+    // Logic to decide which server to forward to
+    const target = "http://localhost:8080";
+
+    console.log(`Forwarding request to: ${target}`);
+    proxy.web(req, res, { target });
+  })
+  .listen(3000);
 ```
 
 ---
@@ -137,11 +200,12 @@ REVERSE PROXY (server-side):
 ## 🧪 Practice Exercise
 
 **Design the networking layer for a simple blog:**
+
 - 1 million monthly readers
 - Static images + dynamic posts
 - Global audience
 
-**Hint:** Think about DNS → CDN → Load Balancer → Web Servers → Database
+**Hint:** Think about **DNS** → **CDN** → **Load Balancer** → **Web Servers** → **Database**.
 
 ---
 
