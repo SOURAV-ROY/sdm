@@ -6,146 +6,117 @@
 
 ## 5.1 Why Messaging Queues?
 
-```
-WITHOUT QUEUE (Synchronous):
-[Order Service] ──► [Email Service]      ← Email service down = order fails!
-               ──► [Inventory Service]   ← Inventory slow = order slow!
-               ──► [Payment Service]     ← All coupled, all blocking
+Messaging queues allow services to communicate asynchronously, improving reliability and performance.
 
-WITH QUEUE (Asynchronous):
-[Order Service] ──► [Message Queue] ──► [Email Service]     (processes when ready)
-                                    ──► [Inventory Service] (processes when ready)
-                                    ──► [Payment Service]   (processes when ready)
-```
+### Visualizing Asynchronous Decoupling
 
-**Benefits:**
-- Services are decoupled
-- Failures don't cascade
-- Can absorb traffic spikes (buffering)
-- Retry failed messages
+```mermaid
+graph LR
+    subgraph Sync [Synchronous - High Coupling]
+    O1[Order Svc] -->|Direct Call| E1[Email Svc]
+    O1 -->|Direct Call| I1[Inventory Svc]
+    end
+
+    subgraph Async [Asynchronous - Low Coupling]
+    O2[Order Svc] --> Q[Message Queue]
+    Q --> E2[Email Svc]
+    Q --> I2[Inventory Svc]
+    end
+```
 
 ---
 
-## 5.2 Message Queue vs Pub/Sub vs Event Streaming
+## 5.2 MQ vs Pub/Sub vs Streaming
 
-```
-MESSAGE QUEUE (Point-to-Point):
-Producer ──► [Queue] ──► Consumer
-  Message consumed once, by one consumer
-  Example: RabbitMQ, SQS, ActiveMQ
+| Pattern             | Description                           | Example Tools |
+| ------------------- | ------------------------------------- | ------------- |
+| **Message Queue**   | One-to-one; message consumed once     | RabbitMQ, SQS |
+| **Pub/Sub**         | One-to-many; broadcast to subscribers | Redis, SNS    |
+| **Event Streaming** | Retained logs; high throughput        | Apache Kafka  |
 
-PUB/SUB (Broadcast):
-Publisher ──► [Topic] ──► [Subscriber 1]
-                      ──► [Subscriber 2]
-                      ──► [Subscriber 3]
-  Each subscriber receives every message
-  Example: Google Pub/Sub, Redis Pub/Sub
+### 💻 JS Example: Simplified Pub/Sub Pattern
 
-EVENT STREAMING:
-Producer ──► [Log/Stream] ──► Consumer 1 (offset 100)
-                          ──► Consumer 2 (offset 85)
-                          ──► Consumer 3 (offset 100)
-  Messages retained; consumers track their own offset
-  Example: Apache Kafka, Kinesis
+Using the native Node.js `EventEmitter` to demonstrate subscriber logic.
+
+```javascript
+const EventEmitter = require("events");
+const orderTracker = new EventEmitter();
+
+// Subscriber 1: Email Notification
+orderTracker.on("order_created", (data) => {
+  console.log(`Sending email for order ${data.id}...`);
+});
+
+// Subscriber 2: Inventory Sync
+orderTracker.on("order_created", (data) => {
+  console.log(`Syncing inventory for items ${data.items.join(", ")}...`);
+});
+
+// Publisher
+orderTracker.emit("order_created", { id: 123, items: ["Laptop", "Mouse"] });
 ```
 
 ---
 
 ## 5.3 Apache Kafka Deep Dive
 
-Kafka is an **event streaming platform** — the backbone of modern data pipelines.
+Kafka is the backbone of high-performance event streaming.
 
-### Kafka Architecture
+### Kafka Architecture: Topics & Partitions
 
-```
-                    KAFKA CLUSTER
-┌─────────────────────────────────────────────────────┐
-│                                                     │
-│  Topic: "user-events"                               │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────┐  │
-│  │ Partition 0  │  │ Partition 1  │  │ Partition│  │
-│  │ [msg1][msg2] │  │ [msg3][msg4] │  │[msg5]... │  │
-│  └──────────────┘  └──────────────┘  └──────────┘  │
-│                                                     │
-└─────────────────────────────────────────────────────┘
-         ▲                              │
-    Producers                      Consumers
-  (App Servers)              (Analytics, Email, etc.)
-```
+```mermaid
+graph TD
+    subgraph Topic ["Topic: User-Actions"]
+    P0[Partition 0]
+    P1[Partition 1]
+    P2[Partition 2]
+    end
 
-### Kafka Key Concepts
-
-| Concept | Description |
-|---|---|
-| **Topic** | Category of messages (e.g., "orders", "clicks") |
-| **Partition** | Ordered, immutable log within a topic |
-| **Offset** | Position of message in a partition |
-| **Producer** | Writes messages to topics |
-| **Consumer** | Reads messages from topics |
-| **Consumer Group** | Group of consumers sharing partitions |
-| **Broker** | Kafka server |
-| **Zookeeper** | Manages broker metadata (being replaced by KRaft) |
-
-### Consumer Group — Parallel Processing
-
-```
-Topic "orders" — 3 Partitions:
-
-Consumer Group "payment-processors":
-  [Consumer 1] ◄── [Partition 0]
-  [Consumer 2] ◄── [Partition 1]
-  [Consumer 3] ◄── [Partition 2]
-  
-  3 consumers process in parallel!
-  Adding consumer > partitions = idle consumers
+    Prod[Producer] --> Topic
+    Topic --> CG[Consumer Group]
+    CG --> C1[Consumer 1]
+    CG --> C2[Consumer 2]
 ```
 
 ---
 
-## 5.4 Event-Driven Architecture Patterns
+## 5.4 Event-Driven Patterns
 
-### Saga Pattern (Distributed Transactions)
+### The Saga Pattern (Choreography)
 
-```
-Order Saga (Choreography):
+Used to handle distributed transactions across multiple microservices.
 
-[Order Created Event]
-       │
-       ▼
-[Payment Service] → PaymentProcessed Event
-                             │
-                             ▼
-                    [Inventory Service] → InventoryReserved Event
-                                                  │
-                                                  ▼
-                                         [Shipping Service] → OrderFulfilled
-                                         
-If Payment Fails:
-  [Payment Failed Event] ──► [Order Service cancels order]
-```
+```mermaid
+sequenceDiagram
+    participant Order
+    participant Payment
+    participant Inventory
 
-### CQRS — Command Query Responsibility Segregation
-
-```
-WRITE SIDE:            READ SIDE:
-[Commands]             [Queries]
-    │                      │
-    ▼                      ▼
-[Write DB]  ─── sync ──► [Read DB / View]
-(normalized)             (denormalized, optimized for reads)
+    Order->>Payment: Handle Payment
+    alt Success
+        Payment-->>Order: Payment Success
+        Order->>Inventory: Reserve Items
+        Inventory-->>Order: Success (Finish)
+    else Failure
+        Payment-->>Order: Payment Failed
+        Order->>Order: Mark Failed & Alert
+    end
 ```
 
----
+### 💻 JS Example: Conceptual Worker (Producer)
 
-## 5.5 Choosing the Right Tool
+```javascript
+// Generic producer logic (e.g., amqplib / RabbitMQ)
+async function publishOrder(orderData) {
+  const connection = await amqp.connect("amqp://localhost");
+  const channel = await connection.createChannel();
+  const queue = "orders";
 
-```
-Need simple task queue?          ──► RabbitMQ / SQS
-Need at-least-once delivery?     ──► Kafka / SQS
-Need exactly-once delivery?      ──► Kafka (transactions) / SQS FIFO
-Need real-time event stream?     ──► Kafka / Kinesis
-Need broadcast to many services? ──► Kafka / SNS / Google Pub/Sub
-Need delayed messages?           ──► RabbitMQ / SQS delay queues
+  await channel.assertQueue(queue);
+  channel.sendToQueue(queue, Buffer.from(JSON.stringify(orderData)));
+
+  console.log(" [x] Sent order to queue");
+}
 ```
 
 ---
