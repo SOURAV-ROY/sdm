@@ -6,22 +6,60 @@
 
 ## 2.1 Vertical vs Horizontal Scaling
 
-```
-VERTICAL SCALING (Scale Up)
-Before:  [Server: 4 CPU, 8GB RAM]
-After:   [Server: 32 CPU, 256GB RAM] ← Bigger machine, single point of failure
+### Visual Comparison
 
-HORIZONTAL SCALING (Scale Out)
-Before:  [Server 1]
-After:   [Server 1] [Server 2] [Server 3] [Server 4] ← More machines, distributed
+```mermaid
+graph TD
+    subgraph Vertical ["Vertical Scaling (Scale Up)"]
+    V[Server] --- V1[+ CPU/RAM]
+    end
+
+    subgraph Horizontal ["Horizontal Scaling (Scale Out)"]
+    H1[Server 1]
+    H2[Server 2]
+    H3[Server 3]
+    H4[Server 4]
+    end
 ```
 
-| | Vertical | Horizontal |
-|---|---|---|
-| **Cost** | Expensive hardware | Commodity servers |
-| **Limit** | Hardware ceiling | Nearly unlimited |
-| **Fault Tolerance** | Single point of failure | Redundant |
-| **Complexity** | Simple | Requires coordination |
+|                     | Vertical                | Horizontal            |
+| ------------------- | ----------------------- | --------------------- |
+| **Cost**            | Expensive hardware      | Commodity servers     |
+| **Limit**           | Hardware ceiling        | Nearly unlimited      |
+| **Fault Tolerance** | Single point of failure | Redundant             |
+| **Complexity**      | Simple                  | Requires coordination |
+
+### 💻 JS Example: Horizontal Scaling with Node.js Cluster
+
+In Node.js, you can scale horizontally across multiple CPU cores on a single machine using the `cluster` module.
+
+```javascript
+const cluster = require("cluster");
+const http = require("http");
+const numCPUs = require("os").cpus().length;
+
+if (cluster.isMaster) {
+  console.log(`Master ${process.pid} is running`);
+
+  // Fork workers for each CPU core
+  for (let i = 0; i < numCPUs; i++) {
+    cluster.fork();
+  }
+
+  cluster.on("exit", (worker) => {
+    console.log(`worker ${worker.process.pid} died. Respawning...`);
+    cluster.fork();
+  });
+} else {
+  // Workers can share any TCP connection
+  http
+    .createServer((req, res) => {
+      res.writeHead(200);
+      res.end("Hello from scaled server!\n");
+    })
+    .listen(8000);
+}
+```
 
 ---
 
@@ -29,93 +67,94 @@ After:   [Server 1] [Server 2] [Server 3] [Server 4] ← More machines, distribu
 
 > A distributed system can only guarantee **2 out of 3** properties simultaneously.
 
-```
-          Consistency
-              /\
-             /  \
-            /    \
-           /  ??  \
-          /________\
-   Availability    Partition Tolerance
+```mermaid
+graph TD
+    C(Consistency) --- A(Availability)
+    A --- P(Partition Tolerance)
+    P --- C
+
+    node_CP(CP: MongoDB, HBase) .-> P
+    node_CP .-> C
+
+    node_AP(AP: DynamoDB, Cassandra) .-> A
+    node_AP .-> P
+
+    node_CA(CA: MySQL, Postgres) .-> C
+    node_CA .-> A
 ```
 
-| System Type | Guarantees | Examples |
-|---|---|---|
-| **CP** (Consistent + Partition Tolerant) | Always returns correct data, may be unavailable | HBase, Zookeeper, MongoDB |
-| **AP** (Available + Partition Tolerant) | Always responds, may return stale data | Cassandra, CouchDB, DynamoDB |
-| **CA** (Consistent + Available) | Works on single node only (no partitions!) | Traditional RDBMS (MySQL, Postgres) |
-
-### Real-World Example
-
-```
-Banking System (needs CP):
-  User asks: "What's my balance?"
-  System: Returns error if network split → better than returning wrong amount ✓
-
-Social Media Feed (needs AP):
-  User asks: "Show my feed"
-  System: Returns slightly stale data → better than showing nothing ✓
-```
+| System Type | Guarantees                             | Example Scenario                                                                |
+| ----------- | -------------------------------------- | ------------------------------------------------------------------------------- |
+| **CP**      | Correct data, may be unavailable       | **Banking**: Reject transaction if network split to avoid double spending.      |
+| **AP**      | Always responds, may return stale data | **Social Media**: Show old feed rather than an error page.                      |
+| **CA**      | Consistent + Available                 | **Local DB**: High reliability on a single machine, but fails on network split. |
 
 ---
 
 ## 2.3 Consistency Models
 
+### Eventual vs Strong Consistency
+
+```mermaid
+sequenceDiagram
+    participant W as Write
+    participant N1 as Node 1 (Primary)
+    participant N2 as Node 2 (Replica)
+    participant R as Read
+
+    W->>N1: Update Value to 100
+    Note over N1,N2: Replication Lag...
+    R->>N2: Get Value
+    N2-->>R: 95 (Stale!)
+    N1->>N2: Update Sync
+    R->>N2: Get Value
+    N2-->>R: 100 (Correct)
 ```
-STRONG CONSISTENCY
-  Write ──► [All nodes updated] ──► Read returns latest value
-  Example: Bank transfers
 
-EVENTUAL CONSISTENCY
-  Write ──► [Primary updated] ──► Propagates to replicas over time
-  Read may return stale data temporarily
-  Example: DNS propagation, Social media likes
+### 💻 JS Example: Handling Eventual Consistency
 
-CAUSAL CONSISTENCY
-  Causally related events are seen in order by all
-  Example: Comment replies must appear after the comment
+When dealing with eventual consistency, clients often need to retry or "poll" for the latest state.
+
+```javascript
+async function getConsistentData(id, expectedValue, retries = 3) {
+  for (let i = 0; i < retries; i++) {
+    const data = await fetch(`/api/data/${id}`).then((r) => r.json());
+    if (data.value === expectedValue) return data;
+
+    console.log(`Stale data detected, retry ${i + 1}...`);
+    await new Promise((resolve) => setTimeout(resolve, 1000)); // Wait 1s
+  }
+  throw new Error("Failed to reach consistency");
+}
 ```
 
 ---
 
 ## 2.4 How to Scale: Step by Step
 
-### Stage 1: Single Server (0 → 1K users)
-```
-[Users] ──► [Single Server (App + DB)]
-```
+### The 5-Stage Journey
 
-### Stage 2: Separate DB (1K → 10K users)
-```
-[Users] ──► [App Server] ──► [Database Server]
-```
+```mermaid
+graph TD
+    subgraph S1 [Stage 1: Single Server]
+    A1[App + DB]
+    end
 
-### Stage 3: Add Cache (10K → 100K users)
-```
-[Users] ──► [App Server] ──► [Cache (Redis)]
-                           └──► [Database] (cache miss only)
-```
+    subgraph S2 [Stage 2: Separate DB]
+    A2[App Server] --> D2[(Database Server)]
+    end
 
-### Stage 4: Load Balancer + Multiple App Servers (100K → 1M users)
-```
-[Users] ──► [Load Balancer]
-                 ├──► [App Server 1]
-                 ├──► [App Server 2] ──► [Cache Cluster]
-                 └──► [App Server 3]          └──► [DB Primary]
-                                                    └──► [DB Replica 1]
-                                                    └──► [DB Replica 2]
-```
+    subgraph S3 [Stage 3: Add Cache]
+    A3[App Server] --> C3[(Redis Cache)]
+    A3 --> D3[(Database)]
+    end
 
-### Stage 5: Multi-Region (1M → 100M users)
-```
-        ┌──────────────── Global DNS (GeoDNS) ─────────────────┐
-        │                                                        │
-        ▼                                                        ▼
-[US-East Region]                                        [EU-West Region]
-  Load Balancer                                           Load Balancer
-  App Servers                                             App Servers
-  Cache                                                   Cache
-  DB Primary ◄──────── Async Replication ────────────► DB Primary
+    subgraph S4 [Stage 4: Load Balancer + Scaling]
+    LB4{LB} --> AS1[App 1]
+    LB4 --> AS2[App 2]
+    AS1 & AS2 --> D4_P[(DB Primary)]
+    D4_P --> D4_R[(DB Replica)]
+    end
 ```
 
 ---
@@ -124,17 +163,31 @@ CAUSAL CONSISTENCY
 
 Protects your system from being overwhelmed by too many requests.
 
-```
-[Client] ──► [Rate Limiter] ──► [API Server]
-               │
-               ├── Token Bucket: allows bursts
-               ├── Leaky Bucket: smooth output rate
-               ├── Fixed Window: 100 req/min
-               └── Sliding Window: more precise
+### 💻 JS Example: Basic Token Bucket Implementation
 
-Response when limit exceeded:
-  HTTP 429 Too Many Requests
-  Retry-After: 60 (seconds)
+A conceptual look at how a rate limiter might track requests in memory.
+
+```javascript
+class RateLimiter {
+  constructor(limit, windowMs) {
+    this.limit = limit;
+    this.requests = new Map(); // Store counts per IP
+  }
+
+  isAllowed(ip) {
+    const now = Date.now();
+    const count = this.requests.get(ip) || 0;
+
+    if (count >= this.limit) {
+      return false; // Rate limit exceeded
+    }
+
+    this.requests.set(ip, count + 1);
+    // Reset limit after window expires
+    setTimeout(() => this.requests.delete(ip), 60000);
+    return true;
+  }
+}
 ```
 
 ---
