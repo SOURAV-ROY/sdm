@@ -6,160 +6,130 @@
 
 ## 4.1 What is Caching?
 
-Store frequently-accessed data in a fast layer to avoid slow recomputation or database hits.
+Caching involves storing frequently-accessed data in a fast access layer to reduce latency and database load.
 
+### Visualizing Cache Speed Improvement
+
+```mermaid
+graph LR
+    User((User)) --> App[App Server]
+    App -->|Hit <1ms| Cache[(Redis Cache)]
+    App -->|Miss 50ms| DB[(Database)]
+    Cache -.->|Store| DB
 ```
-WITHOUT CACHE:
-Request ──► App Server ──► Database (5-50ms) ──► Response
-
-WITH CACHE:
-Request ──► App Server ──► Cache (Redis) (< 1ms) ──► Response
-                               │ Cache Miss
-                               └──► Database ──► Store in Cache ──► Response
-```
-
-**Cache Hit Ratio** = Cache Hits / Total Requests
-- Good: > 80%
-- Great: > 95%
 
 ---
 
-## 4.2 Cache Levels
+## 4.2 Caching Layers
 
-```
-L1: CPU Cache       ~1ns       Tiny, per-core
-L2: CPU Cache       ~4ns       Slightly larger
-L3: CPU Cache       ~40ns      Shared across cores
-RAM                 ~100ns     Application memory
-Disk (SSD)          ~100μs
-Remote Cache (Redis)~1ms       Network hop
-Database            ~5-50ms    Disk I/O + query
-```
+Caching can happen at multiple levels in a modern system.
 
-### Where Caching Lives in Architecture
-
-```
-[Browser Cache]
-      │
-      ▼
-[CDN Cache] ← Static assets (JS, CSS, images)
-      │
-      ▼
-[Load Balancer Cache]
-      │
-      ▼
-[Application Cache (in-memory)]
-      │
-      ▼
-[Distributed Cache (Redis/Memcached)]
-      │
-      ▼
-[Database Query Cache]
-      │
-      ▼
-[Database]
+```mermaid
+graph TD
+    B[Browser Cache] --> CDN[CDN Cache]
+    CDN --> LB[Load Balancer Cache]
+    LB --> App[Application Cache]
+    App --> DC[Distributed Cache: Redis]
+    DC --> DB[Database Cache]
 ```
 
 ---
 
 ## 4.3 Cache Writing Strategies
 
-### Cache-Aside (Lazy Loading) — Most Common
+### Cache-Aside (Lazy Loading)
 
-```
-READ:
-App ──► Cache? ──► Hit: Return data ✓
-              └──► Miss: Query DB ──► Write to Cache ──► Return data
+The application is responsible for reading from and writing to the cache.
 
-WRITE:
-App ──► Write to DB ──► Invalidate Cache entry
+```mermaid
+sequenceDiagram
+    participant App
+    participant Cache
+    participant DB
+
+    App->>Cache: Get Key
+    alt Cache Hit
+        Cache-->>App: Return Data
+    else Cache Miss
+        Cache-->>App: NULL
+        App->>DB: Query Data
+        DB-->>App: Data
+        App->>Cache: Set Key (with TTL)
+    end
 ```
-✅ Only caches what's needed
-❌ Cache miss causes 3 trips; possible stale data
+
+### 💻 JS Example: Cache-Aside Pattern
+
+```javascript
+async function getUserWithCache(userId) {
+  const cacheKey = `user:${userId}`;
+
+  // 1. Try to get from cache
+  const cachedUser = await redis.get(cacheKey);
+  if (cachedUser) {
+    console.log("Cache Hit!");
+    return JSON.parse(cachedUser);
+  }
+
+  // 2. If miss, get from database
+  console.log("Cache Miss, querying DB...");
+  const user = await db.users.findById(userId);
+
+  // 3. Store in cache for next time (with 1 hour TTL)
+  if (user) {
+    await redis.setex(cacheKey, 3600, JSON.stringify(user));
+  }
+
+  return user;
+}
+```
 
 ---
 
-### Write-Through
-
-```
-WRITE:
-App ──► Write to Cache ──► Write to DB (synchronous)
-READ:
-App ──► Cache (always up to date)
-```
-✅ Cache always in sync with DB
-❌ Every write has latency penalty; cache may store unused data
-
----
-
-### Write-Back (Write-Behind)
-
-```
-WRITE:
-App ──► Write to Cache ──► Return immediately (async write to DB later)
-```
-✅ Very fast writes
-❌ Risk of data loss if cache crashes before DB write
-
----
-
-## 4.4 Cache Eviction Policies
-
-When cache is full, which item to remove?
-
-| Policy | Description | Best For |
-|---|---|---|
-| **LRU** (Least Recently Used) | Remove item not accessed longest | General purpose |
-| **LFU** (Least Frequently Used) | Remove least popular item | Popularity-based access |
-| **FIFO** | Remove oldest item | Simple queues |
-| **TTL** (Time to Live) | Remove after X seconds | Session tokens, rate limits |
-| **Random** | Remove random item | When order doesn't matter |
-
----
-
-## 4.5 Cache Pitfalls
+## 4.4 Cache Pitfalls
 
 ### Cache Stampede (Thundering Herd)
-```
-Problem:
-  Popular cache entry expires ──► 10,000 requests all hit DB simultaneously!
 
-Solution:
-  1. Probabilistic Early Expiration (refresh before it expires)
-  2. Mutex Lock (only 1 request fetches, others wait)
-  3. Background refresh job
-```
+When a popular key expires, thousands of concurrent requests might hit the database at once.
 
-### Cache Penetration
-```
-Problem:
-  Attacker requests key that NEVER exists ──► Always bypasses cache ──► DB overloaded
-
-Solution:
-  Cache null results ("key=null, TTL=60s")
-  Use Bloom Filter to check if key could possibly exist
+```mermaid
+graph TD
+    E((Key Expires)) --> R1[Req 1]
+    E --> R2[Req 2]
+    E --> R3[Req N]
+    R1 & R2 & R3 --> DB[(Database Overload!)]
 ```
 
-### Cache Avalanche
-```
-Problem:
-  Many cache entries expire at the same time ──► DB avalanche!
+### 🛠️ Solution: Mutex Locking (JS Logic)
 
-Solution:
-  Add random jitter to TTLs (TTL = base_ttl + random(0, 300))
+```javascript
+async function getWithLock(key) {
+  let val = await redis.get(key);
+  if (!val) {
+    // Acquire a simple lock (or wait for one)
+    if (await acquireLock(key)) {
+      val = await db.fetch(key);
+      await redis.set(key, val);
+      await releaseLock(key);
+    } else {
+      // Wait and retry
+      return getWithLock(key);
+    }
+  }
+  return val;
+}
 ```
 
 ---
 
-## 4.6 Redis vs Memcached
+## 4.5 Redis vs Memcached
 
-| | Redis | Memcached |
-|---|---|---|
-| Data structures | Strings, Lists, Sets, Hashes, Sorted Sets | Strings only |
-| Persistence | Yes (RDB, AOF) | No |
-| Replication | Yes | No |
-| Pub/Sub | Yes | No |
-| Use cases | Sessions, leaderboards, queues, pub-sub | Simple caching |
+| Feature         | Redis                          | Memcached           |
+| --------------- | ------------------------------ | ------------------- |
+| **Data Types**  | Complex (Lists, Sets, Hashes)  | Strings only        |
+| **Persistence** | Yes (optional)                 | No (In-memory only) |
+| **Replication** | Yes (Primary-Replica)          | No                  |
+| **Best For**    | Leaderboards, Pub/Sub, Objects | Simple Page Caching |
 
 ---
 
