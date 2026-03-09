@@ -6,168 +6,134 @@
 
 ## 3.1 SQL vs NoSQL
 
+### Comparison at a Glance
+
+| Feature          | SQL (Relational)      | NoSQL (Non-Relational)      |
+| ---------------- | --------------------- | --------------------------- |
+| **Structure**    | Tables (Rows/Columns) | Documents, Key-Value, Graph |
+| **Schema**       | Fixed / Predefined    | Flexible / Dynamic          |
+| **Scaling**      | Vertical (mostly)     | Horizontal (natively)       |
+| **Transactions** | ACID (Strong)         | BASE (Soft)                 |
+
+### 💻 JS Example: Query Styles
+
+Compare how you fetch a user in different worlds:
+
+```javascript
+// SQL (e.g., using pg or mysql2)
+const [rows] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
+
+// NoSQL (e.g., using Mongoose/MongoDB)
+const user = await User.findOne({ email: email });
 ```
-SQL (Relational)                    NoSQL (Non-Relational)
-─────────────────                   ──────────────────────
-Tables with rows/columns            Documents, Key-Value, Graph, Column
-Fixed schema                        Flexible/dynamic schema
-ACID transactions                   BASE (Basically Available, Soft state)
-Great for complex queries           Great for scale & flexibility
-Examples: MySQL, PostgreSQL         Examples: MongoDB, Cassandra, Redis
-```
-
-### When to Use SQL
-
-- Financial transactions (orders, payments)
-- User accounts and auth
-- Reporting and analytics with JOINs
-- Data with clear relationships
-
-### When to Use NoSQL
-
-- User-generated content (tweets, posts)
-- Product catalogs with varying attributes
-- Real-time leaderboards (Redis)
-- High-write workloads (Cassandra)
-- Recommendation graphs (Neo4j)
 
 ---
 
 ## 3.2 Database Replication
 
-Replication = copies of the same data on multiple servers.
+Replication ensures you have multiple copies of data for high availability and read scalability.
 
-### Primary-Replica (Master-Slave) Replication
+### Primary-Replica (Master-Slave)
 
+```mermaid
+graph TD
+    User((Client)) -->|Write| P[(Primary DB)]
+    P -->|Sync/Async Sync| R1[(Replica 1)]
+    P -->|Sync/Async Sync| R2[(Replica 2)]
+    User -->|Read Queries| R1
+    User -->|Read Queries| R2
+
+    style P fill:#f96,stroke:#333,stroke-width:2px
 ```
-          WRITES
-            │
-            ▼
-      [Primary DB] ──── synchronous/async replication ────►
-            │                                          [Replica 1]
-            │                                          [Replica 2]
-            │                                          [Replica 3]
-          READS ─────────────────────────────────────────────►
-                                                       (all replicas handle reads)
-```
-
-**Benefits:**
-- Read scalability (distribute reads)
-- High availability (replica takes over if primary fails)
-- Data backup
-
-**Problem:** If primary fails, a replica must be promoted. Some data may be lost (replication lag).
-
-### Multi-Primary Replication
-
-```
-[Primary 1] ◄──────────────► [Primary 2]
-     │     both accept writes      │
-     ▼                             ▼
-[Replicas]                    [Replicas]
-```
-
-**Problem:** Write conflicts (same record updated simultaneously on both primaries).
 
 ---
 
 ## 3.3 Database Sharding (Partitioning)
 
-When a single database can't handle the data — split it horizontally.
+Sharding splits a large dataset across multiple database instances horizontally.
 
-```
-WITHOUT SHARDING:
-[All Users A-Z] ──► [Single DB] ← overwhelmed!
+### Horizontal Split
 
-WITH SHARDING:
-[Users A-H] ──► [Shard 1 DB]
-[Users I-P] ──► [Shard 2 DB]
-[Users Q-Z] ──► [Shard 3 DB]
-```
-
-### Sharding Strategies
-
-| Strategy | How | Pros | Cons |
-|---|---|---|---|
-| **Range-based** | Shard by value range (A-H, I-P…) | Simple | Hotspots |
-| **Hash-based** | `shard = hash(user_id) % N` | Even distribution | Resharding is painful |
-| **Directory-based** | Lookup table maps key → shard | Flexible | Extra lookup hop |
-| **Geo-based** | By region/country | Data locality laws | Uneven distribution |
-
-### The Resharding Problem
-
-```
-Before: 3 shards, hash(id) % 3
-After:  4 shards, hash(id) % 4
-
-→ Most keys map to different shards! Massive data migration needed.
-
-Solution: Consistent Hashing
-  - Place shards on a virtual ring
-  - Only ~1/N keys need to move when adding a shard
+```mermaid
+graph LR
+    subgraph Range [By User ID Range]
+    LB{Shard Key} --> S1[Shard 1: ID 1-1k]
+    LB --> S2[Shard 2: ID 1k-2k]
+    LB --> S3[Shard 3: ID 2k+]
+    end
 ```
 
 ---
 
 ## 3.4 Indexes
 
-Indexes speed up reads at the cost of write performance and storage.
+Indexes speed up reads but slow down writes. Think of them as the index at the back of a textbook.
 
-```
-WITHOUT INDEX:
-SELECT * FROM users WHERE email = 'bob@example.com'
-→ Full table scan: O(N) ← reads every row!
+### B-Tree Visualization (Conceptual)
 
-WITH INDEX on email:
-→ B-tree lookup: O(log N) ← jumps directly to result
-```
-
-### Types of Indexes
-
-```
-B-Tree Index:      Great for range queries (age > 25 AND age < 35)
-Hash Index:        Great for exact lookups (id = 12345)
-Full-Text Index:   Great for text search (LIKE '%keyword%')
-Composite Index:   Index on multiple columns (first_name, last_name)
+```mermaid
+graph TD
+    Root((Root: 50))
+    Root --> L1((Left: 25))
+    Root --> R1((Right: 75))
+    L1 --> LL((10, 20))
+    L1 --> LR((30, 40))
+    R1 --> RL((60, 70))
+    R1 --> RR((80, 90))
 ```
 
 ---
 
-## 3.5 ACID vs BASE
+## 3.5 ACID Transactions
 
-```
-ACID (SQL):
-  Atomicity    — All or nothing (transaction)
-  Consistency  — DB always in valid state
-  Isolation    — Concurrent transactions don't interfere
-  Durability   — Committed data survives crashes
+ACID properties ensure database reliability.
 
-BASE (NoSQL):
-  Basically Available   — System always responds
-  Soft State            — State may change without input (replication)
-  Eventual Consistency  — Will be consistent eventually
+### 💻 JS Example: ACID Transaction logic
+
+Conceptual logic for a bank transfer to demonstrate **Atomicity**.
+
+```javascript
+async function transferMoney(amount, fromId, toId) {
+  const session = await db.startSession();
+  try {
+    session.startTransaction();
+
+    // 1. Deduct from sender
+    await Accounts.update(fromId, { $inc: { balance: -amount } }, { session });
+
+    // 2. Add to receiver
+    await Accounts.update(toId, { $inc: { balance: amount } }, { session });
+
+    // Commit both or none
+    await session.commitTransaction();
+  } catch (error) {
+    // Rollback if anything fails
+    await session.abortTransaction();
+    throw error;
+  } finally {
+    session.endSession();
+  }
+}
 ```
 
 ---
 
 ## 3.6 Choosing the Right Database
 
-```
-                         ┌─ Need ACID transactions? ──► PostgreSQL / MySQL
-                         │
-Is your data relational? ─┤
-                         │
-                         └─ No strict transactions? ──► MongoDB / DynamoDB
+### Decision Flowchart
 
-Is your data a graph? ──────────────────────────────► Neo4j
+```mermaid
+flowchart TD
+    Q1{Is data highly relational?}
+    Q1 -- Yes --> Q2{Need ACID?}
+    Q2 -- Yes --> SQL[PostgreSQL / MySQL]
+    Q2 -- No --> NoSQL1[MongoDB / DocumentDB]
 
-Need time-series? ──────────────────────────────────► InfluxDB / TimescaleDB
-
-Need full-text search? ─────────────────────────────► Elasticsearch
-
-Need caching / sessions? ───────────────────────────► Redis
-
-Need wide-column writes? ───────────────────────────► Cassandra / HBase
+    Q1 -- No --> Q3{Use Case?}
+    Q3 -- Caching --> Redis[Redis]
+    Q3 -- Search --> ES[Elasticsearch]
+    Q3 -- Analytics --> Cassandra[Cassandra / ClickHouse]
+    Q3 -- Relationships --> Neo4j[Neo4j]
 ```
 
 ---
@@ -176,8 +142,8 @@ Need wide-column writes? ──────────────────�
 
 - [ ] I know when to pick SQL vs NoSQL
 - [ ] I can explain primary-replica replication
-- [ ] I understand sharding and consistent hashing
-- [ ] I know what ACID means
+- [ ] I understand sharding vs indexing
+- [ ] I can implement basic transaction logic
 
 ---
 
