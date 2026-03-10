@@ -1,0 +1,25 @@
+{
+  "name": "system-design-mastery",
+  "version": "1.0.0",
+  "description": "System Design Mastery",
+  "keywords": [
+    "System",
+    "Design",
+    "Mastery"
+  ],
+  "homepage": "https://github.com/SOURAV-ROY/sdm#readme",
+  "bugs": {
+    "url": "https://github.com/SOURAV-ROY/sdm/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SOURAV-ROY/sdm.git"
+  },
+  "license": "ISC",
+  "author": "SOURAV ROY",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
