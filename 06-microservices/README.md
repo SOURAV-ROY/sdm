@@ -6,78 +6,100 @@
 
 ## 6.1 Monolith vs Microservices
 
-```
-MONOLITH:
-┌────────────────────────────────────────┐
-│  Single Application                    │
-│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ │
-│  │ Auth │ │Order │ │Email │ │Notif │ │
-│  └──────┘ └──────┘ └──────┘ └──────┘ │
-│           Single Database              │
-└────────────────────────────────────────┘
-Deploy everything together, scale everything together
+### Architecture Comparison
 
-MICROSERVICES:
-┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐
-│  Auth  │   │ Order  │   │ Email  │   │ Notif  │
-│Service │   │Service │   │Service │   │Service │
-│  DB    │   │  DB    │   │  DB    │   │  DB    │
-└────────┘   └────────┘   └────────┘   └────────┘
-Deploy and scale each independently
+```mermaid
+graph TD
+    subgraph Monolith["🏢 Monolith Architecture"]
+        M[Single App] --- DB[(Shared DB)]
+        subgraph Modules
+            A[Auth] --- O[Orders] --- E[Email]
+        end
+    end
+
+    subgraph Micro["🌐 Microservices Architecture"]
+        AS[Auth Service] --- ADB[(Auth DB)]
+        OS[Order Service] --- ODB[(Order DB)]
+        ES[Email Service] --- EDB[(Email DB)]
+    end
 ```
 
-| | Monolith | Microservices |
-|---|---|---|
-| **Simplicity** | ✅ Simple | ❌ Complex |
-| **Scaling** | ❌ Scale all | ✅ Scale specific services |
-| **Deployment** | ✅ One deploy | ❌ Many deploys |
-| **Tech diversity** | ❌ One stack | ✅ Best tool per service |
-| **Failure isolation** | ❌ One bug = all down | ✅ Isolated failures |
-| **Team ownership** | ❌ Shared codebase | ✅ Clear ownership |
+|                       | Monolith              | Microservices              |
+| --------------------- | --------------------- | -------------------------- |
+| **Simplicity**        | ✅ Simple             | ❌ Complex                 |
+| **Scaling**           | ❌ Scale all          | ✅ Scale specific services |
+| **Deployment**        | ✅ One deploy         | ❌ Many deploys            |
+| **Tech diversity**    | ❌ One stack          | ✅ Best tool per service   |
+| **Failure isolation** | ❌ One bug = all down | ✅ Isolated failures       |
+| **Team ownership**    | ❌ Shared codebase    | ✅ Clear ownership         |
 
 ---
 
 ## 6.2 API Gateway
 
-The single entry point for all client requests.
+The single entry point for all client requests. It handles cross-cutting concerns like authentication, rate limiting, and routing.
 
+### Request Flow
+
+```mermaid
+sequenceDiagram
+    participant Client as 📱 Mobile/Web App
+    participant GW as 🛡️ API Gateway
+    participant US as 👤 User Service
+    participant OS as 🛒 Order Service
+
+    Client->>GW: GET /orders/123 (with Token)
+    GW->>GW: Verify Auth Token
+    GW->>OS: Proxy GET /123
+    OS-->>GW: Order Data
+    GW-->>Client: 200 OK (Cleaned Response)
 ```
-                     ┌─────────────────────────┐
-Mobile App ─────────►│                         │
-Web App ────────────►│      API Gateway        │
-Third-party ────────►│                         │
-                     │ - Authentication        │
-                     │ - Rate Limiting         │
-                     │ - Request Routing       │
-                     │ - SSL Termination       │
-                     │ - Load Balancing        │
-                     │ - Response Caching      │
-                     └───────────┬─────────────┘
-                                 │
-              ┌──────────────────┼───────────────────┐
-              ▼                  ▼                    ▼
-       [User Service]    [Order Service]     [Product Service]
+
+### Gateway Routing (JavaScript Example)
+
+Using `express` and `http-proxy-middleware`:
+
+```javascript
+const express = require("express");
+const { createProxyMiddleware } = require("http-proxy-middleware");
+const app = express();
+
+// Auth Middleware
+app.use((req, res, next) => {
+  console.log(`[GATEWAY] Logging: ${req.method} ${req.path}`);
+  next();
+});
+
+// Proxy Rules
+app.use("/auth", createProxyMiddleware({ target: "http://auth-service:3001" }));
+app.use(
+  "/orders",
+  createProxyMiddleware({ target: "http://order-service:3002" }),
+);
+
+app.listen(8080);
 ```
 
 ---
 
 ## 6.3 Service Discovery
 
-How do services find each other in a dynamic environment?
+How do services find each other in a dynamic environment? Services register their IP/Port with a central **Service Registry**.
 
-### Client-Side Discovery
-```
-Service A wants to call Service B:
-  1. Service A ──► [Service Registry (Consul/Eureka)] ──► Gets Service B's IPs
-  2. Service A picks an instance and calls it directly
-```
+### Client-Side Discovery (JavaScript Example)
 
-### Server-Side Discovery
-```
-Service A wants to call Service B:
-  1. Service A ──► [Load Balancer]
-  2. Load Balancer ──► [Service Registry] ──► Gets Service B's IP
-  3. Load Balancer forwards to Service B
+```javascript
+async function callOrderService() {
+  // 1. Fetch available instances from registry (e.g. Consul)
+  const instances = await serviceRegistry.get("order-service");
+  // Example response: ["10.0.0.1:3001", "10.0.0.2:3001"]
+
+  // 2. Select one instance (Load Balancing)
+  const target = instances[Math.floor(Math.random() * instances.length)];
+
+  // 3. Make the call
+  return fetch(`http://${target}/orders`);
+}
 ```
 
 ---
@@ -86,70 +108,80 @@ Service A wants to call Service B:
 
 Prevents cascading failures when a downstream service is slow or down.
 
-```
-States:
+### State Transitions
 
-CLOSED (normal):           OPEN (tripped):           HALF-OPEN (testing):
-  Request ──► Service        Request ──► ✗             1 Request ──► Service
-  Success                    Fail fast!                Success? ──► CLOSED
-  Failure count += 1         After timeout...          Failure? ──► OPEN
-  Count > threshold?
-  ──► OPEN
-  
-Flow:
-  [Service A] ──► [Circuit Breaker] ──► [Service B]
-                       │
-                  Closed: pass through
-                  Open: return fallback immediately
-                  Half-Open: test one request
+```mermaid
+stateDiagram-v2
+    [*] --> CLOSED
+    CLOSED --> OPEN : Failure Count > Threshold
+    OPEN --> HALF_OPEN : Wait Timeout
+    HALF_OPEN --> CLOSED : Success (Test Pass)
+    HALF_OPEN --> OPEN : Failure (Test Fail)
+```
+
+### Logic (JavaScript Example)
+
+```javascript
+class CircuitBreaker {
+  constructor(requestFunc) {
+    this.requestFunc = requestFunc;
+    this.state = "CLOSED";
+    this.failures = 0;
+  }
+
+  async exec() {
+    if (this.state === "OPEN") return "Fallback Data";
+
+    try {
+      const data = await this.requestFunc();
+      this.state = "CLOSED";
+      return data;
+    } catch (err) {
+      this.failures++;
+      if (this.failures > 3) {
+        this.state = "OPEN";
+        setTimeout(() => (this.state = "HALF_OPEN"), 5000);
+      }
+      throw err;
+    }
+  }
+}
 ```
 
 ---
 
 ## 6.5 Service Mesh (Istio/Linkerd)
 
-Handles cross-cutting concerns at the infrastructure level.
+Handles cross-cutting concerns at the infrastructure level using **Sidecar Proxies**.
 
-```
-WITHOUT SERVICE MESH:
-  Each service implements: auth, retry, tracing, rate-limit...
-  Code duplication everywhere!
-
-WITH SERVICE MESH:
-  ┌──────────────────────────────────────────┐
-  │  Service A   [Sidecar Proxy (Envoy)]     │──► mesh handles all cross-cutting
-  └──────────────────────────────────────────┘
-  ┌──────────────────────────────────────────┐
-  │  Service B   [Sidecar Proxy (Envoy)]     │
-  └──────────────────────────────────────────┘
-  
-  Sidecar handles:
-  - mTLS between services (security)
-  - Retries and timeouts
-  - Circuit breaking
-  - Distributed tracing
-  - Traffic shaping (canary deploys)
+```mermaid
+graph LR
+    subgraph ServiceA["Service A Container"]
+        A[App Code] --- SA[Sidecar Proxy]
+    end
+    subgraph ServiceB["Service B Container"]
+        SB[Sidecar Proxy] --- B[App Code]
+    end
+    SA -- "mTLS + Tracing" --> SB
 ```
 
 ---
 
 ## 6.6 Microservices Communication
 
-```
-SYNCHRONOUS (Request/Response):
-  REST:    HTTP/HTTPS, easy to use, stateless
-  gRPC:    Binary protocol, fast, strongly typed (Protobuf)
-  GraphQL: Client specifies what data it needs
+### Communication Styles
 
-ASYNCHRONOUS (Event-Driven):
-  Message Queue: Fire and forget, decoupled
-  Event Streaming: Replay, audit trail, analytics
-  
-Choose:
-  Need immediate response?    ──► REST or gRPC
-  Need to fan out to many?    ──► Pub/Sub
-  Need durability + replay?   ──► Kafka
-  Need low latency + typed?   ──► gRPC
+```mermaid
+graph LR
+    subgraph Sync["Synchronous (REST/gRPC)"]
+        S1[Client] -- "Wait for Result" --> S2[Service]
+    end
+
+    subgraph Async["Asynchronous (Pub/Sub)"]
+        A1[Service A] -- "Emit Event" --> MQ[Message Queue]
+        MQ -- "Notify" --> A2[Service B]
+        MQ -- "Notify" --> A3[Service C]
+    end
 ```
 
 ---
