@@ -3,7 +3,15 @@ import "./custom.css";
 
 export default {
   ...DefaultTheme,
-  enhanceApp({ app, router, siteData }) {
-    // any app enhancements
+  enhanceApp({ router }) {
+    if (typeof window !== "undefined" && router) {
+      router.onAfterRouteChange = () => {
+        window.scrollTo(0, 0);
+        document.body.style.overflow = "";
+        document.body.style.overflowX = "";
+        document.documentElement.style.overflow = "";
+        document.documentElement.style.overflowX = "";
+      };
+    }
   },
 };
