@@ -1,0 +1,25 @@
+:root {
+  --vp-c-brand: #3eaf7c;
+  --vp-c-brand-light: #4abf8a;
+  --vp-c-brand-lighter: #57ce99;
+  --vp-c-brand-dark: #34966a;
+  --vp-c-brand-darker: #297a57;
+}
+
+.VPHomeHero .name {
+  background: linear-gradient(120deg, var(--vp-c-brand) 30%, var(--vp-c-brand-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Custom styles for an enterprise feel */
+.vp-doc h1 {
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding-bottom: 0.3em;
+}
+
+.vp-doc h2 {
+  margin-top: 1.5em;
+  border-bottom: 1px solid var(--vp-c-divider-light);
+  padding-bottom: 0.2em;
+}
