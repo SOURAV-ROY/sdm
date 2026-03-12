@@ -26,7 +26,7 @@
 
 ## Step 2: Core Protocol — WebSocket
 
-```
+```txt
 Why WebSocket over HTTP polling?
 
 HTTP Polling (bad):
@@ -38,6 +38,26 @@ WebSocket (good):
   1A: Server pushes messages instantly
   2B: users × 1 connection = maintained open connections
   3C: High-Level Architecture
+```
+
+## 2.1: Apache Kafka Workflow
+
+```mermaid
+flowchart TD
+    K[Apache Kafka]:::kafka
+
+    K --> C
+    K --> R
+    K --> P
+
+    C[(Cassandra\nmessages)]:::cassandra
+    R[(Redis\npresence)]:::redis
+    P[Push Notification\nAPNS / FCM]:::push
+
+    classDef kafka fill:#1a1a2e,stroke:#e94560,color:#fff,rx:6
+    classDef cassandra fill:#1a3a5c,stroke:#4fc3f7,color:#fff
+    classDef redis fill:#1a3a2e,stroke:#69f0ae,color:#fff
+    classDef push fill:#3a1a2e,stroke:#ce93d8,color:#fff
 ```
 
 ---
@@ -98,8 +118,6 @@ wss.on("connection", async function connection(ws, req) {
   });
 });
 ```
-
-
 
 ---
 
@@ -309,7 +327,7 @@ CREATE TABLE push_tokens (
 
 ## Step 8: End-to-End Encryption
 
-```
+```txt
 WhatsApp uses Signal Protocol:
 
 Key Exchange:
