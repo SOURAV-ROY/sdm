@@ -34,30 +34,62 @@ HTTP Polling (bad):
 WebSocket (good):
   Persistent TCP connection
   Server pushes messages instantly
-  2B users × 1 connection = maintained open connections
+  2B users × 1 connection = maintained open con## Step 3: High-Level Architecture
+
+```mermaid
+graph TD
+    Client1[Phone A] --> |WebSocket| CSP[Chat Server Pool\nStateful, Millions of Connections]
+    Client2[Phone B] --> |WebSocket| CSP
+    
+    CSP --> MS[Message Service]
+    CSP --> PS[Presence Service]
+    CSP --> GS[Group Service]
+    
+    MS --> Kafka[Apache Kafka]
+    PS --> Kafka
+    GS --> Kafka
+    
+    Kafka --> DB_Cassandra[(Cassandra\nMessages)]
+    Kafka --> DB_Redis[(Redis\nPresence)]
+    Kafka --> Push[Push Notification\nAPNS/FCM]
 ```
 
----
+### Example: Basic WebSocket Server for Chat Connections
 
-## Step 3: High-Level Architecture
+```javascript
+const { WebSocketServer } = require('ws');
+const Redis = require('ioredis');
 
-```
-                          ┌────────────────────────────────┐
-Phones ──WebSocket───────►│      Chat Server Pool          │
-                          │  (stateful, millions of        │
-                          │   connections per server)      │
-                          └────────────────┬───────────────┘
-                                           │
-                      ┌────────────────────┼────────────────────┐
-                      │                    │                    │
-                      ▼                    ▼                    ▼
-             ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-             │  Message     │    │  Presence    │    │  Group       │
-             │  Service     │    │  Service     │    │  Service     │
-             └──────┬───────┘    └──────┬───────┘    └──────┬───────┘
-                    │                   │                    │
-                    ▼                   ▼                    ▼
-             ┌─────────────────────────────────────────────────┐
+const wss = new WebSocketServer({ port: 8080 });
+const redis = new Redis();
+
+// Keep track of connected users locally on this server instance
+const activeConnections = new Map(); // userId -> ws
+
+wss.on('connection', async function connection(ws, req) {
+  // 1. Authenticate and extract userId
+  const userId = extractUserId(req);
+  activeConnections.set(userId, ws);
+
+  // 2. Update Presence in Redis (TTL-based heartbeat)
+  await redis.set(`presence:${userId}`, 'online', 'EX', 30);
+
+  // 3. Listen for incoming messages
+  ws.on('message', function message(data) {
+    const msg = JSON.parse(data);
+    handleIncomingMessage(userId, msg);
+    
+    // Refresh presence heartbeat
+    redis.expire(`presence:${userId}`, 30);
+  });
+
+  ws.on('close', () => {
+    activeConnections.delete(userId);
+    // Let Redis TTL expire, or explicitly set to offline
+    redis.del(`presence:${userId}`);
+  });
+});
+```───────────┐
              │                  Apache Kafka                   │
              └──────────────────────┬──────────────────────────┘
                                     │
@@ -74,63 +106,167 @@ Phones ──WebSocket───────►│      Chat Server Pool         
 
 ## Step 4: Message Delivery Flow
 
+```mermaid
+sequenceDiagram
+    participant Alice
+    participant CS_A as Chat Server A
+    participant Kafka as Kafka / Message DB
+    participant Push as Push Service
+    participant CS_B as Chat Server B
+    participant Bob
+    
+    Alice->>CS_A: Send Message to Bob
+    CS_A->>Kafka: Store & Publish Event
+    
+    alt Bob is ONLINE
+        Kafka->>CS_B: Route message
+        CS_B->>Bob: Deliver via WebSocket
+        Bob-->>CS_B: ACK (Received)
+        CS_B-->>Kafka: Update status to DELIVERED
+    else Bob is OFFLINE
+        Kafka->>Push: Trigger notification
+        Push->>Bob: iOS APNS / Android FCM Ping
+        Note over Bob, CS_B: Later, Bob opens app
+        Bob->>CS_B: Connect WebSocket
+        CS_B->>Kafka: Fetch unread messages
+        CS_B->>Bob: Sync missed messages
+    end
 ```
-Alice sends message to Bob:
 
-1. Alice ──WebSocket──► Chat Server A
-2. Chat Server A generates message_id (Snowflake ID)
-3. Save to Cassandra (persistent storage)
-4. Publish to Kafka: "message to Bob"
+### Example: Publishing Message to Kafka
 
-5a. Bob is ONLINE (WebSocket open to Chat Server B):
-    Kafka ──► Chat Server B ──► Bob's WebSocket ──► Delivered!
-    Bob's app sends receipt ──► Alice sees ✓✓
+```javascript
+const { Kafka } = require('kafkajs');
+const kafka = new Kafka({ clientId: 'chat-server', brokers: ['kafka1:9092'] });
+const producer = kafka.producer();
 
-5b. Bob is OFFLINE:
-    Kafka ──► Push Service ──► APNs/FCM ──► Bob's phone notification
-    When Bob comes online: Chat Server fetches unread messages from Cassandra
-    Bob's app sends receipts for all received messages
+async function handleIncomingMessage(senderId, msgPayload) {
+  const { receiverId, content, messageId } = msgPayload;
+  
+  // 1. Validate and prep the message payload
+  const messageEvent = {
+    messageId,
+    senderId,
+    receiverId,
+    content, // In reality, this is an encrypted blob (Signal protocol)
+    timestamp: Date.now(),
+    status: 'SENT'
+  };
+
+  // 2. Publish to Kafka topic
+  // We partition by receiverId so all messages FOR a user go to the same partition
+  await producer.send({
+    topic: 'chat-messages',
+    messages: [
+      { key: String(receiverId), value: JSON.stringify(messageEvent) },
+    ],
+  });
+  
+  // Note: A separate consumer writes these sequentially to Cassandra
+}
 ```
 
 ---
 
 ## Step 5: Message Delivery Receipts
 
+```mermaid
+stateDiagram-v2
+    [*] --> SENT : Alice sends message
+    note right of SENT: 1 Tick (✓)
+    
+    SENT --> DELIVERED : Bob's phone ACKs receipt
+    note right of DELIVERED: 2 Ticks (✓✓)
+    
+    DELIVERED --> READ : Bob opens chat window
+    note right of READ: 2 Blue Ticks (🔵✓✓)
+    
+    SENT --> FAILED : Delivery timeout/error
 ```
-Message States:
-  ┌─────────┐   ┌─────────┐   ┌──────────┐   ┌──────┐
-  │  SENT   │──►│DELIVERED│──►│  READ    │   │FAILED│
-  │  (✓)    │   │  (✓✓)   │   │ (🔵✓✓)  │   │      │
-  └─────────┘   └─────────┘   └──────────┘   └──────┘
 
-Receipt flow:
-  Alice sends ──► Server stores message with status=SENT ──► Alice sees ✓
-  Bob receives ──► Bob's app ACKs ──► Server updates to DELIVERED ──► Alice sees ✓✓
-  Bob opens chat ──► Bob's app sends READ receipt ──► Alice sees 🔵✓✓
+### Example: Client-side Receipt Handling
+
+```javascript
+// On Bob's device (Browser or Mobile Client)
+const ws = new WebSocket('wss://chat.whatsapp.com');
+
+ws.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  
+  if (data.type === 'NEW_MESSAGE') {
+    // 1. Message arrived on device
+    displayMessageInBackground(data.message);
+    
+    // 2. Immediately send DELIVERED receipt back to server
+    ws.send(JSON.stringify({
+      type: 'RECEIPT',
+      messageId: data.message.id,
+      status: 'DELIVERED',
+      senderId: data.message.senderId
+    }));
+  }
+};
+
+// When Bob actually opens the chat screen
+function onChatOpened(activeChatId, unreadMessageIds) {
+  unreadMessageIds.forEach(msgId => {
+    // 3. Send READ receipt
+    ws.send(JSON.stringify({
+      type: 'RECEIPT',
+      messageId: msgId,
+      status: 'READ',
+      senderId: activeChatId
+    }));
+  });
+}
 ```
 
 ---
 
 ## Step 6: Group Messages
 
+```mermaid
+graph TD
+    Alice[Alice] --> |Send to Group X| MS[Message Service]
+    
+    MS --> |1. Store Once| DB[(Cassandra)]
+    MS --> |2. Fan-out Event| Kafka[Kafka Topic:\nGroup Messages]
+    
+    Kafka --> GS[Group Service Consumer]
+    
+    GS -.-> |Fetch 256 Members| Cache[(Redis Member Cache)]
+    
+    GS --> |Create 256 Tasks| WorkerPool[Delivery Workers]
+    
+    WorkerPool --> Mem1[Member 1\nOnline WS]
+    WorkerPool --> Mem2[Member 2\nOffline Push]
+    WorkerPool --> MemN[Member N...]
 ```
-Group has 256 members:
-  Alice sends group message
-       │
-       ▼
-  Message Service
-       │
-  1. Store ONE message in Cassandra
-  2. Create receipt records for each of 256 members
-  3. Fan-out to 256 members via Kafka
-       │
-       ├──► Member 1 (online: WebSocket)
-       ├──► Member 2 (offline: Push notification)
-       ├──► ...
-       └──► Member 256
 
-Group delivered ✓✓ = when all 256 have received
-Group read 🔵✓✓ = when all 256 have read
+### Example: Group Message Receipt Processing
+
+```javascript
+// Group Service handling incoming receipts for a group message
+async function processGroupReceipt(messageId, groupId, memberId, newStatus) {
+  // 1. Update this specific member's status in DB
+  await updateMemberReceiptStatus(messageId, memberId, newStatus);
+  
+  // 2. Fetch all members' statuses for this message
+  // Example: { "member1": "READ", "member2": "DELIVERED", ... }
+  const allStatuses = await getMessageStatuses(messageId);
+  const totalMembers = Object.keys(allStatuses).length; // e.g., 256
+  
+  // 3. Check aggregate status
+  const readCount = Object.values(allStatuses).filter(s => s === 'READ').length;
+  const deliveredCount = Object.values(allStatuses).filter(s => s === 'DELIVERED' || s === 'READ').length;
+  
+  // 4. If EVERYONE has hit the milestone, emit an update to the sender
+  if (readCount === totalMembers) {
+    emitGroupStatusToSender(messageId, 'READ'); // Upgrade to 🔵✓✓
+  } else if (deliveredCount === totalMembers) {
+    emitGroupStatusToSender(messageId, 'DELIVERED'); // Upgrade to ✓✓
+  }
+}
 ```
 
 ---
