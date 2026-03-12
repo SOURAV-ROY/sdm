@@ -35,6 +35,7 @@ WebSocket (good):
   Persistent TCP connection
   Server pushes messages instantly
   2B users × 1 connection = maintained open con## Step 3: High-Level Architecture
+```
 
 ```mermaid
 graph TD
@@ -89,6 +90,8 @@ wss.on('connection', async function connection(ws, req) {
     redis.del(`presence:${userId}`);
   });
 });
+```
+
 ```───────────┐
              │                  Apache Kafka                   │
              └──────────────────────┬──────────────────────────┘
@@ -96,8 +99,8 @@ wss.on('connection', async function connection(ws, req) {
                     ┌───────────────┼───────────────┐
                     ▼               ▼               ▼
              ┌──────────┐   ┌──────────┐   ┌──────────────┐
-             │ Cassandra │   │  Redis   │   │  Push        │
-             │(messages) │   │(presence)│   │  Notification│
+             │ Cassandra│   │  Redis   │   │  Push        │
+             │(messages)│   │(presence)│   │  Notification│
              └──────────┘   └──────────┘   │  (APNS/FCM)  │
                                            └──────────────┘
 ```
