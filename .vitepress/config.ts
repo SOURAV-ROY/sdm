@@ -102,6 +102,7 @@ function getDocsNavItems() {
 
 export default withMermaid(
   defineConfig({
+    base: "/sdm/",
     title: "System Design Mastery",
     description: "Enterprise level documentation for System Design Mastery",
     ignoreDeadLinks: true,
