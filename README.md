@@ -109,6 +109,74 @@ Step 8: Final Review          →  Bottlenecks, improvements
 
 ---
 
+## 🛠️ Technical Details
+
+### Architecture
+
+This project is a **VitePress-based documentation site** deployed to GitHub Pages.
+
+```
+sdm/
+├── .vitepress/               # VitePress configuration
+│   ├── config.ts            # Main config (sidebar, search, mermaid)
+│   ├── theme/               # Custom theme (index.ts, custom.css)
+│   └── dist/                # Build output
+├── .github/workflows/       # CI/CD deployment pipeline
+├── 01-foundations/          # Level 1 docs
+├── 02-scalability/          # Level 2 docs
+├── 03-databases/            # Level 3 docs
+├── 04-caching/              # Level 4 docs
+├── 05-messaging/            # Level 5 docs
+├── 06-microservices/        # Level 6 docs
+├── 07-real-world-systems/    # Level 7 (URL Shortener, Twitter, Uber, WhatsApp)
+├── 08-case-studies/         # Level 8 (Interview prep)
+├── index.md                 # Home page
+├── roadmap.html             # Standalone interactive roadmap
+├── roadmap.md               # VitePress version of roadmap
+└── package.json             # Dependencies and scripts
+```
+
+### Technologies Used
+
+| Technology                   | Version | Purpose                 |
+| ---------------------------- | ------- | ----------------------- |
+| **VitePress**                | 1.6.4   | Static site generator   |
+| **Vue**                      | 3.5.30  | Frontend framework      |
+| **TypeScript**               | 5.9.3   | Type-safe configuration |
+| **Mermaid**                  | 10.9.5  | Diagram generation      |
+| **vitepress-plugin-mermaid** | 2.0.17  | Mermaid integration     |
+| **Prettier**                 | 3.8.1   | Code formatting         |
+
+### Configuration Files
+
+- **.vitepress/config.ts** - Main VitePress config with dynamic sidebar, search, mermaid diagrams, base path `/sdm/`
+- **package.json** - Scripts: `npm run dev`, `npm run build`, `npm run preview`
+- **.prettierrc** - Code formatting rules (2-space tabs, single quotes)
+- **.github/workflows/deploy.yml** - Auto-deploys to GitHub Pages on push to `sourav` branch
+
+### Build & Development
+
+```bash
+# Development server
+npm run dev
+
+# Production build
+npm run build
+
+# Preview production build
+npm run preview
+```
+
+### Key Features
+
+- **Mermaid Diagrams** - Flowcharts, sequence diagrams, Gantt charts in Markdown
+- **Local Search** - Fast client-side search
+- **Interactive Roadmaps** - Both standalone HTML and VitePress versions
+- **8-Step Framework** - Structured approach to system design interviews
+- **Real-World Case Studies** - Deep dives into systems like Uber, Netflix, WhatsApp
+
+---
+
 ## ⭐ Star this repo if it helps you!
 
 > Contributions, PRs, and issues are welcome. Let's build the best free system design resource together.
