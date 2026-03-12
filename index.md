@@ -7,7 +7,7 @@ hero:
   tagline: "Comprehensive guides, case studies, and real-world architectures."
   image:
     src: /logo.png
-    alt: System Design Mastery
+    alt: System Design Mastery Webpack HD
   actions:
     - theme: brand
       text: Get Started
