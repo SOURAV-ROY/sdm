@@ -16,7 +16,7 @@ This repository takes you from **zero knowledge** to **confidently designing lar
 
 ## 🗺️ Learning Roadmap
 
-```
+```text
 LEVEL 1 — Foundations
   └── Networking basics, HTTP, DNS, Load Balancing
 
@@ -46,7 +46,7 @@ LEVEL 8 — Case Studies & Interviews
 
 ## 📂 Repository Structure
 
-```
+```text
 system-design-mastery/
 ├── 01-foundations/
 │   ├── README.md          # Core concepts
@@ -96,7 +96,7 @@ system-design-mastery/
 
 When asked to design any system in an interview or real project:
 
-```
+```text
 Step 1: Clarify Requirements  →  Functional + Non-functional
 Step 2: Estimate Scale        →  Users, RPS, Storage, Bandwidth
 Step 3: High-Level Design     →  Boxes & arrows (components)

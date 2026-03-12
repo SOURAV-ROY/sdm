@@ -11,17 +11,17 @@ gantt
     title System Design Interview Timeline (45 mins)
     dateFormat  mm:ss
     axisFormat  %M:%S
-    
+
     section Requirements
     Clarify Requirements     :00:00, 5m
-    
+
     section Scale
     Estimate Scale           :05:00, 5m
-    
+
     section Architecture
     High-Level Design        :10:00, 5m
     Deep Dive (APIs, DBs)    :15:00, 10m
-    
+
     section Polish
     Scale & Reliability      :25:00, 10m
     Trade-offs & Edge Cases  :35:00, 10m
@@ -32,6 +32,7 @@ gantt
 ## 📋 Step-by-Step Framework
 
 ### Step 1: Clarify Requirements (5 min)
+
 **ALWAYS ask these before drawing anything:**
 
 ```
@@ -61,7 +62,7 @@ Template:
   Storage/day:               requests × data_per_request
   Storage total:             storage/day × retention_days
   Bandwidth:                 requests/sec × data_per_request
-  
+
 Example for Twitter-scale:
   DAU: 200M
   Tweets/day: 500M → ~5,800/sec
@@ -83,7 +84,7 @@ graph LR
     LB --> App[App Servers]
     App --> Cache[(Cache)]
     App --> DB[(Database)]
-    
+
     %% Optional Add-ons based on requirements
     App -.-> Auth[Auth Service]
     App -.-> MQ[Message Queue]
@@ -93,33 +94,32 @@ graph LR
 ### Example: Simple App Server wrapping Cache & DB
 
 ```javascript
-const express = require('express');
+const express = require("express");
 const app = express();
-const cache = require('./myCacheLayer'); // e.g., Redis client
-const db = require('./myDatabaseLayer'); // e.g., Postgres client
+const cache = require("./myCacheLayer"); // e.g., Redis client
+const db = require("./myDatabaseLayer"); // e.g., Postgres client
 
-app.get('/api/v1/user/:id', async (req, res) => {
+app.get("/api/v1/user/:id", async (req, res) => {
   const userId = req.params.id;
-  
+
   try {
     // 1. Check Cache first (The Load Balancer routes here)
     const cachedUser = await cache.get(`user:${userId}`);
     if (cachedUser) {
       return res.json(JSON.parse(cachedUser));
     }
-    
+
     // 2. Cache Miss: Query Database
-    const user = await db.query('SELECT * FROM users WHERE id = ?', [userId]);
-    if (!user) return res.status(404).send('Not found');
-    
+    const user = await db.query("SELECT * FROM users WHERE id = ?", [userId]);
+    if (!user) return res.status(404).send("Not found");
+
     // 3. Populate Cache for next time
     await cache.setex(`user:${userId}`, 3600, JSON.stringify(user));
-    
+
     // 4. Return to Client
     res.json(user);
-    
   } catch (error) {
-    res.status(500).send('Server Error');
+    res.status(500).send("Server Error");
   }
 });
 ```
@@ -129,33 +129,34 @@ app.get('/api/v1/user/:id', async (req, res) => {
 ### Step 4: API Design (5 min)
 
 REST Convention:
-- `POST   /resource`        → create
-- `GET    /resource/:id`    → read
-- `PUT    /resource/:id`    → update (full)
-- `PATCH  /resource/:id`    → update (partial)
-- `DELETE /resource/:id`    → delete
+
+- `POST   /resource` → create
+- `GET    /resource/:id` → read
+- `PUT    /resource/:id` → update (full)
+- `PATCH  /resource/:id` → update (partial)
+- `DELETE /resource/:id` → delete
 
 ### Example: URL Shortener API Routes
 
 ```javascript
-const express = require('express');
+const express = require("express");
 const router = express.Router();
 
 // CREATE: POST /api/v1/urls
-router.post('/urls', async (req, res) => {
+router.post("/urls", async (req, res) => {
   const { longUrl } = req.body;
   const shortCode = await urlService.shorten(longUrl);
   res.status(201).json({ shortUrl: `http://short.ly/${shortCode}`, longUrl });
 });
 
 // READ: GET /api/v1/urls/:shortCode (Actually redirects)
-router.get('/urls/:shortCode', async (req, res) => {
+router.get("/urls/:shortCode", async (req, res) => {
   const longUrl = await urlService.resolve(req.params.shortCode);
-  res.redirect(302, longUrl); 
+  res.redirect(302, longUrl);
 });
 
 // DELETE: DELETE /api/v1/urls/:shortCode
-router.delete('/urls/:shortCode', async (req, res) => {
+router.delete("/urls/:shortCode", async (req, res) => {
   // Requires authentication/authorization
   await urlService.delete(req.params.shortCode);
   res.status(204).send(); // 204 No Content
@@ -232,15 +233,15 @@ Reliability Checklist:
 
 ## 🚫 Common Mistakes to Avoid
 
-| Mistake | Fix |
-|---|---|
+| Mistake                                | Fix                                |
+| -------------------------------------- | ---------------------------------- |
 | Jumping to solution without clarifying | Always spend 5 min on requirements |
-| Not thinking about scale | Do back-of-envelope estimates |
-| Single point of failure | Add redundancy everywhere |
-| Forgetting the cache | Most read-heavy systems need Redis |
-| Ignoring failure modes | "What if the DB goes down?" |
-| Overly complex from the start | Start simple, scale incrementally |
-| Not discussing trade-offs | Every choice has costs — say them |
+| Not thinking about scale               | Do back-of-envelope estimates      |
+| Single point of failure                | Add redundancy everywhere          |
+| Forgetting the cache                   | Most read-heavy systems need Redis |
+| Ignoring failure modes                 | "What if the DB goes down?"        |
+| Overly complex from the start          | Start simple, scale incrementally  |
+| Not discussing trade-offs              | Every choice has costs — say them  |
 
 ---
 
@@ -255,7 +256,7 @@ graph LR
         Search[Full-text Search]
         Geo[Geospatial]
     end
-    
+
     subgraph Solution
         R_Sol[Cache + Read Replicas + CDN]
         W_Sol[Cassandra + Async MQ]
@@ -263,13 +264,13 @@ graph LR
         S_Sol[Elasticsearch]
         G_Sol[Geohash + Redis GEO]
     end
-    
+
     Read --> R_Sol
     Write --> W_Sol
     Fan --> F_Sol
     Search --> S_Sol
     Geo --> G_Sol
-    
+
     subgraph Advanced Patterns
         RT[Real-time updates] -.-> |WebSocket / SSE| S1
         ID[Distributed ID] -.-> |Snowflake ID| S2
