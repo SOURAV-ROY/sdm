@@ -7,8 +7,13 @@
 }
 
 .VPHomeHero .name {
-  background: linear-gradient(120deg, var(--vp-c-brand) 30%, var(--vp-c-brand-light));
+  background: linear-gradient(
+    120deg,
+    var(--vp-c-brand) 30%,
+    var(--vp-c-brand-light)
+  );
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
@@ -22,4 +27,44 @@
   margin-top: 1.5em;
   border-bottom: 1px solid var(--vp-c-divider-light);
   padding-bottom: 0.2em;
+}
+
+/* Download Protection for Hero Image */
+.VPHero .image-container img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  filter: drop-shadow(0 0 20px var(--vp-c-brand-light));
+  animation: hero-pulse 8s infinite ease-in-out;
+  max-width: 100%;
+  height: auto;
+}
+
+@keyframes hero-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 20px var(--vp-c-brand-light));
+  }
+  50% {
+    transform: scale(1.02);
+    filter: drop-shadow(0 0 40px var(--vp-c-brand));
+  }
+}
+
+/* Overlay to block right-click directly on the image area if possible */
+.VPHero .image-container {
+  position: relative;
+}
+
+.VPHero .image-container::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  background: transparent;
 }
