@@ -6,13 +6,25 @@
 
 ## ⏱️ 45-Minute Interview Timeline
 
-```
-0-5 min:   Clarify Requirements
-5-10 min:  Estimate Scale
-10-15 min: High-Level Design (draw the boxes)
-15-25 min: Deep Dive (APIs, DB schema, algorithms)
-25-35 min: Scale & Reliability
-35-45 min: Trade-offs & Edge Cases
+```mermaid
+gantt
+    title System Design Interview Timeline (45 mins)
+    dateFormat  mm:ss
+    axisFormat  %M:%S
+    
+    section Requirements
+    Clarify Requirements     :00:00, 5m
+    
+    section Scale
+    Estimate Scale           :05:00, 5m
+    
+    section Architecture
+    High-Level Design        :10:00, 5m
+    Deep Dive (APIs, DBs)    :15:00, 10m
+    
+    section Polish
+    Scale & Reliability      :25:00, 10m
+    Trade-offs & Edge Cases  :35:00, 10m
 ```
 
 ---
@@ -63,32 +75,93 @@ Example for Twitter-scale:
 ### Step 3: High-Level Design (5 min)
 
 Draw these 6 boxes first, always:
-```
-[Client] → [DNS/CDN] → [Load Balancer] → [App Servers] → [Cache] → [DB]
+
+```mermaid
+graph LR
+    Client[Client] --> DNS[DNS / CDN]
+    DNS --> LB[Load Balancer]
+    LB --> App[App Servers]
+    App --> Cache[(Cache)]
+    App --> DB[(Database)]
+    
+    %% Optional Add-ons based on requirements
+    App -.-> Auth[Auth Service]
+    App -.-> MQ[Message Queue]
+    App -.-> S3[(Blob Storage)]
 ```
 
-Then add:
-- Auth service
-- Message queues
-- Storage (S3 for media)
-- Search (Elasticsearch)
+### Example: Simple App Server wrapping Cache & DB
+
+```javascript
+const express = require('express');
+const app = express();
+const cache = require('./myCacheLayer'); // e.g., Redis client
+const db = require('./myDatabaseLayer'); // e.g., Postgres client
+
+app.get('/api/v1/user/:id', async (req, res) => {
+  const userId = req.params.id;
+  
+  try {
+    // 1. Check Cache first (The Load Balancer routes here)
+    const cachedUser = await cache.get(`user:${userId}`);
+    if (cachedUser) {
+      return res.json(JSON.parse(cachedUser));
+    }
+    
+    // 2. Cache Miss: Query Database
+    const user = await db.query('SELECT * FROM users WHERE id = ?', [userId]);
+    if (!user) return res.status(404).send('Not found');
+    
+    // 3. Populate Cache for next time
+    await cache.setex(`user:${userId}`, 3600, JSON.stringify(user));
+    
+    // 4. Return to Client
+    res.json(user);
+    
+  } catch (error) {
+    res.status(500).send('Server Error');
+  }
+});
+```
 
 ---
 
 ### Step 4: API Design (5 min)
 
-```
 REST Convention:
-  POST   /resource        → create
-  GET    /resource/:id    → read
-  PUT    /resource/:id    → update (full)
-  PATCH  /resource/:id    → update (partial)
-  DELETE /resource/:id    → delete
+- `POST   /resource`        → create
+- `GET    /resource/:id`    → read
+- `PUT    /resource/:id`    → update (full)
+- `PATCH  /resource/:id`    → update (partial)
+- `DELETE /resource/:id`    → delete
 
-Example for URL shortener:
-  POST   /api/v1/urls              → { longUrl } → { shortCode }
-  GET    /api/v1/urls/:shortCode   → 302 redirect
-  DELETE /api/v1/urls/:shortCode   → delete URL
+### Example: URL Shortener API Routes
+
+```javascript
+const express = require('express');
+const router = express.Router();
+
+// CREATE: POST /api/v1/urls
+router.post('/urls', async (req, res) => {
+  const { longUrl } = req.body;
+  const shortCode = await urlService.shorten(longUrl);
+  res.status(201).json({ shortUrl: `http://short.ly/${shortCode}`, longUrl });
+});
+
+// READ: GET /api/v1/urls/:shortCode (Actually redirects)
+router.get('/urls/:shortCode', async (req, res) => {
+  const longUrl = await urlService.resolve(req.params.shortCode);
+  res.redirect(302, longUrl); 
+});
+
+// DELETE: DELETE /api/v1/urls/:shortCode
+router.delete('/urls/:shortCode', async (req, res) => {
+  // Requires authentication/authorization
+  await urlService.delete(req.params.shortCode);
+  res.status(204).send(); // 204 No Content
+});
+
+module.exports = router;
 ```
 
 ---
@@ -173,17 +246,36 @@ Reliability Checklist:
 
 ## 💡 Common Patterns to Memorize
 
-```
-High read load?        → Cache (Redis) + Read Replicas + CDN
-High write load?       → Cassandra + Message Queue + Async processing
-Fan-out to many?       → Kafka + Worker Pool
-Geospatial queries?    → Geohash + Redis GEO
-Full-text search?      → Elasticsearch
-Real-time updates?     → WebSocket or SSE
-Distributed ID gen?    → Snowflake ID
-Prevent cascade fail?  → Circuit Breaker
-Global availability?   → Multi-region + GeoDNS
-Exactly-once delivery? → Idempotency keys
+```mermaid
+graph LR
+    subgraph Bottleneck
+        Read[High Read Load]
+        Write[High Write Load]
+        Fan[Fan-out to Many]
+        Search[Full-text Search]
+        Geo[Geospatial]
+    end
+    
+    subgraph Solution
+        R_Sol[Cache + Read Replicas + CDN]
+        W_Sol[Cassandra + Async MQ]
+        F_Sol[Kafka + Worker Pool]
+        S_Sol[Elasticsearch]
+        G_Sol[Geohash + Redis GEO]
+    end
+    
+    Read --> R_Sol
+    Write --> W_Sol
+    Fan --> F_Sol
+    Search --> S_Sol
+    Geo --> G_Sol
+    
+    subgraph Advanced Patterns
+        RT[Real-time updates] -.-> |WebSocket / SSE| S1
+        ID[Distributed ID] -.-> |Snowflake ID| S2
+        Fail[Prevent Cascade] -.-> |Circuit Breaker| S3
+        Avail[Global Avail] -.-> |Multi-Region + GeoDNS| S4
+    end
 ```
 
 ---

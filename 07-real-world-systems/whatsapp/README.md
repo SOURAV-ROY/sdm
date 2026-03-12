@@ -7,6 +7,7 @@
 ## Step 1: Requirements
 
 ### Functional
+
 - 1:1 messaging
 - Group chats (up to 256 members)
 - Message delivery receipts (sent ✓, delivered ✓✓, read 🔵✓✓)
@@ -15,6 +16,7 @@
 - End-to-end encryption
 
 ### Non-Functional
+
 - 2 billion users, 100B messages/day
 - Delivery latency < 100ms
 - High availability 99.99%
@@ -41,15 +43,15 @@ WebSocket (good):
 graph TD
     Client1[Phone A] --> |WebSocket| CSP[Chat Server Pool\nStateful, Millions of Connections]
     Client2[Phone B] --> |WebSocket| CSP
-    
+
     CSP --> MS[Message Service]
     CSP --> PS[Presence Service]
     CSP --> GS[Group Service]
-    
+
     MS --> Kafka[Apache Kafka]
     PS --> Kafka
     GS --> Kafka
-    
+
     Kafka --> DB_Cassandra[(Cassandra\nMessages)]
     Kafka --> DB_Redis[(Redis\nPresence)]
     Kafka --> Push[Push Notification\nAPNS/FCM]
@@ -58,8 +60,8 @@ graph TD
 ### Example: Basic WebSocket Server for Chat Connections
 
 ```javascript
-const { WebSocketServer } = require('ws');
-const Redis = require('ioredis');
+const { WebSocketServer } = require("ws");
+const Redis = require("ioredis");
 
 const wss = new WebSocketServer({ port: 8080 });
 const redis = new Redis();
@@ -67,24 +69,24 @@ const redis = new Redis();
 // Keep track of connected users locally on this server instance
 const activeConnections = new Map(); // userId -> ws
 
-wss.on('connection', async function connection(ws, req) {
+wss.on("connection", async function connection(ws, req) {
   // 1. Authenticate and extract userId
   const userId = extractUserId(req);
   activeConnections.set(userId, ws);
 
   // 2. Update Presence in Redis (TTL-based heartbeat)
-  await redis.set(`presence:${userId}`, 'online', 'EX', 30);
+  await redis.set(`presence:${userId}`, "online", "EX", 30);
 
   // 3. Listen for incoming messages
-  ws.on('message', function message(data) {
+  ws.on("message", function message(data) {
     const msg = JSON.parse(data);
     handleIncomingMessage(userId, msg);
-    
+
     // Refresh presence heartbeat
     redis.expire(`presence:${userId}`, 30);
   });
 
-  ws.on('close', () => {
+  ws.on("close", () => {
     activeConnections.delete(userId);
     // Let Redis TTL expire, or explicitly set to offline
     redis.del(`presence:${userId}`);
@@ -92,7 +94,8 @@ wss.on('connection', async function connection(ws, req) {
 });
 ```
 
-```───────────┐
+```txt
+─────────────┐
              │                  Apache Kafka                   │
              └──────────────────────┬──────────────────────────┘
                                     │
@@ -117,10 +120,10 @@ sequenceDiagram
     participant Push as Push Service
     participant CS_B as Chat Server B
     participant Bob
-    
+
     Alice->>CS_A: Send Message to Bob
     CS_A->>Kafka: Store & Publish Event
-    
+
     alt Bob is ONLINE
         Kafka->>CS_B: Route message
         CS_B->>Bob: Deliver via WebSocket
@@ -139,13 +142,13 @@ sequenceDiagram
 ### Example: Publishing Message to Kafka
 
 ```javascript
-const { Kafka } = require('kafkajs');
-const kafka = new Kafka({ clientId: 'chat-server', brokers: ['kafka1:9092'] });
+const { Kafka } = require("kafkajs");
+const kafka = new Kafka({ clientId: "chat-server", brokers: ["kafka1:9092"] });
 const producer = kafka.producer();
 
 async function handleIncomingMessage(senderId, msgPayload) {
   const { receiverId, content, messageId } = msgPayload;
-  
+
   // 1. Validate and prep the message payload
   const messageEvent = {
     messageId,
@@ -153,18 +156,18 @@ async function handleIncomingMessage(senderId, msgPayload) {
     receiverId,
     content, // In reality, this is an encrypted blob (Signal protocol)
     timestamp: Date.now(),
-    status: 'SENT'
+    status: "SENT",
   };
 
   // 2. Publish to Kafka topic
   // We partition by receiverId so all messages FOR a user go to the same partition
   await producer.send({
-    topic: 'chat-messages',
+    topic: "chat-messages",
     messages: [
       { key: String(receiverId), value: JSON.stringify(messageEvent) },
     ],
   });
-  
+
   // Note: A separate consumer writes these sequentially to Cassandra
 }
 ```
@@ -177,13 +180,13 @@ async function handleIncomingMessage(senderId, msgPayload) {
 stateDiagram-v2
     [*] --> SENT : Alice sends message
     note right of SENT: 1 Tick (✓)
-    
+
     SENT --> DELIVERED : Bob's phone ACKs receipt
     note right of DELIVERED: 2 Ticks (✓✓)
-    
+
     DELIVERED --> READ : Bob opens chat window
     note right of READ: 2 Blue Ticks (🔵✓✓)
-    
+
     SENT --> FAILED : Delivery timeout/error
 ```
 
@@ -191,35 +194,39 @@ stateDiagram-v2
 
 ```javascript
 // On Bob's device (Browser or Mobile Client)
-const ws = new WebSocket('wss://chat.whatsapp.com');
+const ws = new WebSocket("wss://chat.whatsapp.com");
 
 ws.onmessage = (event) => {
   const data = JSON.parse(event.data);
-  
-  if (data.type === 'NEW_MESSAGE') {
+
+  if (data.type === "NEW_MESSAGE") {
     // 1. Message arrived on device
     displayMessageInBackground(data.message);
-    
+
     // 2. Immediately send DELIVERED receipt back to server
-    ws.send(JSON.stringify({
-      type: 'RECEIPT',
-      messageId: data.message.id,
-      status: 'DELIVERED',
-      senderId: data.message.senderId
-    }));
+    ws.send(
+      JSON.stringify({
+        type: "RECEIPT",
+        messageId: data.message.id,
+        status: "DELIVERED",
+        senderId: data.message.senderId,
+      }),
+    );
   }
 };
 
 // When Bob actually opens the chat screen
 function onChatOpened(activeChatId, unreadMessageIds) {
-  unreadMessageIds.forEach(msgId => {
+  unreadMessageIds.forEach((msgId) => {
     // 3. Send READ receipt
-    ws.send(JSON.stringify({
-      type: 'RECEIPT',
-      messageId: msgId,
-      status: 'READ',
-      senderId: activeChatId
-    }));
+    ws.send(
+      JSON.stringify({
+        type: "RECEIPT",
+        messageId: msgId,
+        status: "READ",
+        senderId: activeChatId,
+      }),
+    );
   });
 }
 ```
@@ -231,16 +238,16 @@ function onChatOpened(activeChatId, unreadMessageIds) {
 ```mermaid
 graph TD
     Alice[Alice] --> |Send to Group X| MS[Message Service]
-    
+
     MS --> |1. Store Once| DB[(Cassandra)]
     MS --> |2. Fan-out Event| Kafka[Kafka Topic:\nGroup Messages]
-    
+
     Kafka --> GS[Group Service Consumer]
-    
+
     GS -.-> |Fetch 256 Members| Cache[(Redis Member Cache)]
-    
+
     GS --> |Create 256 Tasks| WorkerPool[Delivery Workers]
-    
+
     WorkerPool --> Mem1[Member 1\nOnline WS]
     WorkerPool --> Mem2[Member 2\nOffline Push]
     WorkerPool --> MemN[Member N...]
@@ -253,21 +260,25 @@ graph TD
 async function processGroupReceipt(messageId, groupId, memberId, newStatus) {
   // 1. Update this specific member's status in DB
   await updateMemberReceiptStatus(messageId, memberId, newStatus);
-  
+
   // 2. Fetch all members' statuses for this message
   // Example: { "member1": "READ", "member2": "DELIVERED", ... }
   const allStatuses = await getMessageStatuses(messageId);
   const totalMembers = Object.keys(allStatuses).length; // e.g., 256
-  
+
   // 3. Check aggregate status
-  const readCount = Object.values(allStatuses).filter(s => s === 'READ').length;
-  const deliveredCount = Object.values(allStatuses).filter(s => s === 'DELIVERED' || s === 'READ').length;
-  
+  const readCount = Object.values(allStatuses).filter(
+    (s) => s === "READ",
+  ).length;
+  const deliveredCount = Object.values(allStatuses).filter(
+    (s) => s === "DELIVERED" || s === "READ",
+  ).length;
+
   // 4. If EVERYONE has hit the milestone, emit an update to the sender
   if (readCount === totalMembers) {
-    emitGroupStatusToSender(messageId, 'READ'); // Upgrade to 🔵✓✓
+    emitGroupStatusToSender(messageId, "READ"); // Upgrade to 🔵✓✓
   } else if (deliveredCount === totalMembers) {
-    emitGroupStatusToSender(messageId, 'DELIVERED'); // Upgrade to ✓✓
+    emitGroupStatusToSender(messageId, "DELIVERED"); // Upgrade to ✓✓
   }
 }
 ```
@@ -319,7 +330,7 @@ Encryption:
 Double Ratchet Algorithm:
   New encryption key generated for each message
   Even if one key is compromised, past/future messages safe
-  
+
 Result: Server stores ENCRYPTED blobs — cannot read messages
 ```
 
@@ -327,14 +338,14 @@ Result: Server stores ENCRYPTED blobs — cannot read messages
 
 ## 📊 Summary
 
-| Component | Technology |
-|---|---|
-| Client-Server | WebSocket (persistent) |
-| Message Storage | Cassandra (chat_id as partition key) |
-| Message Queue | Kafka |
-| Presence | Redis (TTL-based) |
-| Push Notifications | APNS (iOS), FCM (Android) |
-| Media Storage | S3 + CDN |
-| Encryption | Signal Protocol (E2E) |
+| Component          | Technology                           |
+| ------------------ | ------------------------------------ |
+| Client-Server      | WebSocket (persistent)               |
+| Message Storage    | Cassandra (chat_id as partition key) |
+| Message Queue      | Kafka                                |
+| Presence           | Redis (TTL-based)                    |
+| Push Notifications | APNS (iOS), FCM (Android)            |
+| Media Storage      | S3 + CDN                             |
+| Encryption         | Signal Protocol (E2E)                |
 
 **Key insight:** The hardest parts are maintaining billions of WebSocket connections and the group message fan-out. WhatsApp famously handled 1 million concurrent connections on a single Erlang-based server.
