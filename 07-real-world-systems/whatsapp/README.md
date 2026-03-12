@@ -34,10 +34,15 @@ HTTP Polling (bad):
   2B users × 1 req/5sec = 400M req/sec wasted!
 
 WebSocket (good):
-  Persistent TCP connection
-  Server pushes messages instantly
-  2B users × 1 connection = maintained open con## Step 3: High-Level Architecture
+  00: Persistent TCP connection
+  1A: Server pushes messages instantly
+  2B: users × 1 connection = maintained open connections
+  3C: High-Level Architecture
 ```
+
+---
+
+## Step 3: High-Level Architecture
 
 ```mermaid
 graph TD
@@ -94,19 +99,7 @@ wss.on("connection", async function connection(ws, req) {
 });
 ```
 
-```txt
-─────────────┐
-             │                  Apache Kafka                   │
-             └──────────────────────┬──────────────────────────┘
-                                    │
-                    ┌───────────────┼───────────────┐
-                    ▼               ▼               ▼
-             ┌──────────┐   ┌──────────┐   ┌──────────────┐
-             │ Cassandra│   │  Redis   │   │  Push        │
-             │(messages)│   │(presence)│   │  Notification│
-             └──────────┘   └──────────┘   │  (APNS/FCM)  │
-                                           └──────────────┘
-```
+
 
 ---
 
