@@ -68,30 +68,51 @@ Twitter's Solution: HYBRID
 
 ## Step 4: High-Level Architecture
 
+```mermaid
+graph TD
+    Client[Clients] --> API[API Gateway]
+    
+    API --> TS[Tweet Service]
+    API --> TLS[Timeline Service]
+    API --> US[User/Follow Service]
+    
+    TS --> DB_Cassandra[(Tweet Store\nCassandra)]
+    TLS --> Cache_Redis[(Feed Cache\nRedis)]
+    US --> DB_MySQL[(User DB\nMySQL)]
+    
+    DB_Cassandra --> Kafka[Kafka\nEvents]
+    Kafka --> Workers[Fan-Out Workers\nDistribute to follower feeds]
 ```
-                   ┌──────────────────┐
-Clients ──────────►│   API Gateway    │
-                   └────────┬─────────┘
-                            │
-       ┌────────────────────┼──────────────────────┐
-       │                    │                       │
-       ▼                    ▼                       ▼
-┌─────────────┐    ┌──────────────┐      ┌────────────────┐
-│  Tweet      │    │   Timeline   │      │  User/Follow   │
-│  Service    │    │   Service    │      │  Service       │
-└──────┬──────┘    └──────┬───────┘      └────────┬───────┘
-       │                  │                        │
-       ▼                  ▼                        ▼
-┌─────────────┐    ┌──────────────┐      ┌────────────────┐
-│ Tweet Store │    │  Feed Cache  │      │  User DB       │
-│ (Cassandra) │    │  (Redis)     │      │  (MySQL)       │
-└─────────────┘    └──────────────┘      └────────────────┘
-       │
-       ▼
-┌─────────────┐         ┌──────────────────────────────────┐
-│   Kafka     │────────►│  Fan-Out Workers                 │
-│  (events)   │         │  (distribute to follower feeds)  │
-└─────────────┘         └──────────────────────────────────┘
+
+### Example: Tweet Service Publishing to Kafka
+
+```javascript
+import { Kafka } from 'kafkajs';
+
+const kafka = new Kafka({
+  clientId: 'tweet-service',
+  brokers: ['kafka1:9092', 'kafka2:9092']
+});
+const producer = kafka.producer();
+
+async function postTweet(userId, content) {
+  // 1. Save to Cassandra (Abstracted)
+  const tweetId = await saveToCassandra(userId, content);
+
+  // 2. Publish event to Kafka for Fan-Out Workers
+  await producer.connect();
+  await producer.send({
+    topic: 'new-tweets',
+    messages: [
+      { 
+        key: String(userId), // Partition by userId 
+        value: JSON.stringify({ tweetId, userId, content, timestamp: Date.now() }) 
+      },
+    ],
+  });
+  
+  return tweetId;
+}
 ```
 
 ---
@@ -117,61 +138,186 @@ user_timeline (Redis - precomputed feed per user):
 
 ## Step 6: Home Timeline Flow
 
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant TS as Timeline Service
+    participant R as Redis (Feed Cache)
+    participant C as Cassandra (Tweet Details)
+    participant US as User Service
+
+    U->>TS: GET /home_timeline
+    TS->>R: GET timeline:{user_id}
+    
+    alt Cache Hit
+        R-->>TS: Array of tweet_ids
+        TS->>C: Fetch tweet details for IDs
+        C-->>TS: Tweet objects
+        TS-->>U: Return Timeline feed
+    else Cache Miss
+        R-->>TS: Null
+        TS->>US: Get all followed user_ids
+        US-->>TS: List of user_ids
+        TS->>C: Fetch recent tweets for all user_ids
+        C-->>TS: Unsorted tweets
+        TS->>TS: Merge & Sort by timestamp
+        TS->>R: Store computed timeline:{user_id}
+        TS-->>U: Return Timeline feed
+    end
+    
+    accTitle: Timeline Read Flow
+    accDescr: Hybrid model injecting celebrity tweets not shown diagrammatically here but occurs locally at TS
 ```
-1. User opens Twitter
-2. Timeline Service checks Redis:
-   GET timeline:{user_id} → Last 20 tweet_ids
 
-3a. Tweet IDs are found in Redis:
-   Fetch tweet details for those IDs from Cassandra
-   Return to user ✓
+### Example: Timeline Service Cache Logic
 
-3b. Cache miss (new user, first time):
-   Query all followed user IDs
-   For each: get recent tweets
-   Merge + sort by timestamp
-   Store in Redis
-   Return to user
+```javascript
+import Redis from 'ioredis';
 
-4. For celebrity tweets not in precomputed feed:
-   Inject at read time (hybrid model)
+const redis = new Redis();
+
+async function getHomeTimeline(userId) {
+  const cacheKey = `timeline:${userId}`;
+  
+  // 1. Check Redis for precomputed feed
+  // ZREVRANGE to get most recent tweet IDs (highest timestamp score)
+  const tweetIds = await redis.zrevrange(cacheKey, 0, 19);
+  
+  if (tweetIds && tweetIds.length > 0) {
+    console.log("Cache hit! Fetching details...");
+    return await fetchTweetDetailsFromCassandra(tweetIds);
+  }
+  
+  // 2. Cache Miss: Compute on the fly (Fan-out on read)
+  console.log("Cache miss! Computing timeline...");
+  const followedUsers = await getFollowedUsers(userId);
+  
+  let allTweets = [];
+  for (const followedUser of followedUsers) {
+    const recentTweets = await fetchRecentTweets(followedUser);
+    allTweets = allTweets.concat(recentTweets);
+  }
+  
+  // Sort by timestamp descending
+  allTweets.sort((a, b) => b.timestamp - a.timestamp);
+  const topTweets = allTweets.slice(0, 800);
+  
+  // 3. Store back to Redis cache
+  const pipeline = redis.pipeline();
+  for (const tweet of topTweets) {
+    pipeline.zadd(cacheKey, tweet.timestamp, tweet.id);
+  }
+  await pipeline.exec();
+  
+  return topTweets.slice(0, 20); // Return first page
+}
 ```
 
 ---
 
 ## Step 7: Search
 
+```mermaid
+graph LR
+    User[User] --> |Query| ES[(Elasticsearch)]
+    ES -.-> |Ranked Results\nBM25 + Recency| User
+    
+    Tweet[New Tweet Posted] --> Kafka[Kafka]
+    Kafka --> Indexer[ES Indexer Worker]
+    Indexer --> |Index Tweet| ES
+    
+    Kafka --> Storm[Apache Storm\nSliding Window]
+    Storm --> |Top Mentions| Redis[(Redis\nTrending Topics)]
 ```
-Tweet search uses Elasticsearch:
 
-When tweet is posted:
-  Tweet ──► Kafka ──► Elasticsearch Indexer ──► Index tweet
+### Example: Elasticsearch Indexer Worker
 
-Search flow:
-  Query ──► Elasticsearch ──► Ranked results (BM25 + recency signals)
-  
-For trending topics:
-  Count mentions/hashtags in sliding window (Apache Storm)
-  Store top trending in Redis
+```javascript
+import { Client } from '@elastic/elasticsearch';
+import { Kafka } from 'kafkajs';
+
+const esClient = new Client({ node: 'http://localhost:9200' });
+const kafka = new Kafka({ clientId: 'search-indexer', brokers: ['localhost:9092'] });
+const consumer = kafka.consumer({ groupId: 'search-indexing-group' });
+
+async function runIndexer() {
+  await consumer.connect();
+  await consumer.subscribe({ topic: 'new-tweets', fromBeginning: false });
+
+  await consumer.run({
+    eachMessage: async ({ topic, partition, message }) => {
+      const tweet = JSON.parse(message.value.toString());
+      
+      // Index into Elasticsearch
+      await esClient.index({
+        index: 'tweets',
+        id: tweet.tweetId,
+        document: {
+          userId: tweet.userId,
+          content: tweet.content,
+          timestamp: tweet.timestamp
+        }
+      });
+      console.log(`Indexed tweet ${tweet.tweetId} for search`);
+    },
+  });
+}
 ```
 
 ---
 
 ## Step 8: Notifications
 
+```mermaid
+graph TD
+    Event[Like/Retweet/Follow] --> Kafka[Kafka Event Bus]
+    Kafka --> NotifyService[Notification Service]
+    
+    NotifyService --> CheckPref{Check User\nPreferences}
+    CheckPref --> |Enabled| Push[Push Notifications\nAPNs / FCM]
+    CheckPref --> |Enabled| Email[Email via SendGrid]
+    CheckPref --> |Active| WS[In-App WebSocket]
+    
+    NotifyService -.-> Batch[Batching Logic\nAvoid spamming]
 ```
-Like/Retweet/Follow event occurs:
-       │
-       ▼
-    Kafka event published
-       │
-       ▼
-Notification Service consumes:
-  ─ Check user notification preferences
-  ─ Batch notifications (don't send 1 email per like!)
-  ─ Push: APNs (iOS), FCM (Android)
-  ─ Email: SendGrid
-  ─ In-app: WebSocket to client
+
+### Example: WebSocket Notification Service
+
+```javascript
+import { WebSocketServer } from 'ws';
+import { Kafka } from 'kafkajs';
+
+const wss = new WebSocketServer({ port: 8080 });
+const activeConnections = new Map(); // userId -> WebSocket
+
+wss.on('connection', function connection(ws, req) {
+  // Assume userId is authenticated and extracted from req
+  const userId = getUserIdFromReq(req);
+  activeConnections.set(userId, ws);
+  
+  ws.on('close', () => activeConnections.delete(userId));
+});
+
+const kafka = new Kafka({ clientId: 'notifier', brokers: ['localhost:9092'] });
+const consumer = kafka.consumer({ groupId: 'notification-group' });
+
+async function startNotificationConsumer() {
+  await consumer.connect();
+  await consumer.subscribe({ topic: 'user-notifications', fromBeginning: false });
+
+  await consumer.run({
+    eachMessage: async ({ message }) => {
+      const notification = JSON.parse(message.value.toString());
+      const { targetUserId, title, body } = notification;
+      
+      // Push in-app notification if user is currently connected
+      const ws = activeConnections.get(targetUserId);
+      if (ws) {
+        ws.send(JSON.stringify({ type: 'NOTIFICATION', title, body }));
+      }
+    },
+  });
+}
 ```
 
 ---
