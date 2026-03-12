@@ -67,5 +67,10 @@ export default withMermaid(
     mermaid: {
       // mermaid config
     },
+    vite: {
+      build: {
+        chunkSizeWarningLimit: 2000,
+      },
+    },
   })
 );
