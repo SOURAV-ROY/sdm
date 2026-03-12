@@ -221,7 +221,7 @@ ws.onmessage = (event) => {
         messageId: data.message.id,
         status: "DELIVERED",
         senderId: data.message.senderId,
-      }),
+      })
     );
   }
 };
@@ -236,7 +236,7 @@ function onChatOpened(activeChatId, unreadMessageIds) {
         messageId: msgId,
         status: "READ",
         senderId: activeChatId,
-      }),
+      })
     );
   });
 }
@@ -279,10 +279,10 @@ async function processGroupReceipt(messageId, groupId, memberId, newStatus) {
 
   // 3. Check aggregate status
   const readCount = Object.values(allStatuses).filter(
-    (s) => s === "READ",
+    (s) => s === "READ"
   ).length;
   const deliveredCount = Object.values(allStatuses).filter(
-    (s) => s === "DELIVERED" || s === "READ",
+    (s) => s === "DELIVERED" || s === "READ"
   ).length;
 
   // 4. If EVERYONE has hit the milestone, emit an update to the sender

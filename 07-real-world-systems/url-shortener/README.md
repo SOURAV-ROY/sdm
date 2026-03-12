@@ -7,12 +7,14 @@
 ## Step 1: Clarify Requirements
 
 ### Functional Requirements
+
 - Given a long URL, generate a short URL
 - Given a short URL, redirect to the original URL
 - URLs expire after X days (optional)
 - Custom aliases (e.g., `short.ly/my-brand`)
 
 ### Non-Functional Requirements
+
 - High availability (99.99% uptime)
 - Low latency redirects (< 10ms)
 - Scale: 100M URLs created/day, 10B redirects/day
@@ -21,7 +23,7 @@
 
 ## Step 2: Estimate Scale
 
-```
+```text
 Write (URL creation):
   100M URLs/day = 100M / 86,400 = ~1,160 writes/sec
 
@@ -45,13 +47,13 @@ Bandwidth:
 ```mermaid
 graph TD
     Client[Client] --> API[API Layer]
-    
+
     API --> |POST /shorten| UCS[URL Creator Service]
     API --> |GET /:shortCode| RS[Redirect Service]
-    
+
     UCS --> ID[ID Generator\nBase62]
     ID --> DB[(Database\nMySQL)]
-    
+
     RS --> Cache[(Cache\nRedis)]
     Cache --> |Cache Miss| DB
 ```
@@ -59,7 +61,7 @@ graph TD
 ### Example: URL Creation (Express.js)
 
 ```javascript
-const express = require('express');
+const express = require("express");
 const app = express();
 app.use(express.json());
 
@@ -68,7 +70,8 @@ let nextId = 12345678;
 const db = new Map();
 
 // Base62 Encoding function
-const ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const ALPHABET =
+  "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 function encodeBase62(num) {
   if (num === 0) return ALPHABET[0];
   let res = "";
@@ -79,19 +82,19 @@ function encodeBase62(num) {
   return res;
 }
 
-app.post('/shorten', async (req, res) => {
+app.post("/shorten", async (req, res) => {
   const { longUrl } = req.body;
   if (!longUrl) return res.status(400).json({ error: "longUrl is required" });
 
   // 1. Get unique auto-incremented ID
   const id = nextId++;
-  
+
   // 2. Convert ID to Base62 shortcode
   const shortCode = encodeBase62(id);
-  
+
   // 3. Save to database
   db.set(id, { shortCode, longUrl, createdAt: new Date() });
-  
+
   res.json({ shortUrl: `http://short.ly/${shortCode}`, longUrl });
 });
 ```
@@ -102,7 +105,7 @@ app.post('/shorten', async (req, res) => {
 
 ### Option A: Hash + Truncate
 
-```
+```text
 long_url = "https://www.example.com/very/long/path"
 hash = MD5(long_url) = "1a2b3c4d5e6f..."
 short_code = base62(hash[:8]) = "dX3kR9mQ"
@@ -112,7 +115,7 @@ short_code = base62(hash[:8]) = "dX3kR9mQ"
 
 ### Option B: Auto-increment ID + Base62 Encode ✅ Recommended
 
-```
+```text
 DB auto-increment: id = 12345678
 base62(12345678) = "5Fgk2"
 
@@ -122,7 +125,7 @@ Characters: [0-9, a-z, A-Z] = 62 characters
 
 ### Option C: Snowflake ID (Distributed)
 
-```
+```text
 64-bit ID = [timestamp 41 bits][machine_id 10 bits][sequence 12 bits]
 
 Machine ID ensures no collision across distributed ID generators
@@ -160,9 +163,9 @@ sequenceDiagram
 
     User->>LB: GET short.ly/dX3kR9mQ
     LB->>RS: Forward Request
-    
+
     RS->>Redis: GET "dX3kR9mQ"
-    
+
     alt Cache Hit
         Redis-->>RS: "https://long-url.com..."
     else Cache Miss
@@ -171,47 +174,48 @@ sequenceDiagram
         DB-->>RS: "https://long-url.com..."
         RS->>Redis: SET "dX3kR9mQ" "https://long-url..." (Add to Cache)
     end
-    
+
     RS-->>User: HTTP 301/302 Redirect to Long URL
 ```
 
 ### Example: Redirect Logic (Express.js & Redis)
 
 ```javascript
-const Redis = require('ioredis');
+const Redis = require("ioredis");
 const redis = new Redis();
 
-app.get('/:shortCode', async (req, res) => {
+app.get("/:shortCode", async (req, res) => {
   const { shortCode } = req.params;
-  
+
   // 1. Check Redis Cache
   const cachedUrl = await redis.get(`url:${shortCode}`);
-  
+
   if (cachedUrl) {
     // Cache HIT
     // Use 302 (Found) if we want to track every click in Analytics
     // Use 301 (Moved Permanently) to let browser cache it and offload server
     return res.redirect(302, cachedUrl);
   }
-  
+
   // 2. Cache MISS: Query Database
   const dbRecord = await getUrlFromDb(shortCode); // Mock DB call
-  
+
   if (!dbRecord) {
     return res.status(404).json({ error: "URL not found" });
   }
-  
+
   // 3. Save to Redis for next time (e.g., expire in 24 hours)
   await redis.setex(`url:${shortCode}`, 86400, dbRecord.longUrl);
-  
+
   // 4. Redirect
   res.redirect(302, dbRecord.longUrl);
 });
 ```
 
-*Note on HTTP 301 vs 302:*
-* `301 (Permanent)`: Browser caches it, less server load, can't track clicks.
-* `302 (Temporary)`: No browser cache, every visit hits server, can track analytics.
+_Note on HTTP 301 vs 302:_
+
+- `301 (Permanent)`: Browser caches it, less server load, can't track clicks.
+- `302 (Temporary)`: No browser cache, every visit hits server, can track analytics.
 
 ---
 
@@ -220,19 +224,19 @@ app.get('/:shortCode', async (req, res) => {
 ```mermaid
 graph TD
     Clients[Clients] --> LB[Load Balancer]
-    
+
     LB --> UCS[URL Creator Service]
     LB --> RS[Redirect Service]
-    
+
     UCS --> MySQL[(MySQL Primary\nWrites)]
-    
+
     RS --> Redis[(Redis Cache)]
     Redis --> |Cache Miss| MySQLReplica[(MySQL Replicas\nReads)]
-    
+
     RS --> Kafka[Kafka\nClick Events Stream]
     Kafka --> AS[Analytics Service]
     AS --> AnalyticsDB[(Analytics DB\nCassandra/ClickHouse)]
-    
+
     subgraph Data Layer
         MySQL -.-> |Replication| MySQLReplica
     end
@@ -241,24 +245,27 @@ graph TD
 ### Example: Async Analytics Logging via Kafka
 
 ```javascript
-const { Kafka } = require('kafkajs');
-const kafka = new Kafka({ clientId: 'url-shortener', brokers: ['localhost:9092'] });
+const { Kafka } = require("kafkajs");
+const kafka = new Kafka({
+  clientId: "url-shortener",
+  brokers: ["localhost:9092"],
+});
 const producer = kafka.producer();
 
 // Inside the GET /:shortCode route (after finding the URL):
 async function logClickEvent(shortCode, req) {
   try {
     await producer.send({
-      topic: 'url-clicks',
+      topic: "url-clicks",
       messages: [
-        { 
-          key: shortCode, 
+        {
+          key: shortCode,
           value: JSON.stringify({
             shortCode,
             timestamp: Date.now(),
             ip: req.ip,
-            userAgent: req.headers['user-agent']
-          }) 
+            userAgent: req.headers["user-agent"],
+          }),
         },
       ],
     });
@@ -273,20 +280,20 @@ async function logClickEvent(shortCode, req) {
 
 ## Step 8: Trade-offs & Edge Cases
 
-| Concern | Solution |
-|---|---|
-| Spam/malicious URLs | URL scanning on creation |
-| Same URL submitted twice | Check existing short code (idempotency) |
-| URL expiration | Background job deletes expired entries |
-| High read load | Redis cache layer |
-| ID generation at scale | Distributed Snowflake IDs |
-| Analytics | Async write to Kafka, consumer updates counts |
+| Concern                  | Solution                                      |
+| ------------------------ | --------------------------------------------- |
+| Spam/malicious URLs      | URL scanning on creation                      |
+| Same URL submitted twice | Check existing short code (idempotency)       |
+| URL expiration           | Background job deletes expired entries        |
+| High read load           | Redis cache layer                             |
+| ID generation at scale   | Distributed Snowflake IDs                     |
+| Analytics                | Async write to Kafka, consumer updates counts |
 
 ---
 
 ## 📊 Summary
 
-```
+```text
 Scale: 100M creates/day, 10B redirects/day
 Core: Base62(auto-increment ID) for short codes
 Cache: Redis (hot URLs) with 99%+ cache hit ratio

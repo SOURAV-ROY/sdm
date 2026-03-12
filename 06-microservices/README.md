@@ -74,7 +74,7 @@ app.use((req, res, next) => {
 app.use("/auth", createProxyMiddleware({ target: "http://auth-service:3001" }));
 app.use(
   "/orders",
-  createProxyMiddleware({ target: "http://order-service:3002" }),
+  createProxyMiddleware({ target: "http://order-service:3002" })
 );
 
 app.listen(8080);
