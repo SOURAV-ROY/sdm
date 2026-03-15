@@ -40,10 +40,32 @@ function getSidebar() {
         items,
       });
     } else if (fs.existsSync(readmePath)) {
-      sidebar.push({
-        text: toDisplayName(dir),
-        link: `/${dir}/README`,
-      });
+      // Check for additional .md files in the directory (besides README.md)
+      const extraPages = fs
+        .readdirSync(fullPath)
+        .filter((f) => f.endsWith(".md") && f !== "README.md")
+        .sort();
+
+      if (extraPages.length > 0) {
+        // Build a collapsible group with README + sub-pages
+        const items = [
+          { text: "Overview", link: `/${dir}/README` },
+          ...extraPages.map((f) => ({
+            text: toDisplayName(f.replace(/\.md$/, "")),
+            link: `/${dir}/${f.replace(/\.md$/, "")}`,
+          })),
+        ];
+        sidebar.push({
+          text: toDisplayName(dir),
+          collapsed: false,
+          items,
+        });
+      } else {
+        sidebar.push({
+          text: toDisplayName(dir),
+          link: `/${dir}/README`,
+        });
+      }
     }
   }
 
