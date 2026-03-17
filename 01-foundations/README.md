@@ -197,6 +197,13 @@ http
 
 ---
 
+## 1.6 Design Patterns in System Design
+
+Understanding how Design Patterns (Micro level) fit into System Design (Macro level) is crucial.
+Check out the dedicated guide: **[Design Patterns in System Design](design-patterns.md)**.
+
+---
+
 ## 🧪 Practice Exercise
 
 **Design the networking layer for a simple blog:**
