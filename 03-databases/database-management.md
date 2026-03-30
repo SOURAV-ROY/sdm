@@ -28,7 +28,7 @@ Connecting to a database is expensive. It requires a handshake, authentication, 
 
 Think of it like a hotel. You don't build a new door every time a guest arrives. You have a few revolving doors (the pool). People use the door, step inside, and the door is immediately ready for the next person.
 
-### 💻 Javascript Example: Connection Pooling
+### 💻 JavaScript Example: Connection Pooling
 
 ```javascript
 const { Pool } = require("pg");
@@ -118,7 +118,7 @@ _Note: Sharding adds massive complexity. You can no longer easily join data acro
 Even with replicas, querying the database repeatedly for the same data is wasteful.
 Enter **Caching** (using tools like Redis or Memcached).
 
-When a user requests popular data (like the top 10 trending products), the application first checks the Cache. If it's there (Cache Hit), it returns it instantly. If not (Cache Miss), it asks the database, and then saves the answer in the cache for the next person.
+When a user requests popular data (like the top 10 trending products), the application first checks the Cache. If it's there (Cache Hit), it returns it instantly. If not (Cache Miss), it asks the database and then saves the answer in the cache for the next person.
 
 ---
 
