@@ -169,6 +169,7 @@ $RECYCLE.BIN/
 _agent/
 _agents/
 brain/
+.idea/
 
 # VitePress
 .vitepress/dist
