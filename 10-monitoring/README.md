@@ -6,3 +6,4 @@ Monitoring is essential in large-scale system design to gain visibility into the
 
 - [Latency Percentiles (P50, P95, P99)](./latency-percentiles.md)
 - [Error Rate Alerts](./error-rate-alerts.md)
+- [Transaction Success Rate](./transaction-success-rate.md)
