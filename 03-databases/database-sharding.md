@@ -101,12 +101,10 @@ app.post("/api/user/profile", async (req, res) => {
       [userId, bio, hometown, bio, hometown]
     );
 
-    res
-      .status(200)
-      .json({
-        success: true,
-        message: "Profile saved securely to the correct shard!",
-      });
+    res.status(200).json({
+      success: true,
+      message: "Profile saved securely to the correct shard!",
+    });
   } catch (error) {
     console.error("Database Error:", error);
     res.status(500).send("Internal Server Error");
