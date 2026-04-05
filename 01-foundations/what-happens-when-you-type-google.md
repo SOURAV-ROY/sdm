@@ -24,6 +24,33 @@ If the IP isn't found in any of those rapid caches (a cache miss), a formal Doma
 2. **TLD Nameserver**: The query is systematically directed downward to the Top-Level Domain (TLD) server (in this case, for `.com` domains).
 3. **Authoritative Nameserver**: Finally, it queries the specific authoritative nameserver for `google.com`, which returns the exact, correct IP address back to your browser.
 
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant OS as OS Cache
+    participant R as Router
+    participant ISP as ISP Cache
+    participant DNS as DNS Servers (Root, TLD, Auth)
+
+    B->>B: Check Browser Cache
+    alt Cache Miss
+        B->>OS: Check OS Cache
+        alt Cache Miss
+            OS->>R: Check Router Cache
+            alt Cache Miss
+                R->>ISP: Check ISP Cache
+                alt Cache Miss
+                    ISP->>DNS: Resolve Domain Name
+                    DNS-->>ISP: Return IP (e.g., 142.250.xxx.xxx)
+                end
+                ISP-->>R: Return IP
+            end
+            R-->>OS: Return IP
+        end
+        OS-->>B: Return IP
+    end
+```
+
 ## 2. Initiating the TCP Connection
 
 With the destination IP address successfully identified, the browser initiates a Transmission Control Protocol (TCP) connection with the remote Google web server to reliably and securely transfer data. This standard initialization is done via a **TCP 3-Way Handshake**:
@@ -41,6 +68,21 @@ Now that an open and secure pipeline exists:
 - **The HTTP Request**: The networking layer of the browser sends an HTTP `GET` request to the web server asking for the root resource (`GET www.google.com`).
 - **The Server Response**: The web server architecture processes this request and sends back a structured response to the client. This response primarily contains the raw HTML document file, accompanied by HTTP status codes and headers.
 
+```mermaid
+sequenceDiagram
+    participant C as Client (Browser)
+    participant S as Server (Google)
+
+    Note over C,S: 1. TCP 3-Way Handshake
+    C->>S: SYN (Hello, can we connect?)
+    S-->>C: SYN-ACK (Yes, I'm ready!)
+    C->>S: ACK (Great, let's start)
+
+    Note over C,S: 2. HTTP Request & Response
+    C->>S: GET / HTTP/1.1 (Send me the homepage)
+    S-->>C: 200 OK + HTML Document
+```
+
 ## 4. The Critical Rendering Path
 
 Once the browser receives the raw files from the server, the critical rendering path begins. Several internal browser components (Browser Engine, Rendering Engine, Networking, and JS Engine) work together asynchronously:
@@ -52,5 +94,29 @@ Once the browser receives the raw files from the server, the critical rendering 
 5. **Layout & Painting**:
    - **Layout**: The rendering engine calculates the exact mathematical geometry and position of each element on the screen.
    - **Painting**: Finally, it paints the individual pixels directly onto the monitor.
+
+```mermaid
+graph TD
+    A[HTML Document] --> B[Tokenizer]
+    B --> C[DOM Tree]
+
+    D[CSS Stylesheet] --> E[Tokenizer]
+    E --> F[CSSOM Tree]
+
+    C --> G[Render Tree]
+    F --> G
+
+    H[JavaScript] -.->|Can Block Parsing| C
+    H -.->|Can Modify| F
+
+    G --> I[Layout Engine]
+    I --> J[Painting]
+    J --> K[Final Output on Screen]
+
+    style C fill:#d4edda,stroke:#28a745,color:#155724
+    style F fill:#cce5ff,stroke:#007bff,color:#004085
+    style G fill:#fff3cd,stroke:#ffc107,color:#856404
+    style K fill:#e2e3e5,stroke:#383d41,color:#383d41
+```
 
 The Google homepage is now visibly rendered on your screen in a fraction of a second!
