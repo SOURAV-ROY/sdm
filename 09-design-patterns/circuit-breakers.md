@@ -154,11 +154,9 @@ app.get("/api/checkout", async (req, res) => {
   } catch (error) {
     // Instead of bleeding threads waiting 30 seconds for a timeout, the user instantly gets this error
     // if the breaker is OPEN, heavily protecting our server's CPU and RAM resources.
-    res
-      .status(503)
-      .json({
-        error: "Checkout physically unavailable. Please try again later.",
-      });
+    res.status(503).json({
+      error: "Checkout physically unavailable. Please try again later.",
+    });
   }
 });
 
