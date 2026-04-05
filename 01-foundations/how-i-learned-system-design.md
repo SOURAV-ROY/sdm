@@ -33,6 +33,8 @@ As your application grows in users and data throughput, you need to handle more 
 
 Vertical scaling involves adding more computational power (CPU, RAM, Storage) to an existing server machine.
 
+- **Example**: Upgrading your main PostgreSQL database server from 16GB of RAM to 128GB of RAM.
+
 > **Pros**: Easy to implement, no complex application code changes required.  
 > **Cons**: Has a hard hardware limit (you can only buy a server so big), becomes extremely expensive at higher tiers, and leaves you with a single point of failure.
 
@@ -40,8 +42,23 @@ Vertical scaling involves adding more computational power (CPU, RAM, Storage) to
 
 Horizontal scaling involves adding more individual machines (servers) to your resource pool to distribute the overall load.
 
+- **Example**: Adding 5 new Node.js instances to your backend fleet so they can split the incoming web traffic.
+
 > **Pros**: Virtually limitless scaling capability, improved fault tolerance, and high availability.  
 > **Cons**: Requires more complex backend architecture, intelligent software load balancing, and complex distributed data management.
+
+```mermaid
+graph TD
+    subgraph Horizontal Scaling
+        A[Load Balancer] --> B[Server 1]
+        A --> C[Server 2]
+        A --> D[Server 3]
+    end
+
+    subgraph Vertical Scaling
+        E[Small Server] -->|Upgrade RAM/CPU/SSD| F[Massive Server]
+    end
+```
 
 ## 3. Load Balancing & Proxies
 
@@ -50,6 +67,18 @@ When utilizing horizontal scaling, you need software mechanisms to route and man
 ### Load Balancer
 
 A Load Balancer systematically distributes incoming network traffic across a group of backend servers (a server farm). This ensures no single server is ever overwhelmed, maximizing throughput, minimizing response time, and avoiding system overload crashes.
+
+- **Example**: An AWS Elastic Load Balancer (ELB) receiving 10,000 requests per second and seamlessly distributing 2,500 requests equally to four different EC2 instances using a Round Robin algorithm.
+
+```mermaid
+graph LR
+    C1[Client Mobile] --> LB[Load Balancer]
+    C2[Client Web] --> LB
+    C3[Client Desktop] --> LB
+    LB -->|Routes to| S1[Server A]
+    LB -->|Routes to| S2[Server B]
+    LB -->|Routes to| S3[Server C]
+```
 
 ### Proxies
 
@@ -63,9 +92,28 @@ Caching involves storing frequently accessed computations or data in rapid, temp
 **Common Caching Strategies:**
 
 1. **Cache-Aside**: The application checks the cache first; if a cache miss occurs, it queries the primary database, updates the cache with the retrieved data, and then returns it to the user.
+   - **Example**: Storing frequently accessed user profiles in Redis. When a profile is requested, check Redis first. If it isn't there, fetch it from PostgreSQL, return it, and simultaneously store it in Redis for the next visitor.
 2. **Read-Through**: The application queries the cache directly; if a miss occurs, the cache component itself queries the database, updates its own entry, and returns the data.
 3. **Write-Through**: Data is simultaneously written to both the cache and the primary database in real-time. Good for strong consistency but inherently adds write latency.
 4. **Write-Back (Write-Behind)**: Data is written only to the temporary cache immediately, and is asynchronously written back to the database at a later time. Offers the highest write performance but risks permanent data loss if the cache crashes before the database backend update.
+
+```mermaid
+sequenceDiagram
+    participant App as Application
+    participant Cache as Redis (Cache)
+    participant DB as PostgreSQL (DB)
+
+    Note over App,DB: Cache-Aside Example
+    App->>Cache: Request User Profile (ID: 1)
+    alt Cache Hit
+        Cache-->>App: Return User Profile
+    else Cache Miss
+        Cache-->>App: None Found
+        App->>DB: Query User Profile (ID: 1)
+        DB-->>App: Return Data
+        App->>Cache: Store Profile for next time
+    end
+```
 
 ## 5. Dive into Databases
 
@@ -101,6 +149,15 @@ _Note: In real-world modern distributed systems spanning multiple servers, Parti
 ### Message Queues
 
 Tools like **Apache Kafka** and **RabbitMQ** facilitate asynchronous messaging communication between decoupled microservices. They act as robust message buffers that smooth out heavy traffic spikes, systematically coordinate complex event-driven architectures, and ensure reliable task message delivery.
+
+- **Example**: When a user uploads a high-definition video to YouTube, the web server immediately replies "Upload successful" to the user and places a "video encoding task" message into a Kafka queue. A separate fleet of heavily-powered worker servers eventually pulls messages from this queue to encode the video in the background without forcing the user to leave their browser tab open waiting.
+
+```mermaid
+graph LR
+    P["Web Server (Producer)"] -->|"Sends Async Event"| MQ["(Message Queue / Kafka)"]
+    MQ -->|"Pulls Task"| C1["Media Worker A (Consumer)"]
+    MQ -->|"Pulls Task"| C2["Media Worker B (Consumer)"]
+```
 
 ### Microservices Architecture
 
