@@ -2,6 +2,8 @@
 node_modules/
 jspm_packages/
 bower_components/
+.idea/
+.vscode/
 
 # Debug logs
 *.log
@@ -40,8 +42,6 @@ bower_components
 build/Release
 
 # Dependency directories
-node_modules/
-jspm_packages/
 
 # TypeScript v1 declaration files
 typings/
@@ -98,7 +98,6 @@ dist
 # public
 
 # vue-cli build objects
-dist
 
 # Serverless directories
 .serverless/
@@ -169,7 +168,6 @@ $RECYCLE.BIN/
 _agent/
 _agents/
 brain/
-.idea/
 
 # VitePress
 .vitepress/dist
