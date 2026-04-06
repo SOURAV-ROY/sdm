@@ -22,7 +22,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vitepress dev",
-    "build": "vitepress build",
+    "build": "npm run format && vitepress build",
     "preview": "vitepress preview",
     "format": "prettier --write \"**/*.{md,mdx,js,ts,json}\"",
     "format:check": "prettier --check \"**/*.{md,mdx,js,ts,json}\""
