@@ -33,9 +33,9 @@ graph TD
     Client <-->|WebSockets / TCP| S3[Real-time / Chat App]
     S1 -.->|gRPC / HTTP/2| S4[Internal Microservice]
 
-    style Client fill:#f9f,stroke:#333,stroke-width:2px
-    style S3 fill:#bbf,stroke:#333
-    style S4 fill:#bfb,stroke:#333
+    style Client fill:#f59f,stroke:#333,stroke-width:2px
+    style S3 fill:#b5bf,stroke:#333
+    style S4 fill:#b8bf,stroke:#333
 ```
 
 - **REST:** The classic standard. Uses standard HTTP verbs (GET, POST, PUT, DELETE). Good for public-facing APIs.
@@ -79,8 +79,8 @@ flowchart TD
     UserSvc --> DB1[(User DB)]
     OrderSvc --> DB2[(Order DB)]
 
-    style Gateway fill:#f96,stroke:#333,stroke-width:2px
-    style AuthSvc fill:#bfb,stroke:#333
+    style Gateway fill:#f796,stroke:#333,stroke-width:2px
+    style AuthSvc fill:#b8bf,stroke:#333
 ```
 
 ---
