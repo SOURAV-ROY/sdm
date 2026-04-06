@@ -115,13 +115,12 @@ Step 8: Final Review          →  Bottlenecks, improvements
 
 This project is a **VitePress-based documentation site** deployed to GitHub Pages.
 
-```
-sdm/
+```text
 ├── .vitepress/               # VitePress configuration
 │   ├── config.ts            # Main config (sidebar, search, mermaid)
 │   ├── theme/               # Custom theme (index.ts, custom.css)
 │   └── dist/                # Build output
-├── .github/workflows/       # CI/CD deployment pipeline
+├── .github/workflows/       # CI/CD deployment pipelines
 ├── 01-foundations/          # Level 1 docs
 ├── 02-scalability/          # Level 2 docs
 ├── 03-databases/            # Level 3 docs
@@ -147,12 +146,23 @@ sdm/
 | **vitepress-plugin-mermaid** | 2.0.17  | Mermaid integration     |
 | **Prettier**                 | 3.8.1   | Code formatting         |
 
-### Configuration Files
+### Deployment
 
-- **.vitepress/config.ts** - Main VitePress config with dynamic sidebar, search, mermaid diagrams, base path `/sdm/`
-- **package.json** - Scripts: `npm run dev`, `npm run build`, `npm run preview`
-- **.prettierrc** - Code formatting rules (2-space tabs, single quotes)
-- **.github/workflows/deploy.yml** - Auto-deploys to GitHub Pages on push to `sourav` branch
+#### 📦 Vercel (Recommended)
+
+1. Connect this repository to **Vercel**.
+2. Configure build settings:
+   - **Framework Preset**: Others (or Vite if detected)
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `.vitepress/dist`
+3. Click **Deploy**.
+
+#### 🐙 GitHub Actions (Optional)
+
+Configure your repository secrets for automated deployment using the provided workflows:
+
+- **.github/workflows/vercel-deploy.yml** - Deploys to Vercel on push to `sourav` branch.
+- **.github/workflows/deno-deploy.yml** - (Legacy) Deploys to Deno Deploy.
 
 ### Build & Development
 
@@ -177,6 +187,6 @@ npm run preview
 
 ---
 
-## ⭐ Star this repo if it helps you!
+## ⭐ Star this repo if it helps you
 
 > Contributions, PRs, and issues are welcome. Let's build the best free system design resource together.
