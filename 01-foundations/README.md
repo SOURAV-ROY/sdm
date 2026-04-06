@@ -108,6 +108,9 @@ console.log(lb.getNextServer()); // Server-A
 console.log(lb.getNextServer()); // Server-B
 ```
 
+> [!TIP]
+> Deep Dive: [Load Balancing Algorithms - Detailed Explanations, Diagrams, and Code](load-balancing-algorithms.md)
+
 ---
 
 ## 1.3 DNS — Domain Name System
@@ -127,6 +130,9 @@ graph TD
     Auth --> Resolver
     Resolver --> Done
 ```
+
+> [!TIP]
+> Deep Dive: [DNS Lookup & Resolution - Hierarchies, Caching, and Resolution Flow](dns-lookup.md)
 
 ---
 
