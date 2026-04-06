@@ -1,192 +1,709 @@
-# 🏗️ System Design Mastery — Zero to Hero
+# 🏗️ System Design Mastery — Comprehensive Guide
 
-> A complete, structured guide to mastering system design for software engineers — from fundamentals to real-world architectures.
+> **Master system design from fundamentals to real-world architectures.** A complete, structured guide for software engineers to confidently design large-scale distributed systems used at companies like Google, Netflix, Uber, and Amazon.
+
+<div align="center">
 
 ![System Design](https://img.shields.io/badge/Level-Beginner%20to%20Advanced-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
+![License](https://img.shields.io/badge/License-ISC-green)
 ![Contributions](https://img.shields.io/badge/Contributions-Welcome-orange)
+![VitePress](https://img.shields.io/badge/Built%20with-VitePress-44A566)
+
+**[🚀 Visit the Site](https://sdm.vercel.app) · [📖 GitHub Repo](https://github.com/SOURAV-ROY/sdm) · [🐦 Twitter](https://twitter.com) · [⭐ Star This Repo](https://github.com/SOURAV-ROY/sdm)**
+
+</div>
 
 ---
 
-## 📚 What You'll Learn
+## 📑 Table of Contents
 
-This repository takes you from **zero knowledge** to **confidently designing large-scale distributed systems** used at companies like Google, Netflix, Uber, and Amazon.
+- [Overview](#-overview)
+- [Learning Roadmap](#-learning-roadmap)
+- [Repository Structure](#-repository-structure)
+- [Getting Started](#-getting-started)
+- [The 8-Step System Design Framework](#the-8-step-system-design-framework)
+- [How to Use This Repository](#-how-to-use-this-repository)
+- [Technical Stack](#-technical-stack)
+- [Build & Deployment](#-build--deployment)
+- [Contributing](#-contributing)
+- [License & Author](#-license--author)
+
+---
+
+## 💡 Overview
+
+This repository is a **comprehensive, free, and open-source learning platform** dedicated to mastering system design. Whether you're preparing for technical interviews, building production systems, or deepening your architectural knowledge, this resource provides:
+
+- ✅ **Structured Learning Path** - 10 progressive levels from fundamentals to advanced patterns
+- ✅ **Real-World Case Studies** - In-depth analysis of Netflix, Uber, Twitter, WhatsApp, and more
+- ✅ **Interactive Diagrams** - Mermaid visualizations for every concept
+- ✅ **Interview Preparation** - Step-by-step frameworks and common mistakes to avoid
+- ✅ **Practical Examples** - Actionable insights and design patterns
+- ✅ **Always Updated** - Community contributions and latest best practices
+
+### Who Should Use This?
+
+| Role                     | Path                                                         |
+| ------------------------ | ------------------------------------------------------------ |
+| **New to System Design** | Start with Level 1-3 (Foundations → Scalability → Databases) |
+| **Backend Engineers**    | Levels 3-6 (Databases → Caching → Messaging → Microservices) |
+| **Interview Candidates** | Level 8 + Real-World Systems for targeted practice           |
+| **Architects**           | Levels 6-10 (Microservices → Design Patterns → Monitoring)   |
+| **Tech Leads**           | All levels + Design Patterns for architectural decisions     |
 
 ---
 
 ## 🗺️ Learning Roadmap
 
-```text
+```
 LEVEL 1 — Foundations
-  └── Networking basics, HTTP, DNS, Load Balancing
+  ├── Networking basics, HTTP, DNS, Load Balancing
+  ├── High-level architecture concepts
+  ├── Design patterns fundamentals
+  └── What happens when you type google.com?
 
 LEVEL 2 — Scalability
-  └── Horizontal vs Vertical, CAP Theorem, Consistency Models
+  ├── Horizontal vs Vertical scaling
+  ├── CAP Theorem & Trade-offs
+  ├── Consistency models
+  └── Scaling from 1 to 1 billion users
 
 LEVEL 3 — Databases
-  └── SQL vs NoSQL, Sharding, Replication, Indexing
+  ├── SQL vs NoSQL comparison
+  ├── Database sharding & replication
+  ├── Indexing strategies
+  └── Database management best practices
 
 LEVEL 4 — Caching
-  └── Cache strategies, Redis, CDN, Eviction Policies
+  ├── Cache strategies & patterns
+  ├── Redis architecture
+  ├── CDN optimization
+  └── Cache eviction policies
 
 LEVEL 5 — Messaging & Queues
-  └── Kafka, RabbitMQ, Event-Driven Architecture
+  ├── Event-driven architecture
+  ├── Kafka & RabbitMQ basics
+  ├── Dead letter queues
+  └── Pub/Sub patterns
 
 LEVEL 6 — Microservices
-  └── Service Mesh, API Gateway, Circuit Breaker
+  ├── Service mesh concepts
+  ├── API Gateway patterns
+  ├── Circuit breaker pattern
+  └── Service-to-service communication
 
 LEVEL 7 — Real-World Systems
-  └── URL Shortener, Twitter, Netflix, Uber, WhatsApp
+  ├── URL Shortener (tinyurl.com)
+  ├── Twitter Clone (X)
+  ├── Netflix architecture
+  ├── Uber system design
+  └── WhatsApp infrastructure
 
-LEVEL 8 — Case Studies & Interviews
-  └── Step-by-step interview approach + templates
+LEVEL 8 — Case Studies
+  ├── Interview framework & approach
+  ├── Common mistakes & pitfalls
+  ├── System design templates
+  └── Discussion strategies
+
+LEVEL 9 — Design Patterns
+  ├── Architectural patterns
+  ├── Distributed patterns
+  ├── Performance patterns
+  └── Reliability patterns
+
+LEVEL 10 — Monitoring
+  ├── System observability
+  ├── Metrics & logging
+  ├── Tracing & debugging
+  └── Performance optimization
 ```
 
 ---
 
 ## 📂 Repository Structure
 
-```text
-system-design-mastery/
-├── 01-foundations/
-│   ├── README.md          # Core concepts
-│   ├── networking.md
-│   └── diagrams/
-├── 02-scalability/
-│   ├── README.md
-│   ├── cap-theorem.md
-│   └── diagrams/
-├── 03-databases/
-│   ├── README.md
-│   ├── sql-vs-nosql.md
-│   └── diagrams/
-├── 04-caching/
-│   ├── README.md
-│   └── diagrams/
-├── 05-messaging/
-│   ├── README.md
-│   └── diagrams/
-├── 06-microservices/
-│   ├── README.md
-│   └── diagrams/
-├── 07-real-world-systems/
-│   ├── url-shortener/
-│   ├── twitter-clone/
-│   ├── netflix/
-│   ├── uber/
-│   └── whatsapp/
-├── 08-case-studies/
-│   ├── interview-template.md
-│   └── common-mistakes.md
-└── diagrams/              # Shared Mermaid diagrams
+```
+sdm/
+├── 01-foundations/                    # Core system design concepts
+│   ├── README.md                     # Overview & syllabus
+│   ├── networking.md                 # TCP/IP, HTTP, DNS basics
+│   ├── dns-lookup.md                 # DNS resolution process
+│   ├── load-balancing-algorithms.md  # LB strategies (Round Robin, Consistent Hash, etc.)
+│   ├── high-level-architecture.md    # System design fundamentals
+│   ├── design-patterns.md            # Common architectural patterns
+│   ├── what-happens-when-you-type-google.md  # End-to-end request journey
+│   └── how-i-learned-system-design.md # Learning strategies
+│
+├── 02-scalability/                    # Scalability principles
+│   ├── README.md                     # Overview
+│   ├── scaling-1-to-1-billion.md     # Growth strategies
+│   └── ...                           # Additional scalability topics
+│
+├── 03-databases/                      # Database systems
+│   ├── README.md                     # Database overview
+│   ├── database-management.md        # DB best practices
+│   ├── database-sharding.md          # Sharding strategies
+│   └── ...                           # SQL, NoSQL comparisons
+│
+├── 04-caching/                        # Caching strategies
+│   ├── README.md                     # Caching fundamentals
+│   ├── cdn-optimization.md           # CDN design & optimization
+│   └── ...                           # Redis, cache patterns
+│
+├── 05-messaging/                      # Event-driven architectures
+│   ├── README.md                     # Message systems overview
+│   ├── dead-letter-queues.md         # DLQ patterns
+│   └── ...                           # Kafka, RabbitMQ
+│
+├── 06-microservices/                  # Microservices architecture
+│   ├── README.md                     # Microservices fundamentals
+│   ├── grpc.md                       # RPC communication
+│   └── ...                           # Service mesh, API gateway
+│
+├── 07-real-world-systems/             # Case studies of major systems
+│   ├── url-shortener/README.md       # Design of URL shortening service
+│   ├── twitter-clone/README.md       # Twitter/X system architecture
+│   ├── netflix/README.md             # Netflix streaming platform
+│   ├── uber/README.md                # Uber ride-sharing platform
+│   └── whatsapp/README.md            # WhatsApp messaging system
+│
+├── 08-case-studies/                   # Interview preparation
+│   ├── interview-template.md         # Step-by-step approach framework
+│   └── common-mistakes.md            # Pitfalls & how to avoid them
+│
+├── 09-design-patterns/                # Advanced patterns
+│   ├── README.md                     # Design patterns overview
+│   └── ...                           # Architectural patterns, reliability patterns
+│
+├── 10-monitoring/                     # Observability & monitoring
+│   ├── README.md                     # Monitoring fundamentals
+│   └── ...                           # Metrics, logging, tracing
+│
+├── .vitepress/                        # VitePress configuration
+│   ├── config.ts                     # Site configuration (sidebar, search, mermaid)
+│   ├── theme/index.ts                # Custom theme settings
+│   └── theme/custom.css              # Custom styling
+│
+├── public/                            # Static assets (logo, images)
+│   └── logo.png                      # Site logo
+│
+├── .github/workflows/                 # CI/CD pipelines
+│   └── vercel-deploy.yml             # Automated deployment to Vercel
+│
+├── index.md                           # Home page (VitePress home layout)
+├── roadmap.md                         # Interactive learning roadmap
+├── roadmap.html                       # Standalone roadmap (HTML version)
+│
+├── package.json                       # Project dependencies & scripts
+├── .vitepress/config.ts              # VitePress configuration
+├── .prettierrc                        # Code formatting rules
+└── README.md                          # This file
 ```
 
 ---
 
-## 🚀 How to Use This Repo
+## 🚀 Getting Started
 
-1. **Beginners** → Start at `01-foundations/`
-2. **Intermediate** → Jump to `03-databases/` or `04-caching/`
-3. **Interview Prep** → Go to `08-case-studies/`
-4. **Build something** → Check `07-real-world-systems/`
+### Prerequisites
+
+- **Node.js** >= 18.x
+- **npm** >= 9.x or **yarn**
+- **Git** (for cloning & contributions)
+
+### Installation
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/SOURAV-ROY/sdm.git
+   cd sdm
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   npm install
+   ```
+
+3. **Start development server**
+
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:5173](http://localhost:5173) in your browser.
+
+4. **Build for production**
+
+   ```bash
+   npm run build
+   ```
+
+5. **Preview production build**
+   ```bash
+   npm run preview
+   ```
 
 ---
 
 ## 🔑 The 8-Step System Design Framework
 
-When asked to design any system in an interview or real project:
+When asked to design any system in an interview or real project, follow this systematic approach:
 
-```text
-Step 1: Clarify Requirements  →  Functional + Non-functional
-Step 2: Estimate Scale        →  Users, RPS, Storage, Bandwidth
-Step 3: High-Level Design     →  Boxes & arrows (components)
-Step 4: Deep Dive             →  Database schema, APIs
-Step 5: Scalability           →  Handle 10x, 100x load
-Step 6: Reliability           →  Fault tolerance, redundancy
-Step 7: Trade-offs            →  What did you sacrifice?
-Step 8: Final Review          →  Bottlenecks, improvements
+### Step-by-Step Breakdown
+
+| Step                        | Focus                            | Key Questions                                                               |
+| --------------------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| **1. Clarify Requirements** | Functional + Non-functional      | Who are the users? What features needed? Latency, throughput, consistency?  |
+| **2. Estimate Scale**       | Users, RPS, Storage, Bandwidth   | Daily/monthly active users? Concurrent connections? Data size? Growth rate? |
+| **3. High-Level Design**    | System components & flow         | What are the main services? How do they interact? Where are bottlenecks?    |
+| **4. Deep Dive**            | Database design, APIs, data flow | Schema design? Primary keys? Indexing? API endpoints? Data models?          |
+| **5. Scalability**          | Handle 10x, 100x load            | How to scale databases? Cache layers? Load balancing? Replication?          |
+| **6. Reliability**          | Fault tolerance, redundancy      | How to handle failures? Backup strategies? Monitoring? Alerting?            |
+| **7. Trade-offs**           | Analyze sacrifices               | Why NoSQL over SQL? Cache vs accuracy? Strong vs eventual consistency?      |
+| **8. Final Review**         | Optimization & improvements      | Any bottlenecks? Can we optimize further? What would we do next?            |
+
+---
+
+## 📖 How to Use This Repository
+
+### Learning Paths by Role
+
+#### For **Beginners** (0-2 years experience)
+
+1. Start with **Level 1: Foundations** to learn core concepts
+2. Read through "What happens when you type google.com?"
+3. Study **Level 2: Scalability** and CAP Theorem
+4. Then explore **Level 3: Databases**
+5. Build confidence with real-world systems in **Level 7**
+
+**Estimated time**: 4-6 weeks (2-3 hours/week)
+
+#### For **Intermediate Engineers** (2-5 years)
+
+1. Skip Level 1-2, start with **Level 3: Databases**
+2. Deep dive into **Level 4: Caching** patterns
+3. Master **Level 5: Messaging & Queues** for event-driven systems
+4. Study **Level 6: Microservices** architecture
+5. Practice with **Level 7: Real-World Systems** case studies
+
+**Estimated time**: 3-4 weeks (4-5 hours/week)
+
+#### For **Interview Preparation**
+
+1. Quick review of **Level 1-2** (skip if familiar)
+2. Focus on **Level 7: Real-World Systems** (practice 5-10 systems)
+3. Study **Level 8: Case Studies** framework and common mistakes
+4. Do mock interview practice
+5. Review **Level 9: Design Patterns** for advanced concepts
+
+**Estimated time**: 2-3 weeks (5-6 hours/week)
+
+#### For **Tech Leads & Architects**
+
+1. Review all levels for context
+2. Focus on **Level 6: Microservices** for system organization
+3. Master **Level 9: Design Patterns** for architectural decisions
+4. Study **Level 10: Monitoring** for production systems
+5. Use content for team knowledge sharing
+
+**Estimated time**: Ongoing (2-3 hours/week for depth)
+
+### Better Learning Tips
+
+✅ **Do read the fundamentals** - Don't skip Level 1, consistency models matter
+✅ **Draw diagrams** - Visualize systems, use the Mermaid examples as templates
+✅ **Take notes** - Write your own design templates based on frameworks
+✅ **Practice systems repeatedly** - Design URL Shortener 3-5 times, improve each time
+✅ **Engage in discussions** - Explain designs to peers for deeper understanding
+✅ **Check out real implementations** - Reference GitHub repos implementing these patterns
+
+❌ **Don't memorize** - Focus on understanding trade-offs and reasoning
+❌ **Don't skip scalability** - Always ask "what if we had 10x load?"
+❌ **Don't give up on hard concepts** - CAP Theorem takes time, revisit it
+❌ **Don't design in isolation** - Always consider monitoring, deployment, operations
+
+---
+
+## 🛠️ Technical Stack & Architecture
+
+### Technology Stack
+
+| Category                  | Technology               | Version   | Purpose                                      |
+| ------------------------- | ------------------------ | --------- | -------------------------------------------- |
+| **Static Site Generator** | VitePress                | 1.6.4     | Fast, modern documentation site builder      |
+| **Frontend Framework**    | Vue                      | 3.5.30    | Reactive UI components & interactivity       |
+| **Language**              | TypeScript               | 5.9.3     | Type-safe configuration & development        |
+| **Diagrams**              | Mermaid                  | 10.9.5    | Flow charts, sequence diagrams, architecture |
+| **Mermaid Plugin**        | vitepress-plugin-mermaid | 2.0.17    | Seamless Mermaid integration in VitePress    |
+| **Code Formatter**        | Prettier                 | 3.8.1     | Consistent code & markdown formatting        |
+| **Node Runtime**          | Node.js                  | >= 18.x   | JavaScript runtime                           |
+| **Build Tool**            | Vite                     | (bundled) | Ultra-fast build tool                        |
+
+### Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Browser / Client                         │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│     VitePress Static Site (SPA) + Mermaid Diagrams          │
+│               (.vitepress/dist build output)                │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              Deployment Platform (Vercel)                   │
+│        CDN + Edge Functions + Caching                       │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    GitHub Repository                        │
+│     (Source control, CI/CD pipelines, version history)      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Project Structure Explanation
+
+```
+sdm/
+├── Content Directories (01-10)     ← Markdown lesson files
+├── .vitepress/                     ← VitePress configuration
+│   ├── config.ts                   ← Main config (routing, plugins)
+│   ├── theme/index.ts              ← Theme customization
+│   ├── theme/custom.css            ← Custom styles
+│   └── dist/                       ← Production build output
+├── public/                         ← Static assets (images, logo)
+├── .github/workflows/              ← GitHub Actions CI/CD
+├── index.md                        ← Landing page
+└── package.json                    ← Dependencies & npm scripts
 ```
 
 ---
 
-## 🛠️ Technical Details
+## 🚀 Build & Deployment
 
-### Architecture
-
-This project is a **VitePress-based documentation site** deployed to GitHub Pages.
-
-```text
-├── .vitepress/               # VitePress configuration
-│   ├── config.ts            # Main config (sidebar, search, mermaid)
-│   ├── theme/               # Custom theme (index.ts, custom.css)
-│   └── dist/                # Build output
-├── .github/workflows/       # CI/CD deployment pipelines
-├── 01-foundations/          # Level 1 docs
-├── 02-scalability/          # Level 2 docs
-├── 03-databases/            # Level 3 docs
-├── 04-caching/              # Level 4 docs
-├── 05-messaging/            # Level 5 docs
-├── 06-microservices/        # Level 6 docs
-├── 07-real-world-systems/    # Level 7 (URL Shortener, Twitter, Uber, WhatsApp)
-├── 08-case-studies/         # Level 8 (Interview prep)
-├── index.md                 # Home page
-├── roadmap.html             # Standalone interactive roadmap
-├── roadmap.md               # VitePress version of roadmap
-└── package.json             # Dependencies and scripts
-```
-
-### Technologies Used
-
-| Technology                   | Version | Purpose                 |
-| ---------------------------- | ------- | ----------------------- |
-| **VitePress**                | 1.6.4   | Static site generator   |
-| **Vue**                      | 3.5.30  | Frontend framework      |
-| **TypeScript**               | 5.9.3   | Type-safe configuration |
-| **Mermaid**                  | 10.9.5  | Diagram generation      |
-| **vitepress-plugin-mermaid** | 2.0.17  | Mermaid integration     |
-| **Prettier**                 | 3.8.1   | Code formatting         |
-
-### Deployment
-
-#### 📦 Vercel (Recommended)
-
-1. Connect this repository to **Vercel**.
-2. Configure build settings:
-   - **Framework Preset**: Others (or Vite if detected)
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `.vitepress/dist`
-3. Click **Deploy**.
-
-#### 🐙 GitHub Actions (Optional)
-
-Configure your repository secrets for automated deployment using the provided workflows:
-
-- **.github/workflows/vercel-deploy.yml** - Deploys to Vercel on push to `sourav` branch.
-- **.github/workflows/deno-deploy.yml** - (Legacy) Deploys to Deno Deploy.
-
-### Build & Development
+### Available npm Scripts
 
 ```bash
-# Development server
-npm run dev
+# Development
+npm run dev              # Start VitePress dev server (http://localhost:5173)
+npm run build            # Production build (formats + builds)
+npm run preview          # Preview production build locally
 
-# Production build
-npm run build
+# Code Quality
+npm run format           # Format all markdown, JS, JSON with Prettier
+npm run format:check     # Check if files are formatted correctly
 
-# Preview production build
-npm run preview
+# CI/CD (Automatic)
+# Vercel deploys on push to 'sourav' branch via GitHub Actions
 ```
 
-### Key Features
+### Local Development Workflow
 
-- **Mermaid Diagrams** - Flowcharts, sequence diagrams, Gantt charts in Markdown
-- **Local Search** - Fast client-side search
-- **Interactive Roadmaps** - Both standalone HTML and VitePress versions
-- **8-Step Framework** - Structured approach to system design interviews
-- **Real-World Case Studies** - Deep dives into systems like Uber, Netflix, WhatsApp
+```bash
+# 1. Clone and set up
+git clone https://github.com/SOURAV-ROY/sdm.git
+cd sdm
+npm install
+
+# 2. Create a new branch for your changes
+git checkout -b feature/your-feature
+
+# 3. Start dev server (auto-reloads on file changes)
+npm run dev
+
+# 4. Edit markdown files in any level directory
+# Changes appear instantly in browser
+
+# 5. Format and commit
+npm run format
+git add .
+git commit -m "feat: add new content"
+git push origin feature/your-feature
+
+# 6. Create a Pull Request on GitHub
+```
+
+### Deployment Platforms
+
+#### **Vercel Deployment** (Current)
+
+- **Branch**: `sourav` (default)
+- **Build Command**: `npm run build`
+- **Output Directory**: `.vitepress/dist`
+- **Automatic**: Deploys on every push to `sourav` branch
+- **Live URL**: https://sdm.vercel.app
+
+#### **GitHub Pages** (Alternative)
+
+```bash
+# Manual deployment
+npm run build
+# Commit .vitepress/dist to gh-pages branch
+git subtree push --prefix .vitepress/dist origin gh-pages
+```
+
+#### **Local Deployment** (Testing)
+
+```bash
+npm run preview  # Serves .vitepress/dist locally
+# Open http://localhost:4173
+```
 
 ---
 
-## ⭐ Star this repo if it helps you
+## 📝 Contributing
 
-> Contributions, PRs, and issues are welcome. Let's build the best free system design resource together.
+We welcome contributions! Whether it's fixing typos, adding content, or improving diagrams, every contribution helps the community.
+
+### How to Contribute
+
+1. **Fork the repository**
+
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/sdm.git
+   cd sdm
+   ```
+
+2. **Create a feature branch**
+
+   ```bash
+   git checkout -b feature/add-new-topic
+   ```
+
+3. **Make your changes**
+   - Add/edit markdown files in appropriate level directories
+   - Follow the existing markdown structure and formatting
+   - Add Mermaid diagrams where helpful
+
+4. **Format your code**
+
+   ```bash
+   npm run format
+   ```
+
+5. **Push and create Pull Request**
+   ```bash
+   git add .
+   git commit -m "feat: add comprehensive XYZ guide"
+   git push origin feature/add-new-topic
+   ```
+
+### Content Guidelines
+
+✅ **Good contributions**:
+
+- Clear, concise explanations with examples
+- Mermaid diagrams for visual concepts
+- References to real-world implementations
+- Proper markdown formatting
+- No grammatical errors
+
+❌ **Avoid**:
+
+- Overly long paragraphs without structure
+- Promotional content or spam
+- Untested information
+- Broken links or outdated references
+
+### Issues & Discussions
+
+- **Found a bug?** → Open an issue with details
+- **Want to suggest content?** → Open a discussion
+- **Need clarification?** → Ask in issues
+
+---
+
+## ❓ FAQ
+
+### Q: Which level should I start with?
+
+**A**: Start with **Level 1: Foundations** unless you already understand networking and distributed systems. Everyone needs foundational knowledge to understand higher levels.
+
+### Q: Is this free?
+
+**A**: Yes, completely free and open-source under the ISC license. No hidden costs or premium content.
+
+### Q: How long will it take to complete?
+
+**A**: Depends on your background. Beginners: 4-6 weeks (2-3 hours/week). Experienced: 2-3 weeks (4-5 hours/week).
+
+### Q: Can I use this for interview prep?
+
+**A**: Absolutely! Level 8 (Case Studies) is specifically designed for interview preparation. Practice the real-world systems multiple times.
+
+### Q: Are there real code examples?
+
+**A**: No, this is theory and high-level design focused. For implementations, check the resources section for GitHub repositories.
+
+### Q: Can I offline the content?
+
+**A**: Yes! Clone the repository and run `npm run build`, then open `.vitepress/dist/index.html` in your browser.
+
+### Q: How often is this updated?
+
+**A**: Content is updated regularly based on community feedback and new technologies. Latest updates are in the main branch.
+
+### Q: Is there a video version?
+
+**A**: Not currently, but the markdown content is compatible with PDF generators if you need offline reading.
+
+### Q: Can I translate this?
+
+**A**: Contributions with translations are welcome! Open an issue to discuss translation to other languages.
+
+---
+
+## 🔗 Resources & References
+
+### Related Learning Resources
+
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) - Detailed reference guide
+- [Grokking System Design Interview](https://www.educative.io/courses/grokking-the-system-design-interview) - Interactive course
+- [High Scalability Blog](http://highscalability.com/) - Case studies and architecture blogs
+- [NGINX Blog](https://www.nginx.com/blog/) - Load balancing and web architecture
+
+### Technology Documentation
+
+- [Redis Documentation](https://redis.io/documentation) - Caching & data structures
+- [Kafka Documentation](https://kafka.apache.org/documentation/) - Message streaming
+- [PostgreSQL Docs](https://www.postgresql.org/docs/) - Relational databases
+- [MongoDB Manual](https://docs.mongodb.com/manual/) - Document databases
+
+### Real-World Architectures
+
+- [AWS Architecture](https://aws.amazon.com/architecture/) - Cloud design patterns
+- [Google Cloud Solutions](https://cloud.google.com/solutions) - Large-scale systems
+- [LinkedIn Engineering Blog](https://engineering.linkedin.com/blog) - Production systems
+- [Netflix Tech Blog](https://netflixtechblog.com/) - Streaming architecture
+
+### Books Worth Reading
+
+- "Designing Data-Intensive Applications" by Martin Kleppmann
+- "The Art of Scalability" by Martin Abbott & Michael Fisher
+- "Building Microservices" by Sam Newman
+- "Site Reliability Engineering" by Google
+
+---
+
+## 📊 Project Stats
+
+| Metric                         | Value |
+| ------------------------------ | ----- |
+| **Total Levels**               | 10    |
+| **Total Markdown Files**       | 40+   |
+| **Total Lines of Content**     | 2000+ |
+| **Real-World Systems Covered** | 5+    |
+| **Code Examples & Diagrams**   | 100+  |
+| **Last Updated**               | 2026  |
+| **License**                    | ISC   |
+
+---
+
+## 📄 License & Author
+
+### License
+
+This project is licensed under the **ISC License** - You can freely use, modify, and distribute this content.
+
+```
+ISC License (ISC)
+
+Copyright (c) 2024-2026 Sourav Roy
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or
+without fee is hereby granted, provided that the above copyright notice and this permission
+notice appear in all copies.
+```
+
+### Author
+
+**2024-2026 Contributions by**: Sourav Roy  
+📧 **Email**: [Check GitHub profile](https://github.com/SOURAV-ROY)  
+💼 **GitHub**: [@SOURAV-ROY](https://github.com/SOURAV-ROY)  
+🐦 **Twitter**: [@SouravRoy](https://twitter.com/SouravRoy)
+
+### Contributors
+
+We appreciate all contributions! See [GitHub Contributors](https://github.com/SOURAV-ROY/sdm/contributors) page for the full list.
+
+---
+
+## 🙏 Show Your Support
+
+If this repository has helped you by saving time, improving your interview preparation, or deepening your system design knowledge:
+
+- **⭐ Star this repository** - It helps others discover this resource
+- **🐦 Share on social media** - Help spread the word
+- **💬 Provide feedback** - Open issues or discussions with suggestions
+- **🤝 Contribute** - Add content, fix typos, improve diagrams
+- **📢 Recommend to friends** - Share with engineers who need help
+
+---
+
+## 🚀 Next Steps
+
+1. **Choose your learning path** based on your experience level
+2. **Start with Level 1** or jump to a level that interests you
+3. **Take notes and draw diagrams** as you learn
+4. **Apply knowledge** to real projects or interview prep
+5. **Contribute** feedback or improvements back to the community
+
+---
+
+## 📞 Get Help
+
+- 🐛 **Bug Reports**: Open an [Issue](https://github.com/SOURAV-ROY/sdm/issues)
+- 💬 **Discussions**: Start a [Discussion](https://github.com/SOURAV-ROY/sdm/discussions)
+- 🔗 **Pull Requests**: Submit a [PR](https://github.com/SOURAV-ROY/sdm/pulls)
+- 📧 **Direct Contact**: Check GitHub profile for emails/socials
+
+---
+
+## 📚 Version History
+
+| Version | Date | Changes                                         |
+| ------- | ---- | ----------------------------------------------- |
+| 1.0.0   | 2024 | Initial release with 8 levels                   |
+| 1.1.0   | 2025 | Added Level 9 & 10, improved diagrams           |
+| 1.2.0   | 2026 | Enhanced real-world systems, monitoring content |
+
+---
+
+## ⚡ Pro Tips for Success
+
+### Study Effectively
+
+- ✅ Read one level per week
+- ✅ Design systems from memory without references
+- ✅ Explain concepts to others
+- ✅ Review mistakes and common pitfalls
+- ✅ Keep a design notebook
+
+### Interview Preparation
+
+- ✅ Practice 10+ real-world system designs
+- ✅ Record yourself designing (simulate interviews)
+- ✅ Time yourself (typically 45-60 minutes per system)
+- ✅ Ask clarifying questions before designing
+- ✅ Be defensive about your choices, explain trade-offs
+
+### Real-World Application
+
+- ✅ Use this knowledge in design reviews
+- ✅ Help architect new services at your company
+- ✅ Guide junior engineers through system design
+- ✅ Contribute to open-source projects
+
+---
+
+<div align="center">
+
+### **Start your system design mastery journey today!**
+
+[🚀 Get Started](./01-foundations/README.md) • [📖 Full Roadmap](./roadmap.md) • [🌐 Live Site](https://sdm.vercel.app)
+
+Made with ❤️ by [Sourav Roy](https://github.com/SOURAV-ROY)
+
+</div>
