@@ -131,6 +131,9 @@ graph TD
     Resolver --> Done
 ```
 
+> [!TIP]
+> Deep Dive: [DNS Lookup & Resolution - Hierarchies, Caching, and Resolution Flow](dns-lookup.md)
+
 ---
 
 ## 1.4 CDN — Content Delivery Network
