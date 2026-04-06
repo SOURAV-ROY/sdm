@@ -27,28 +27,17 @@ Transport protocols are **Layer 4 (Transport Layer)** protocols that handle how 
 
 **TCP ensures reliable, ordered delivery of data.**
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    TCP Connection Flow                       │
-├─────────────────────────────────────────────────────────────┤
-│                                                               │
-│  CLIENT                                    SERVER             │
-│    │                                          │              │
-│    ├─ [SYN] Sync seq=100 ──────────────────→ │              │
-│    │                                          │              │
-│    │ ← [SYN-ACK] seq=200, ack=101 ─────── ┤              │
-│    │                                          │              │
-│    ├─ [ACK] seq=101, ack=201 ──────────────→ │              │
-│    │   (Connection Established)               │              │
-│    │                                          │              │
-│    ├─ [DATA] "Hello Server" ────────────────→ │              │
-│    │                                          │              │
-│    │ ← [ACK] Confirm receipt ───────────── ┤              │
-│    │                                          │              │
-│    ├─ [FIN] Close connection ────────────────→ │              │
-│    │ ← [FIN-ACK] ──────────────────────────┤              │
-│    │                                          │              │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Server
+    Client->>Server: SYN (seq=100)
+    Server-->>Client: SYN-ACK (seq=200, ack=101)
+    Client->>Server: ACK (seq=101, ack=201)
+    Client->>Server: DATA "Hello Server"
+    Server-->>Client: ACK (confirm receipt)
+    Client->>Server: FIN
+    Server-->>Client: FIN-ACK
 ```
 
 #### TCP Characteristics:
@@ -77,23 +66,34 @@ Transport protocols are **Layer 4 (Transport Layer)** protocols that handle how 
 
 **UDP prioritizes speed over reliability - "fire and forget."**
 
+```mermaid
+flowchart LR
+    Client[Client]
+    Server[Server]
+    Client -->|DATA Packet 1| Server
+    Client -->|"DATA Packet 2
+(may arrive out of order)"| Server
+    Client -->|"DATA Packet 3
+(no retry)"| Server
 ```
-┌────────────────────────────────────────────┐
-│        UDP Transmission (No Handshake)      │
-├────────────────────────────────────────────┤
-│                                              │
-│  CLIENT                        SERVER        │
-│    │                              │         │
-│    ├─ [DATA] Packet 1 ───────────→ │       │
-│    │  (No confirmation needed)      │       │
-│    │                                │       │
-│    ├─ [DATA] Packet 2 ───────────→ │       │
-│    │  (May arrive out of order)     │       │
-│    │                                │       │
-│    ├─ [DATA] Packet 3 ───────────→ │       │
-│    │  (May get lost - no retry)     │       │
-│    │                                │       │
-└────────────────────────────────────────────┘
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+
+    Note over C,S: Packet Transmission Flow
+
+    C->>S: DATA Packet 1
+    S-->>C: ACK 1
+
+    C-xS: DATA Packet 2 (Lost/Delayed)
+
+    C->>S: DATA Packet 3 (No Retry)
+    S-->>C: ACK 3
+
+    Note right of S: Packet 2 arrives out of order
+    S->>S: Reorder Packets
 ```
 
 #### UDP Characteristics:
@@ -761,23 +761,15 @@ flowchart TD
 
 **RPC** makes calling a function on a remote server look like calling a local function. It abstracts away network complexity.
 
-```
-┌─────────────────────────────────────────┐
-│         RPC Abstraction Layer            │
-├─────────────────────────────────────────┤
-│                                           │
-│  Local Code:                             │
-│  result = getUserData(userId)            │
-│     ↓                                    │
-│  (Network Call Serialized)              │
-│     ↓                                    │
-│  Remote Server Executes                 │
-│     ↓                                    │
-│  Response Deserialized                  │
-│     ↓                                    │
-│  return result                          │
-│                                           │
-└─────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    Local["Local Code\nresult = getUserData(userId)"]
+    Network["Network Call\nSerialized"]
+    Remote["Remote Server\nExecutes"]
+    Deserialize["Response\nDeserialized"]
+    Result["Return result"]
+
+    Local --> Network --> Remote --> Deserialize --> Result
 ```
 
 ### RPC Implementation Example
@@ -1220,61 +1212,55 @@ graph TD
 
 ### Small Project (MVP)
 
-```
-Use: REST API
-├── Easy to build
-├── No complex infrastructure
-├── Good documentation support
-└── Easy client integration
+```mermaid
+flowchart TD
+    Start["Small Project (MVP)"]
+    REST["Use: REST API"]
+    Easy["Easy to build"]
+    Infra["No complex infrastructure"]
+    Docs["Good documentation support"]
+    Client["Easy client integration"]
+
+    Start --> REST
+    REST --> Easy
+    REST --> Infra
+    REST --> Docs
+    REST --> Client
 ```
 
 ### Growing Company (Scaling)
 
-```
-Start with: REST for public API
-Add: Internal gRPC for services
+```mermaid
+flowchart TD
+    Clients["External Clients\n(Web, Mobile, SDK)"]
+    Gateway["API Gateway"]
+    SvcA["Service A"]
+    SvcB["Service B"]
 
-Architecture:
-┌─────────────────────────┐
-│    External Clients     │
-│  (Web, Mobile, SDK)     │
-└────────────┬────────────┘
-             │ REST/HTTP
-     ┌───────▼────────┐
-     │   API Gateway  │
-     └───────┬────────┘
-             │ gRPC
-    ┌────────┴────────┐
-    │                 │
-┌───▼──┐         ┌───▼──┐
-│Svc A │         │Svc B │
-└──────┘         └──────┘
+    Clients -->|REST/HTTP| Gateway
+    Gateway -->|gRPC| SvcA
+    Gateway -->|gRPC| SvcB
 ```
 
 ### Enterprise Scale
 
-```
-┌──────────────────────────────────────────┐
-│          Multiple Client Types           │
-│  (Web, Mobile, Desktop, IoT, Partners)  │
-└────────┬────────────────────────┬───────┘
-         │                        │
-      REST           GraphQL/Subscriptions
-         │                        │
-    ┌────▼────────────────────────▼──┐
-    │      API Gateway Layer         │
-    │  (Rate Limiting, Auth, Routing)│
-    └────┬───────────────────────────┘
-         │ gRPC (Internal)
-    ┌────┴─────────────────────────────┐
-    │    Microservices Architecture    │
-    │ [User] [Order] [Payment] [Svc X] │
-    └────┬──────────────┬──────────────┘
-         │              │
-    ┌────▼──┐       ┌───▼────┐
-    │ Cache │       │Database│
-    │Redis  │       │ Cluster│
-    └────────────────────────┘
+```mermaid
+flowchart TD
+    Clients["Multiple Client Types\nWeb, Mobile, Desktop, IoT, Partners"]
+    REST["REST"]
+    GraphQL["GraphQL/Subscriptions"]
+    Gateway["API Gateway Layer\nRate Limiting, Auth, Routing"]
+    Microservices["Microservices Architecture\n(User, Order, Payment, Svc X)"]
+    Cache["Cache\nRedis"]
+    Database["Database\nCluster"]
+
+    Clients --> REST
+    Clients --> GraphQL
+    REST --> Gateway
+    GraphQL --> Gateway
+    Gateway -->|Internal gRPC| Microservices
+    Microservices --> Cache
+    Microservices --> Database
 ```
 
 ---
