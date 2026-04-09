@@ -103,7 +103,8 @@ LEVEL 7 — Real-World Systems
   ├── Instagram Architecture
   ├── Amazon E-commerce Scale
   ├── YouTube Video Platform
-  └── Google Search Architecture
+  ├── Google Search Architecture
+  └── GitHub Repository Hosting
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -177,7 +178,8 @@ sdm/
 │   ├── instagram/README.md           # Instagram system architecture
 │   ├── amazon/README.md              # Amazon e-commerce architecture
 │   ├── youtube/README.md             # YouTube video platform design
-│   └── google-search/README.md       # Google Search architecture
+│   ├── google-search/README.md       # Google Search architecture
+│   └── github/README.md              # GitHub repository infrastructure
 
 │
 ├── 08-case-studies/                   # Interview preparation
