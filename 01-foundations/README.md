@@ -210,6 +210,48 @@ Check out the dedicated guide: **[Design Patterns in System Design](design-patte
 
 ---
 
+## 1.7 Server Crashes & Fault Tolerance
+
+In distributed systems, we assume servers **will** crash. We use health checks, redundancy, and statelessness to ensure the system stays alive.
+
+### Redundancy & Re-routing
+
+```mermaid
+graph LR
+    U[Users] --- LB{Load Balancer}
+    LB --> S1[Server 1]
+    LB -. X .-> S2[Server 2 - CRASHED]
+    LB --> S3[Server 3]
+
+    style S2 fill:#f66,stroke:#333,stroke-dasharray: 5 5
+```
+
+> [!TIP]
+> Deep Dive: **[What Happens When Servers Crash? — Detection, Replication, and Code Examples](fault-tolerance-crashes.md)**
+
+---
+
+## 1.8 Clustering Fundamentals
+
+A Cluster is a group of individual servers (nodes) that work together as a single system. Clusters provide the foundation for horizontal scaling and fault tolerance.
+
+### The Cluster Model
+
+```mermaid
+graph LR
+    LB[Load Balancer] --> C[Cluster]
+    subgraph C
+        N1[Node 1]
+        N2[Node 2]
+        N3[Node 3]
+    end
+```
+
+> [!TIP]
+> Deep Dive: **[Clustering Fundamentals — Scaling, High Availability, and Process Clustering](clustering-fundamentals.md)**
+
+---
+
 ## 🧪 Practice Exercise
 
 **Design the networking layer for a simple blog:**
