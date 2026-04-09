@@ -102,7 +102,8 @@ LEVEL 7 — Real-World Systems
   ├── Notification System (1B/day)
   ├── Instagram Architecture
   ├── Amazon E-commerce Scale
-  └── YouTube Video Platform
+  ├── YouTube Video Platform
+  └── Google Search Architecture
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -175,7 +176,8 @@ sdm/
 │   ├── notification-system/README.md # 1B/day Notification system
 │   ├── instagram/README.md           # Instagram system architecture
 │   ├── amazon/README.md              # Amazon e-commerce architecture
-│   └── youtube/README.md             # YouTube video platform design
+│   ├── youtube/README.md             # YouTube video platform design
+│   └── google-search/README.md       # Google Search architecture
 
 │
 ├── 08-case-studies/                   # Interview preparation
