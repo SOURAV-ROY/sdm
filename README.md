@@ -99,7 +99,8 @@ LEVEL 7 — Real-World Systems
   ├── Netflix architecture
   ├── Uber system design
   ├── WhatsApp infrastructure
-  └── Notification System (1B/day)
+  ├── Notification System (1B/day)
+  └── Instagram Architecture
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -169,7 +170,8 @@ sdm/
 │   ├── netflix/README.md             # Netflix streaming platform
 │   ├── uber/README.md                # Uber ride-sharing platform
 │   ├── whatsapp/README.md            # WhatsApp messaging system
-│   └── notification-system/README.md # 1B/day Notification system
+│   ├── notification-system/README.md # 1B/day Notification system
+│   └── instagram/README.md           # Instagram system architecture
 
 │
 ├── 08-case-studies/                   # Interview preparation
