@@ -106,7 +106,8 @@ LEVEL 7 — Real-World Systems
   ├── Google Search Architecture
   ├── GitHub Repository Hosting
   ├── TikTok Recommendation Engine
-  └── Candy Crush Saga at 1 Billion Users
+  ├── Candy Crush Saga at 1 Billion Users
+  └── Airbnb Availability & Booking
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -183,7 +184,8 @@ sdm/
 │   ├── google-search/README.md       # Google Search architecture
 │   ├── github/README.md              # GitHub repository infrastructure
 │   ├── tiktok/README.md              # TikTok recommendation system
-│   └── candy-crush/README.md         # Candy Crush at 1B scale
+│   ├── candy-crush/README.md         # Candy Crush at 1B scale
+│   └── airbnb/README.md              # Airbnb availability & booking
 
 │
 ├── 08-case-studies/                   # Interview preparation
