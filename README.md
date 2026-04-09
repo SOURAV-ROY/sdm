@@ -61,7 +61,9 @@ LEVEL 1 — Foundations
   ├── High-level architecture concepts
   ├── Design patterns fundamentals
   ├── What happens when you type google.com?
-  └── Server Crashes & Fault Tolerance
+  ├── Proxy & Reverse Proxy
+  ├── Server Crashes & Fault Tolerance
+  ├── Clustering Fundamentals
 
 LEVEL 2 — Scalability
   ├── Horizontal vs Vertical scaling

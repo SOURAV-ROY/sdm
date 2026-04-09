@@ -231,6 +231,27 @@ graph LR
 
 ---
 
+## 1.8 Clustering Fundamentals
+
+A Cluster is a group of individual servers (nodes) that work together as a single system. Clusters provide the foundation for horizontal scaling and fault tolerance.
+
+### The Cluster Model
+
+```mermaid
+graph LR
+    LB[Load Balancer] --> C[Cluster]
+    subgraph C
+        N1[Node 1]
+        N2[Node 2]
+        N3[Node 3]
+    end
+```
+
+> [!TIP]
+> Deep Dive: **[Clustering Fundamentals — Scaling, High Availability, and Process Clustering](clustering-fundamentals.md)**
+
+---
+
 ## 🧪 Practice Exercise
 
 **Design the networking layer for a simple blog:**
