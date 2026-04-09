@@ -22,5 +22,5 @@ features:
   - title: Scalability
     details: Learn how to scale applications horizontally and vertically.
   - title: Real-world Systems
-    details: Deep dives into architectures of popular systems like Netflix, Uber, and more.
+    details: Deep dives into architectures of popular systems like Netflix, Uber, and 1B/day Notification System.
 ---
