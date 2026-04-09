@@ -104,7 +104,8 @@ LEVEL 7 — Real-World Systems
   ├── Amazon E-commerce Scale
   ├── YouTube Video Platform
   ├── Google Search Architecture
-  └── GitHub Repository Hosting
+  ├── GitHub Repository Hosting
+  └── TikTok Recommendation Engine
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -179,7 +180,8 @@ sdm/
 │   ├── amazon/README.md              # Amazon e-commerce architecture
 │   ├── youtube/README.md             # YouTube video platform design
 │   ├── google-search/README.md       # Google Search architecture
-│   └── github/README.md              # GitHub repository infrastructure
+│   ├── github/README.md              # GitHub repository infrastructure
+│   └── tiktok/README.md              # TikTok recommendation system
 
 │
 ├── 08-case-studies/                   # Interview preparation
