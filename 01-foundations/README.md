@@ -210,6 +210,27 @@ Check out the dedicated guide: **[Design Patterns in System Design](design-patte
 
 ---
 
+## 1.7 Server Crashes & Fault Tolerance
+
+In distributed systems, we assume servers **will** crash. We use health checks, redundancy, and statelessness to ensure the system stays alive.
+
+### Redundancy & Re-routing
+
+```mermaid
+graph LR
+    U[Users] --- LB{Load Balancer}
+    LB --> S1[Server 1]
+    LB -. X .-> S2[Server 2 - CRASHED]
+    LB --> S3[Server 3]
+
+    style S2 fill:#f66,stroke:#333,stroke-dasharray: 5 5
+```
+
+> [!TIP]
+> Deep Dive: **[What Happens When Servers Crash? — Detection, Replication, and Code Examples](fault-tolerance-crashes.md)**
+
+---
+
 ## 🧪 Practice Exercise
 
 **Design the networking layer for a simple blog:**

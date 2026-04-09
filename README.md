@@ -60,7 +60,8 @@ LEVEL 1 — Foundations
   ├── Networking basics, HTTP, DNS, Load Balancing
   ├── High-level architecture concepts
   ├── Design patterns fundamentals
-  └── What happens when you type google.com?
+  ├── What happens when you type google.com?
+  └── Server Crashes & Fault Tolerance
 
 LEVEL 2 — Scalability
   ├── Horizontal vs Vertical scaling
@@ -133,6 +134,7 @@ sdm/
 │   ├── high-level-architecture.md    # System design fundamentals
 │   ├── design-patterns.md            # Common architectural patterns
 │   ├── what-happens-when-you-type-google.md  # End-to-end request journey
+│   ├── fault-tolerance-crashes.md    # Handling server failures
 │   └── how-i-learned-system-design.md # Learning strategies
 │
 ├── 02-scalability/                    # Scalability principles
