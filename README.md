@@ -97,7 +97,8 @@ LEVEL 7 — Real-World Systems
   ├── Twitter Clone (X)
   ├── Netflix architecture
   ├── Uber system design
-  └── WhatsApp infrastructure
+  ├── WhatsApp infrastructure
+  └── Notification System (1B/day)
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -165,7 +166,9 @@ sdm/
 │   ├── twitter-clone/README.md       # Twitter/X system architecture
 │   ├── netflix/README.md             # Netflix streaming platform
 │   ├── uber/README.md                # Uber ride-sharing platform
-│   └── whatsapp/README.md            # WhatsApp messaging system
+│   ├── whatsapp/README.md            # WhatsApp messaging system
+│   └── notification-system/README.md # 1B/day Notification system
+
 │
 ├── 08-case-studies/                   # Interview preparation
 │   ├── interview-template.md         # Step-by-step approach framework
