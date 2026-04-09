@@ -105,7 +105,8 @@ LEVEL 7 — Real-World Systems
   ├── YouTube Video Platform
   ├── Google Search Architecture
   ├── GitHub Repository Hosting
-  └── TikTok Recommendation Engine
+  ├── TikTok Recommendation Engine
+  └── Candy Crush Saga at 1 Billion Users
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -181,7 +182,8 @@ sdm/
 │   ├── youtube/README.md             # YouTube video platform design
 │   ├── google-search/README.md       # Google Search architecture
 │   ├── github/README.md              # GitHub repository infrastructure
-│   └── tiktok/README.md              # TikTok recommendation system
+│   ├── tiktok/README.md              # TikTok recommendation system
+│   └── candy-crush/README.md         # Candy Crush at 1B scale
 
 │
 ├── 08-case-studies/                   # Interview preparation
