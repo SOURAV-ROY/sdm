@@ -101,7 +101,8 @@ LEVEL 7 — Real-World Systems
   ├── WhatsApp infrastructure
   ├── Notification System (1B/day)
   ├── Instagram Architecture
-  └── Amazon E-commerce Scale
+  ├── Amazon E-commerce Scale
+  └── YouTube Video Platform
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -173,7 +174,8 @@ sdm/
 │   ├── whatsapp/README.md            # WhatsApp messaging system
 │   ├── notification-system/README.md # 1B/day Notification system
 │   ├── instagram/README.md           # Instagram system architecture
-│   └── amazon/README.md              # Amazon e-commerce architecture
+│   ├── amazon/README.md              # Amazon e-commerce architecture
+│   └── youtube/README.md             # YouTube video platform design
 
 │
 ├── 08-case-studies/                   # Interview preparation
