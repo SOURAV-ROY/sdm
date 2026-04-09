@@ -100,7 +100,8 @@ LEVEL 7 — Real-World Systems
   ├── Uber system design
   ├── WhatsApp infrastructure
   ├── Notification System (1B/day)
-  └── Instagram Architecture
+  ├── Instagram Architecture
+  └── Amazon E-commerce Scale
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -171,7 +172,8 @@ sdm/
 │   ├── uber/README.md                # Uber ride-sharing platform
 │   ├── whatsapp/README.md            # WhatsApp messaging system
 │   ├── notification-system/README.md # 1B/day Notification system
-│   └── instagram/README.md           # Instagram system architecture
+│   ├── instagram/README.md           # Instagram system architecture
+│   └── amazon/README.md              # Amazon e-commerce architecture
 
 │
 ├── 08-case-studies/                   # Interview preparation
