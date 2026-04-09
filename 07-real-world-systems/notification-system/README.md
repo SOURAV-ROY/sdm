@@ -199,6 +199,36 @@ At 1 billion notifications, cost is as much an architecture problem as latency.
 
 ---
 
+## Appendix: Provider Comparison
+
+Choosing the right provider is critical for both cost and deliverability at scale. Below is a comparison of industry leaders for 2024-2026.
+
+### 1. SMS Providers
+
+| Provider    | Key Strengths                                       | Best For                         | Regional Reach     | Pricing |
+| :---------- | :-------------------------------------------------- | :------------------------------- | :----------------- | :------ |
+| **Twilio**  | Best API & Docs, Global reach, highly reliable.     | Scale (1B+), complex logic.      | Global (Excellent) | $$$     |
+| **Plivo**   | Cheaper than Twilio, simple API, solid high volume. | Cost-conscious high volume.      | Global (Good)      | $$      |
+| **AWS SNS** | Deep AWS integration, extremely low overhead.       | Basic alerts, existing AWS apps. | Global (Standard)  | $       |
+| **Vonage**  | Reliable international routing, high security.      | Enterprise-grade global SMS.     | Global (Excellent) | $$      |
+
+### 2. Email Providers
+
+| Provider       | Key Strengths                                        | Best For                         | Deliverability         | Pricing |
+| :------------- | :--------------------------------------------------- | :------------------------------- | :--------------------- | :------ |
+| **Amazon SES** | Lowest cost per email ($0.10/1k), scales infinitely. | Bulk marketing, system alerts.   | High (Requires warmup) | $       |
+| **Postmark**   | Fastest delivery, best-in-class transactional focus. | Password resets, OTPs.           | Very High              | $$$     |
+| **SendGrid**   | Excellent templates, robust marketing automation.    | Mixed Marketing & Transactional. | High                   | $$      |
+| **Mailgun**    | Powerful inbound parsing, strong developer API.      | Dynamic apps, dev-heavy teams.   | High                   | $$      |
+
+### 3. Push Notification Providers
+
+| Provider      | Key Strengths                                     | Best For                          | Platform Support    | Pricing      |
+| :------------ | :------------------------------------------------ | :-------------------------------- | :------------------ | :----------- |
+| **FCM**       | Free, native Android integration, cross-platform. | Most mobile apps, 2FA push.       | Android, iOS, Web   | Free / Paygo |
+| **OneSignal** | Easy setup, advanced user segmentation.           | Marketing-heavy engagement.       | All platforms       | Freemium     |
+| **Airship**   | Enterprise orchestration, real-time analytics.    | Large-scale high-end mobile apps. | Mobile, Web, Wallet | $$$          |
+
 ---
 
 ## 8. Interview Tips: Common Pitfalls & Gotchas
