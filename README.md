@@ -60,7 +60,10 @@ LEVEL 1 — Foundations
   ├── Networking basics, HTTP, DNS, Load Balancing
   ├── High-level architecture concepts
   ├── Design patterns fundamentals
-  └── What happens when you type google.com?
+  ├── What happens when you type google.com?
+  ├── Proxy & Reverse Proxy
+  ├── Server Crashes & Fault Tolerance
+  ├── Clustering Fundamentals
 
 LEVEL 2 — Scalability
   ├── Horizontal vs Vertical scaling
@@ -98,7 +101,15 @@ LEVEL 7 — Real-World Systems
   ├── Netflix architecture
   ├── Uber system design
   ├── WhatsApp infrastructure
-  └── Notification System (1B/day)
+  ├── Notification System (1B/day)
+  ├── Instagram Architecture
+  ├── Amazon E-commerce Scale
+  ├── YouTube Video Platform
+  ├── Google Search Architecture
+  ├── GitHub Repository Hosting
+  ├── TikTok Recommendation Engine
+  ├── Candy Crush Saga at 1 Billion Users
+  └── Airbnb Availability & Booking
 
 LEVEL 8 — Case Studies
   ├── Interview framework & approach
@@ -133,6 +144,7 @@ sdm/
 │   ├── high-level-architecture.md    # System design fundamentals
 │   ├── design-patterns.md            # Common architectural patterns
 │   ├── what-happens-when-you-type-google.md  # End-to-end request journey
+│   ├── fault-tolerance-crashes.md    # Handling server failures
 │   └── how-i-learned-system-design.md # Learning strategies
 │
 ├── 02-scalability/                    # Scalability principles
@@ -167,7 +179,15 @@ sdm/
 │   ├── netflix/README.md             # Netflix streaming platform
 │   ├── uber/README.md                # Uber ride-sharing platform
 │   ├── whatsapp/README.md            # WhatsApp messaging system
-│   └── notification-system/README.md # 1B/day Notification system
+│   ├── notification-system/README.md # 1B/day Notification system
+│   ├── instagram/README.md           # Instagram system architecture
+│   ├── amazon/README.md              # Amazon e-commerce architecture
+│   ├── youtube/README.md             # YouTube video platform design
+│   ├── google-search/README.md       # Google Search architecture
+│   ├── github/README.md              # GitHub repository infrastructure
+│   ├── tiktok/README.md              # TikTok recommendation system
+│   ├── candy-crush/README.md         # Candy Crush at 1B scale
+│   └── airbnb/README.md              # Airbnb availability & booking
 
 │
 ├── 08-case-studies/                   # Interview preparation

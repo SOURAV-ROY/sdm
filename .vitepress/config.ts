@@ -127,8 +127,10 @@ export default withMermaid(
     base: "/sdm/",
     title: "System Design Mastery",
     description: "Enterprise level documentation for System Design Mastery",
+    head: [["link", { rel: "icon", href: "/sdm/logo.png" }]],
     ignoreDeadLinks: true,
     themeConfig: {
+      logo: "/logo.png",
       nav: [
         { text: "Home", link: "/" },
         { text: "Docs", items: getDocsNavItems() },
