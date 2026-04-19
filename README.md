@@ -128,6 +128,11 @@ LEVEL 10 — Monitoring
   ├── Metrics & logging
   ├── Tracing & debugging
   └── Performance optimization
+
+LEVEL 11 — Academic & PhD Research
+  ├── Finding a Research Niche
+  ├── Required Seminal Papers
+  └── The Academic Publication Flow
 ```
 
 ---
@@ -201,6 +206,9 @@ sdm/
 ├── 10-monitoring/                     # Observability & monitoring
 │   ├── README.md                     # Monitoring fundamentals
 │   └── ...                           # Metrics, logging, tracing
+│
+├── 11-academic-research/              # Path to a PhD in Systems
+│   ├── README.md                     # Research flow & material
 │
 ├── .vitepress/                        # VitePress configuration
 │   ├── config.ts                     # Site configuration (sidebar, search, mermaid)
