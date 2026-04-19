@@ -252,6 +252,15 @@ graph LR
 
 ---
 
+## 1.9 Native mobile stacks — React Native vs Flutter (Dart) vs Kotlin
+
+Choosing how to build **native mobile apps** affects team skills, release process, and how you integrate with each operating system. There is no single winner: compare **cross‑platform** frameworks (**React Native**, **Flutter**) with **native Android (Kotlin)** and know when **Kotlin Multiplatform** fits.
+
+> [!TIP]
+> Deep Dive: **[Native mobile apps — React Native vs Flutter (Dart) vs Kotlin](native-mobile-stacks.md)**
+
+---
+
 ## 🧪 Practice Exercise
 
 **Design the networking layer for a simple blog:**
