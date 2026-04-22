@@ -18,6 +18,7 @@
 ## 📑 Table of Contents
 
 - [Overview](#-overview)
+- [Journey to Mastery (Flow Guide)](#-journey-to-mastery-flow-guide)
 - [Learning Roadmap](#-learning-roadmap)
 - [Repository Structure](#-repository-structure)
 - [Getting Started](#-getting-started)
@@ -50,6 +51,14 @@ This repository is a **comprehensive, free, and open-source learning platform** 
 | **Interview Candidates** | Level 8 + Real-World Systems for targeted practice           |
 | **Architects**           | Levels 6-10 (Microservices → Design Patterns → Monitoring)   |
 | **Tech Leads**           | All levels + Design Patterns for architectural decisions     |
+
+---
+
+## 🗺️ Journey to Mastery (Flow Guide)
+
+To make it easy to understand how to start and progress through this documentation, we have created a dedicated **Guide Life Flow**. This includes visual Mermaid diagrams and tailored learning paths for Beginners, Intermediate Engineers, and Interview Candidates.
+
+👉 **[View the full Guide Life Flow here](./guidelife-flow.md)**
 
 ---
 
