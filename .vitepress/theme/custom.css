@@ -1,4 +1,13 @@
+/* Fix nav bar sticky issue when navigating from layout:false (roadmap) to home */
+.VPNavBar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
 
+.VPContent {
+  padding-top: var(--vp-nav-height, 64px);
+}
 
 :root {
   --vp-c-brand: #3eaf7c;
