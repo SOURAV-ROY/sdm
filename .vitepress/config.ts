@@ -124,10 +124,9 @@ function getDocsNavItems() {
 
 export default withMermaid(
   defineConfig({
-    base: "/sdm/",
     title: "System Design Mastery",
     description: "Enterprise level documentation for System Design Mastery",
-    head: [["link", { rel: "icon", href: "/sdm/logo.png" }]],
+    head: [["link", { rel: "icon", href: "/logo.png" }]],
     ignoreDeadLinks: true,
     themeConfig: {
       logo: "/logo.png",
