@@ -3,7 +3,7 @@ import "./custom.css";
 
 export default {
   ...DefaultTheme,
-  enhanceApp({ router }) {
+  enhanceApp({ router }: any) {
     if (typeof window !== "undefined" && router) {
       router.onAfterRouteChange = () => {
         window.scrollTo(0, 0);

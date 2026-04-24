@@ -3,6 +3,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
+  background-color: var(--vp-nav-bg-color, var(--vp-c-bg));
 }
 
 .VPContent {
