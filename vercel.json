@@ -4,13 +4,6 @@
   "installCommand": "npm install",
   "framework": null,
 
-  "rewrites": [
-    {
-      "source": "/((?!assets|_assets|favicon.ico|sitemap.xml|robots.txt).*)",
-      "destination": "/index.html"
-    }
-  ],
-
   "headers": [
     {
       "source": "/assets/(.*)",
