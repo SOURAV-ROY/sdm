@@ -439,7 +439,7 @@ layout: false
 <div class="glow glow-1"></div>
 <div class="glow glow-2"></div>
 
-<a href="/sdm/" class="back-nav" onclick="location.replace('/sdm/'); return false;">← Back to Docs</a>
+<a href="/" class="back-nav" onclick="location.replace('/'); return false;">← Back to Docs</a>
 
 <header>
   <div class="badge">// System Design Mastery</div>
