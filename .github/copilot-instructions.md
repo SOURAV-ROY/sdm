@@ -44,6 +44,6 @@ This workspace is a VitePress documentation site for a system design learning gu
 
 ## Notes
 
-- This repository is deployed as a docs site with base path `/sdm/`.
+- This repository is deployed as a docs site with base path `/`.
 - There is no existing `.github` agent customization file yet.
 - Avoid changing the `base` value in `.vitepress/config.ts` unless the deployment target changes.
