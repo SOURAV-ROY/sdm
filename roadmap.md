@@ -3,7 +3,7 @@ layout: false
 ---
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Roboto:wght@400;700;800&display=swap');
 
   :root {
     --bg: #0a0a0f;
@@ -21,7 +21,7 @@ layout: false
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Syne', sans-serif;
+    font-family: 'Roboto', sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
   }
