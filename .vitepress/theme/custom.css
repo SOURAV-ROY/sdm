@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
 /* Force nav bar to stay fixed on top - more reliable than sticky for SPA transitions and Vercel deployments */
 .VPNavBar {
   position: fixed !important;
@@ -29,6 +31,7 @@ html {
 }
 
 :root {
+  --vp-font-family-base: 'Roboto', sans-serif;
   --vp-c-brand: #3eaf7c;
   --vp-c-brand-light: #4abf8a;
   --vp-c-brand-lighter: #57ce99;
