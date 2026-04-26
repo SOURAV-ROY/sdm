@@ -151,7 +151,7 @@ flowchart TD
 
 **Cache sizing math revisited:**
 
-```
+```text
 Target hit ratio: 95%
 
 Hot URLs (20% of 100M active = 20M URLs):
@@ -265,7 +265,7 @@ flowchart TD
 
 **Cassandra Replication Deep Dive:**
 
-```
+```text
 Replication Factor (RF) = 3
   → Every row stored on 3 different nodes
 
@@ -370,7 +370,7 @@ flowchart TD
 
 Use these phrases to drive the interview like a senior engineer:
 
-```
+```text
 SURFACING TRADE-OFFS:
 "I chose [X] over [Y] here because at our scale,
  [specific reason tied to our estimates]."
@@ -418,6 +418,5 @@ With bottlenecks addressed and trade-offs justified, move to **Step 5: Wrap-Up �
 
 > [!IMPORTANT]
 > **Let the interviewer guide the depth.** After completing each deep dive, pause and ask: _"I can go deeper here or move to another area — which would be more valuable?"_ This shows collaborative problem-solving, not monologue delivery.
-
 > [!TIP]
 > **The magic phrase:** _"This is a trade-off between X and Y. Given our requirement for [non-functional requirement], I'd choose X because..."_ — Use this template for every major decision. It makes your reasoning transparent and easy to follow.
