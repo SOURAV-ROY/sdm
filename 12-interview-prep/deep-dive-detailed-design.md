@@ -151,7 +151,7 @@ flowchart TD
 
 **Cache sizing math revisited:**
 
-```
+```text
 Target hit ratio: 95%
 
 Hot URLs (20% of 100M active = 20M URLs):
@@ -265,7 +265,7 @@ flowchart TD
 
 **Cassandra Replication Deep Dive:**
 
-```
+```text
 Replication Factor (RF) = 3
   → Every row stored on 3 different nodes
 
@@ -326,6 +326,9 @@ flowchart LR
 
 This is the trade-off decision log that demonstrates seniority:
 
+> [!NOTE]
+> **Alternate production variant:** The redirect type (302) and consistency level (QUORUM) selected below assume a requirement for strict server-side analytics and no dirty reads. This diverges from the baseline 5-step story which allows eventual consistency (ONE) and treats analytics as out-of-scope (allowing 301 redirects).
+
 | Decision              | Option A            | Option B           | We Chose      | Reason                                                    |
 | --------------------- | ------------------- | ------------------ | ------------- | --------------------------------------------------------- |
 | **Redirect type**     | 301 Permanent       | 302 Temporary      | 302           | Need server-side analytics tracking                       |
@@ -370,7 +373,7 @@ flowchart TD
 
 Use these phrases to drive the interview like a senior engineer:
 
-```
+```text
 SURFACING TRADE-OFFS:
 "I chose [X] over [Y] here because at our scale,
  [specific reason tied to our estimates]."
