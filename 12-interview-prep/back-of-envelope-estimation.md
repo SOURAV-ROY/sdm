@@ -133,7 +133,7 @@ Using the requirements from Step 1:
 
 ### Pillar 1 — Throughput
 
-```
+```text
 WRITES (URL Shortening):
   100 million / day
   = 100,000,000 / 86,400 seconds
@@ -156,7 +156,7 @@ READ-TO-WRITE RATIO:
 
 ### Pillar 2 — Storage
 
-```
+```text
 RECORD SIZE (one shortened URL entry):
   short_url_hash:  7 bytes  (e.g., "abc1234")
   long_url:       200 bytes (average URL length)
@@ -182,7 +182,7 @@ DAILY NEW DATA:
 
 ### Pillar 3 — Bandwidth
 
-```
+```text
 WRITE BANDWIDTH (inbound):
   1,200 writes/sec × 500 bytes = 600 KB/sec ≈ 0.6 MB/sec
   → Negligible
@@ -201,7 +201,7 @@ READ BANDWIDTH (outbound redirect responses):
 
 ### Pillar 4 — Memory / Cache
 
-```
+```text
 HOT URLs (20% of URLs drive 80% of traffic — Pareto principle):
   100M active URLs × 20% = 20 million hot URLs
 
