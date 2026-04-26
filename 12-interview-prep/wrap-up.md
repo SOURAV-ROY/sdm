@@ -209,7 +209,7 @@ mindmap
 
 ### Worked Questions — URL Shortener Context
 
-```
+```text
 ✅ GREAT QUESTION (system-specific):
 "I chose eventual consistency for redirects in this design.
  Does [Company]'s real URL shortening service make the same
@@ -291,11 +291,11 @@ flowchart TD
         CS[("Cassandra Cluster\nRF=3 · 8 shards\nPartitioned by short_code\n182 TB / 10 years")]
     end
 
-    subgraph ASYNC["📨 Async & Analytics Layer"]
+    subgraph OPTIONAL["🔮 Future / Optional Extensions (out of baseline scope)"]
+        CL["Cleanup Lambda\nWeekly tombstone purge"]
         KF["Kafka\nClick events stream"]
         WK["Analytics Workers\n(aggregate, dedupe)"]
         CH[("ClickHouse\nAnalytics DB")]
-        CL["Cleanup Lambda\nWeekly tombstone purge"]
     end
 
     USER --> DNS --> CDN
@@ -303,11 +303,11 @@ flowchart TD
     ASG -->|"1. Check cache"| RD
     RD -->|"Cache MISS"| CS
     CS -->|"long_url"| RD -->|"long_url"| ASG
-    ASG -->|"302 Redirect"| USER
+    ASG -->|"301 Redirect"| USER
     ASG --> IDG
     ASG -->|"Write on shorten"| CS
-    ASG -->|"Click event (async)"| KF --> WK --> CH
-    CL -.->|"Purge expired"| CS
+    CL -.->|"Purge expired tombstones"| CS
+    ASG -.->|"Click event (async, optional)"| KF -.-> WK -.-> CH
 
     style USER fill:#6366f1,color:#fff,stroke:none
     style CDN fill:#0ea5e9,color:#fff,stroke:none
@@ -315,6 +315,7 @@ flowchart TD
     style CS fill:#10b981,color:#fff,stroke:none
     style CH fill:#8b5cf6,color:#fff,stroke:none
     style WAF fill:#f59e0b,color:#fff,stroke:none
+    style OPTIONAL fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:5
 ```
 
 ---
@@ -396,7 +397,7 @@ flowchart LR
 
 Run through this mentally in the last 60 seconds:
 
-```
+```text
 □ Did I clarify requirements before designing?
 □ Did I estimate scale and let it drive architecture?
 □ Did I define APIs and a data model before drawing boxes?

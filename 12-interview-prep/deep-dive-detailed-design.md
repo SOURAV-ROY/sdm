@@ -326,6 +326,9 @@ flowchart LR
 
 This is the trade-off decision log that demonstrates seniority:
 
+> [!NOTE]
+> **Alternate production variant:** The redirect type (302) and consistency level (QUORUM) selected below assume a requirement for strict server-side analytics and no dirty reads. This diverges from the baseline 5-step story which allows eventual consistency (ONE) and treats analytics as out-of-scope (allowing 301 redirects).
+
 | Decision              | Option A            | Option B           | We Chose      | Reason                                                    |
 | --------------------- | ------------------- | ------------------ | ------------- | --------------------------------------------------------- |
 | **Redirect type**     | 301 Permanent       | 302 Temporary      | 302           | Need server-side analytics tracking                       |
@@ -418,5 +421,6 @@ With bottlenecks addressed and trade-offs justified, move to **Step 5: Wrap-Up �
 
 > [!IMPORTANT]
 > **Let the interviewer guide the depth.** After completing each deep dive, pause and ask: _"I can go deeper here or move to another area — which would be more valuable?"_ This shows collaborative problem-solving, not monologue delivery.
+
 > [!TIP]
 > **The magic phrase:** _"This is a trade-off between X and Y. Given our requirement for [non-functional requirement], I'd choose X because..."_ — Use this template for every major decision. It makes your reasoning transparent and easy to follow.

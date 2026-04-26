@@ -95,13 +95,13 @@ Carrying forward from Steps 1 & 2:
 
 Before drawing anything, define what the system **exposes to the outside world**.
 
-```
+```http
 POST /api/v1/urls
   Request:  { long_url: string, custom_alias?: string, expiry_days?: number }
   Response: { short_url: string, expires_at: timestamp }
 
 GET /{short_code}
-  Response: HTTP 301/302 Redirect → long_url
+  Response: HTTP 301 Redirect → long_url
             HTTP 404 if not found or expired
 
 DELETE /api/v1/urls/{short_code}
@@ -113,7 +113,7 @@ DELETE /api/v1/urls/{short_code}
 > - **301 (Permanent):** Browser caches the redirect → fewer requests to our servers → lower load, but we lose click analytics.
 > - **302 (Temporary):** Browser always hits our server → we can track analytics, but higher load.
 >
-> _For a system that doesn't need analytics, use 301. For bit.ly-style analytics, use 302._
+> _Decision: Since analytics are out of scope for our baseline requirements, we will use **301 Permanent** to minimize server load._
 
 ---
 
@@ -185,7 +185,7 @@ flowchart TD
     REDIS -->|"Cache MISS"| DB
     DB -->|"long_url"| REDIS
     REDIS -->|"long_url"| APP_SERVERS
-    APP_SERVERS -->|"HTTP 302 Redirect"| USER
+    APP_SERVERS -->|"HTTP 301 Redirect"| USER
 
     APP_SERVERS -->|"POST: shorten URL"| IDGen
     IDGen -->|"short_code"| APP_SERVERS
@@ -227,7 +227,7 @@ sequenceDiagram
     APP->>DB: SELECT long_url WHERE short_code='xyz789'
     DB-->>APP: https://very-long-url.com/path?params=...
     APP->>REDIS: SET xyz789 → long_url (TTL = 24h)
-    APP-->>U: HTTP 302 Redirect → long_url
+    APP-->>U: HTTP 301 Redirect → long_url
 
     Note over U,DB: Write Flow: Shorten a URL
     U->>LB: POST /api/v1/urls { long_url }

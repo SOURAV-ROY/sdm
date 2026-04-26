@@ -85,7 +85,7 @@ Organize your clarifying questions into these four categories:
 
 **📊 Back-of-envelope estimation:**
 
-```
+```text
 Writes (URL Shortening):
   100M URLs/day ÷ 86,400 sec/day ≈ ~1,160 writes/sec
 
@@ -183,7 +183,7 @@ sequenceDiagram
 
 ## Quick Reference Cheat Sheet
 
-```
+```text
 FUNCTIONAL                          NON-FUNCTIONAL
 ─────────────────────────────────   ─────────────────────────────────
 What the system DOES                How the system PERFORMS
@@ -200,7 +200,7 @@ What the system DOES                How the system PERFORMS
 
 ## Next Steps
 
-Once requirements are clear, move to **Step 2: High-Level Design →** where you sketch the core architecture using these requirements as your compass.
+Once requirements are clear, move to **Step 2: Back-of-the-Envelope Estimation →** where you estimate the scale, throughput, and storage required for your system.
 
 > [!TIP]
 > Always keep your non-functional requirements visible (written on the whiteboard or noted down). They act as guardrails throughout the rest of your design.
