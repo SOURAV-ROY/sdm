@@ -27,7 +27,7 @@ Designing a video streaming platform is unique because the challenge isn't just 
 Assume **200 million** users.
 
 - **Storage:** If 1,000 hours of video are uploaded daily. A 1-hour raw 4K video is ~20 GB.
-  - 1000 * 20 GB = **20 TB/day** of *raw\* video.
+  - **1000 \* 20 GB = 20 TB/day** of **raw** video.
   - After transcoding into 5 different resolutions/codecs, storage multiplies to **~100 TB/day**.
 - **Bandwidth:** If 50 million users watch concurrently during peak hours 3 Mbps (HD quality):
   - 50M \* 3 Mbps = **150 Terabits per second (Tbps)** of egress bandwidth.

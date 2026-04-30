@@ -36,7 +36,7 @@ function getSidebar() {
       }));
       sidebar.push({
         text: "Real World Systems",
-        collapsed: false,
+        collapsed: true,
         items,
       });
     } else if (fs.existsSync(readmePath)) {
@@ -57,7 +57,7 @@ function getSidebar() {
         ];
         sidebar.push({
           text: toDisplayName(dir),
-          collapsed: false,
+          collapsed: true,
           items,
         });
       } else {
