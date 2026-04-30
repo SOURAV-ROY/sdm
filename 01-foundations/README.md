@@ -274,6 +274,8 @@ Choosing how to build **native mobile apps** affects team skills, release proces
 
 **Hint:** Think about **DNS** → **CDN** → **Load Balancer** → **Web Servers** → **Database**.
 
+> 👉 **[View the Solution / Architecture Breakdown](practice-simple-blog.md)**
+
 ---
 
 ## ✅ Checklist Before Moving On
