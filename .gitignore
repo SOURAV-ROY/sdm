@@ -4,6 +4,7 @@ jspm_packages/
 bower_components/
 .idea/
 .vscode/
+.qodo/
 
 # Debug logs
 *.log
