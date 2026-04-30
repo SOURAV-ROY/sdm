@@ -1,0 +1,32 @@
+# System Design Mastery - Workspace Instructions
+
+You are working on **System Design Mastery**, a comprehensive, premium VitePress documentation repository designed to teach software engineers distributed systems, system design patterns, and prepare them for FAANG-level system design interviews.
+
+## 🎯 Core Objectives
+
+1. **Clarity over Complexity:** Explain complex distributed system concepts (e.g., Paxos, Consistent Hashing, CRDTs) using simple, intuitive language.
+2. **Highly Visual:** Rely heavily on **Mermaid diagrams** (`mermaid` blocks) for architecture, flowcharts, and sequence diagrams. Never describe an architecture without drawing it.
+3. **Structured Learning:** Follow the established 8-step framework for all case studies (Requirements, Estimation, High-Level Design, APIs, Database Schema, Deep Dives, Trade-offs).
+4. **Premium Aesthetics:** Keep the UI modern. If writing custom Vue/HTML inside markdown, utilize glassmorphism, gradients, and modern animations (defined in `.vitepress/theme/custom.css`).
+
+## 🛠️ Technology Stack
+
+- **Framework:** VitePress (Vue 3 SSG)
+- **Styling:** Vanilla CSS (`.vitepress/theme/custom.css`)
+- **Diagrams:** Mermaid.js (via `vitepress-plugin-mermaid`)
+- **Deployment:** Vercel (Configured via `vercel.json`, native Git integration)
+
+## ✍️ Content Guidelines
+
+- **Markdown:** Use GitHub Flavored Markdown. Leverage VitePress specific markdown extensions like Custom Containers (`::: info`, `::: tip`, `::: warning`, `::: danger`).
+- **Code Snippets:** Provide practical, pseudo-code or minimal real-world code (Node.js/Go/Python) to illustrate concepts (e.g., a basic Rate Limiter logic, or a Base62 encoder).
+- **Structure:**
+  - Every level (`01-foundations`, `02-scalability`, etc.) should have a `README.md` acting as the index for that level.
+  - Keep sidebar configuration (`.vitepress/config.ts`) updated and cleanly organized (collapsed by default).
+- **Tone:** Educational, professional, yet engaging. Speak like a Senior Staff Engineer mentoring a mid-level developer.
+
+## 🚫 What to Avoid
+
+- **No generic colors/designs:** Avoid plain UI. Always strive for a premium look if modifying CSS.
+- **No unverified scale numbers:** When making capacity estimations, show the math (e.g., `100M DAU * 10 req/day = 1B req/day = ~12,000 req/sec`).
+- **Do not use Vercel GitHub Actions:** We use Vercel's native GitHub integration (with `vercel.json`). Do not recreate `.github/workflows/vercel-deploy.yml`.
