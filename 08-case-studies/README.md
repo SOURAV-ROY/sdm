@@ -2,6 +2,9 @@
 
 > Use this framework for every system design interview. Interviewers expect structure.
 
+> [!TIP]
+> **New to Case Studies?** Read our [Guidelines on How to Manage & Study Case Studies](./how-to-manage-case-studies.md) first to maximize your learning.
+
 ---
 
 ## ⏱️ 45-Minute Interview Timeline
@@ -283,22 +286,23 @@ graph LR
 
 ## 🏆 Systems to Master (Priority Order)
 
-```
-Beginner:
-  1. URL Shortener ← Start here
-  2. Pastebin
-  3. Rate Limiter
+### Beginner
 
-Intermediate:
-  4. Twitter/Instagram feed
-  5. WhatsApp/Chat
-  6. File storage (Dropbox/Google Drive)
+1. [URL Shortener](./01-url-shortener.md) ← Start here
+2. Pastebin
+3. Rate Limiter
 
-Advanced:
-  7. Uber/ride-sharing
-  8. Netflix/video streaming
-  9. Search autocomplete
-  10. Distributed key-value store (like DynamoDB)
-  11. Web crawler
-  12. Ad click aggregation
-```
+### Intermediate
+
+4. Twitter/Instagram feed
+5. [WhatsApp/Chat Application](./02-chat-application.md)
+6. File storage (Dropbox/Google Drive)
+
+### Advanced
+
+7. Uber/ride-sharing
+8. [Netflix/Video Streaming](./03-netflix-video-streaming.md)
+9. Search autocomplete
+10. Distributed key-value store (like DynamoDB)
+11. Web crawler
+12. Ad click aggregation
