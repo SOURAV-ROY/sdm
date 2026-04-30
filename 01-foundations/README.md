@@ -206,7 +206,10 @@ http
 ## 1.6 Design Patterns in System Design
 
 Understanding how Design Patterns (Micro level) fit into System Design (Macro level) is crucial.
-Check out the dedicated guide: **[Design Patterns in System Design](design-patterns.md)**.
+Check out the dedicated guides:
+
+- **[GoF Design Patterns](design-patterns.md)** (Micro level / Code structure)
+- **[System Design Interview Patterns](system-design-patterns.md)** (Macro level / Architecture)
 
 ---
 
