@@ -4,12 +4,13 @@
 
 <div align="center">
 
-![System Design](https://img.shields.io/badge/Level-Beginner%20to%20Advanced-blue)
-![License](https://img.shields.io/badge/License-ISC-green)
-![Contributions](https://img.shields.io/badge/Contributions-Welcome-orange)
-![VitePress](https://img.shields.io/badge/Built%20with-VitePress-44A566)
+[![Level](https://img.shields.io/badge/Level-Beginner%20to%20Advanced-blue?style=flat-square)](https://sdm.vercel.app)
+[![License](https://img.shields.io/badge/License-ISC-green?style=flat-square)](https://opensource.org/licenses/ISC)
+[![Contributions](https://img.shields.io/badge/Contributions-Welcome-orange?style=flat-square)](https://github.com/SOURAV-ROY/sdm/pulls)
+[![VitePress](https://img.shields.io/badge/Built%20with-VitePress-44A566?style=flat-square)](https://vitepress.dev)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=flat-square&logo=vercel)](https://sdm.vercel.app)
 
-**[🚀 Visit the Site](https://sdm.vercel.app) · [📖 GitHub Repo](https://github.com/SOURAV-ROY/sdm) · [🐦 Twitter](https://twitter.com) · [⭐ Star This Repo](https://github.com/SOURAV-ROY/sdm)**
+**[🚀 Live Site](https://sdm.vercel.app) · [📖 GitHub Repo](https://github.com/SOURAV-ROY/sdm) · [🗺️ Roadmap](./roadmap.md) · [⭐ Star Us](https://github.com/SOURAV-ROY/sdm)**
 
 </div>
 
@@ -18,11 +19,14 @@
 ## 📑 Table of Contents
 
 - [Overview](#-overview)
+- [Golden Rules for System Engineers](#-golden-rules-for-system-engineers)
 - [Journey to Mastery (Flow Guide)](#-journey-to-mastery-flow-guide)
 - [Learning Roadmap](#-learning-roadmap)
 - [Repository Structure](#-repository-structure)
 - [Getting Started](#-getting-started)
 - [The 8-Step System Design Framework](#the-8-step-system-design-framework)
+- [System Design Cheat Sheet](#-system-design-cheat-sheet)
+- [How to Think Like a System Architect](#-how-to-think-like-a-system-architect)
 - [How to Use This Repository](#-how-to-use-this-repository)
 - [Technical Stack](#-technical-stack)
 - [Build & Deployment](#-build--deployment)
@@ -51,6 +55,50 @@ This repository is a **comprehensive, free, and open-source learning platform** 
 | **Interview Candidates** | Level 8 + Real-World Systems for targeted practice           |
 | **Architects**           | Levels 6-10 (Microservices → Design Patterns → Monitoring)   |
 | **Tech Leads**           | All levels + Design Patterns for architectural decisions     |
+
+---
+
+## ⚡ Golden Rules for System Engineers
+
+> These are the non-negotiable principles that separate great system designers from average ones.
+
+### 1. Always Start with Requirements, Never with Solutions
+
+Before drawing a single box, ask: _Who uses this? What must it do? What are the performance constraints?_ Jumping to solutions without understanding the problem leads to overengineering.
+
+### 2. Numbers Don't Lie — Estimate Everything
+
+Back every design decision with math. If you say "we need caching," prove it:
+
+- **DAU × requests/day = total RPS**
+- **Object size × writes/day × retention = storage**
+- **Bandwidth = RPS × average payload size**
+
+### 3. No Silver Bullets — Everything is a Trade-off
+
+| Decision           | You Gain                | You Lose               |
+| ------------------ | ----------------------- | ---------------------- |
+| SQL → NoSQL        | Horizontal scale        | ACID, complex queries  |
+| Caching            | Speed                   | Consistency, staleness |
+| Async queues       | Decoupling, resilience  | Latency, complexity    |
+| Microservices      | Independent deployments | Operational overhead   |
+| Strong consistency | Correctness             | Availability, latency  |
+
+### 4. Design for Failure First
+
+Assume every component **will** fail. Ask: _What happens when the DB goes down? When does a service crash? When the network partitions?_ Good systems degrade gracefully, not catastrophically.
+
+### 5. Scale Incrementally — Don't Pre-Optimize
+
+Start simple. A single server handles more than you think. Scale only when you have data showing you need to. Premature optimization is the root of all evil in distributed systems.
+
+### 6. The Three Pillars of Production Systems
+
+Every system you design must explicitly address:
+
+- **📊 Observability**: Metrics, logging, distributed tracing
+- **🔒 Security**: AuthN/AuthZ, encryption, rate limiting
+- **🔧 Operability**: Deploy, rollback, runbooks
 
 ---
 
@@ -265,7 +313,7 @@ sdm/
    npm install
    ```
 
-3. **Start development server**
+3. **Start a development server**
 
    ```bash
    npm run dev
@@ -302,6 +350,132 @@ When asked to design any system in an interview or real project, follow this sys
 | **6. Reliability**          | Fault tolerance, redundancy      | How to handle failures? Backup strategies? Monitoring? Alerting?            |
 | **7. Trade-offs**           | Analyze sacrifices               | Why NoSQL over SQL? Cache vs accuracy? Strong vs eventual consistency?      |
 | **8. Final Review**         | Optimization & improvements      | Any bottlenecks? Can we optimize further? What would we do next?            |
+
+### Framework in Action — URL Shortener Example
+
+| Step           | What You Say in an Interview                                                                 |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| 1. Clarify     | "Is this read-heavy or write-heavy? Do we need analytics? Custom aliases?"                   |
+| 2. Estimate    | "100M DAUs, 100:1 read/write = 100K reads/s, ~1KB per URL = 100GB storage/year"              |
+| 3. HLD         | "Client → API Gateway → App Server → DB. Reads via Cache layer (Redis)."                     |
+| 4. Deep Dive   | "URL table: (id, short_code, original_url, user_id, created_at). Use Base62 encoding."       |
+| 5. Scalability | "Shard DB by short_code hash. Cache top 20% URLs (handles 80% traffic)."                     |
+| 6. Reliability | "Multi-region replication, health checks, circuit breakers on downstream calls."             |
+| 7. Trade-offs  | "Chose NoSQL for write scalability over ACID guarantees. Eventual consistency on analytics." |
+| 8. Review      | "Add rate limiting to prevent abuse. Geo-routing for lower latency."                         |
+
+---
+
+## 📋 System Design Cheat Sheet
+
+> Quick-reference for the most commonly tested concepts.
+
+### When to Use What — Database Cheat Sheet
+
+| Use Case                      | Best Choice              | Why                 |
+| ----------------------------- | ------------------------ | ------------------- |
+| User profiles, orders         | **PostgreSQL / MySQL**   | ACID, complex joins |
+| Social graph, relationships   | **Neo4j**                | Graph traversal     |
+| Product catalog, content      | **MongoDB**              | Flexible schema     |
+| Session storage, leaderboards | **Redis**                | In-memory, fast     |
+| Time-series (metrics, logs)   | **InfluxDB / Cassandra** | Write-optimized     |
+| Search / autocomplete         | **Elasticsearch**        | Full-text search    |
+| Blob storage (images, video)  | **S3 / GCS**             | Object storage      |
+
+### Caching Decision Tree
+
+```
+Is the data read frequently but written rarely?
+  └─ YES → Cache it!
+      ├── Data changes rarely → Long TTL (hours/days)
+      ├── Data changes often → Short TTL + Cache-aside pattern
+      └── Must be real-time → Skip cache OR use write-through
+  └─ NO  → Don't cache. Complexity isn't worth it.
+```
+
+### Load Balancing Algorithms at a Glance
+
+| Algorithm                | Best For                            | Avoid When                      |
+| ------------------------ | ----------------------------------- | ------------------------------- |
+| **Round Robin**          | Stateless services, equal capacity  | Sessions, stateful services     |
+| **Least Connections**    | Long-lived connections (WebSockets) | Short-lived HTTP requests       |
+| **Consistent Hashing**   | Caching, DB sharding                | Heterogeneous server capacities |
+| **IP Hash**              | Sticky sessions needed              | Dynamic server fleets           |
+| **Weighted Round Robin** | Mixed-capacity servers              | All servers are identical       |
+
+### CAP Theorem — Practical Cheat Sheet
+
+| System Type                              | Prioritizes                   | Example Systems              |
+| ---------------------------------------- | ----------------------------- | ---------------------------- |
+| **CP** (Consistent + Partition Tolerant) | Correctness over availability | HBase, Zookeeper, etcd       |
+| **AP** (Available + Partition Tolerant)  | Availability over consistency | Cassandra, DynamoDB, CouchDB |
+| **CA** (Consistent + Available)          | Only works without partitions | Single-node RDBMS (MySQL)    |
+
+> **Key Insight**: In distributed systems, network partitions are inevitable. You always choose between CP or AP.
+
+### Message Queue Selection Guide
+
+| Need                            | Tool                     | Why                                 |
+| ------------------------------- | ------------------------ | ----------------------------------- |
+| High throughput event streaming | **Apache Kafka**         | Persistent, replayable, partitioned |
+| Task queues (jobs, emails)      | **RabbitMQ / SQS**       | Lightweight, flexible routing       |
+| Real-time pub/sub               | **Redis Pub/Sub**        | Ultra-low latency                   |
+| Exactly-once semantics          | **Kafka + transactions** | Strong delivery guarantees          |
+
+---
+
+## 🧠 How to Think Like a System Architect
+
+> Mental models that transform how you approach any system design problem.
+
+### Mental Model 1: The Bottleneck First Principle
+
+Every system has **one** primary bottleneck at any given scale. Find it, fix it, then find the next one.
+
+- At 1K RPS → Application server is the bottleneck
+- At 10K RPS → Database becomes the bottleneck → Add read replicas, cache
+- At 100K RPS → Cache becomes the bottleneck → Horizontal shard, CDN
+- At 1M RPS → Network/IO is the bottleneck → Edge computing, geo-distribution
+
+### Mental Model 2: The 80/20 Rule of Traffic
+
+In almost every system:
+
+- **20% of data** accounts for **80% of traffic** → Cache that 20%
+- **20% of users** generate **80% of writes** → Rate-limit them
+- **20% of endpoints** get **80% of requests** → Optimize those paths first
+
+### Mental Model 3: Synchronous vs. Asynchronous Thinking
+
+```
+Ask: "Does the user need to wait for this to complete?"
+  └─ YES (payment confirmation, auth) → Synchronous, strong consistency
+  └─ NO  (email notification, log processing) → Asynchronous, eventual consistency
+```
+
+Pushing work to async queues is one of the highest-leverage optimizations in distributed systems.
+
+### Mental Model 4: Data Locality
+
+The closer data is to compute, the faster the system:
+
+```
+L1 Cache → L2 Cache → RAM → SSD → HDD → Local Network → Cross-DC → Cross-Region
+   1ns       4ns      100ns   1µs   10µs      1ms           10ms        100ms
+```
+
+Design so that hot data lives in the fastest tier for your latency SLA.
+
+### Mental Model 5: Failure Modes Taxonomy
+
+Classify every failure your system can experience:
+| Failure Type | Example | Defense |
+| --- | --- | --- |
+| **Transient** | Network blip | Retry with exponential backoff |
+| **Permanent** | Disk failure | Replication, failover |
+| **Correlated** | DC power outage | Multi-region deployment |
+| **Cascading** | Slow DB → timeouts → overload | Circuit breakers, bulkheads |
+| **Byzantine** | Corrupted data | Checksums, idempotency |
 
 ---
 
@@ -513,8 +687,8 @@ We welcome contributions! Whether it's fixing typos, adding content, or improvin
    ```
 
 3. **Make your changes**
-   - Add/edit markdown files in appropriate level directories
-   - Follow the existing markdown structure and formatting
+   - Add/edit Markdown files in the appropriate level directories
+   - Follow the existing Markdown structure and formatting
    - Add Mermaid diagrams where helpful
 
 4. **Format your code**
@@ -537,7 +711,7 @@ We welcome contributions! Whether it's fixing typos, adding content, or improvin
 - Clear, concise explanations with examples
 - Mermaid diagrams for visual concepts
 - References to real-world implementations
-- Proper markdown formatting
+- Proper Markdown formatting
 - No grammatical errors
 
 ❌ **Avoid**:
@@ -583,11 +757,11 @@ We welcome contributions! Whether it's fixing typos, adding content, or improvin
 
 ### Q: How often is this updated?
 
-**A**: Content is updated regularly based on community feedback and new technologies. Latest updates are in the main branch.
+**A**: Content is updated regularly based on community feedback and new technologies. The latest updates are in the main branch.
 
 ### Q: Is there a video version?
 
-**A**: Not currently, but the markdown content is compatible with PDF generators if you need offline reading.
+**A**: Not currently, but the Markdown content is compatible with PDF generators if you need offline reading.
 
 ### Q: Can I translate this?
 
@@ -631,11 +805,12 @@ We welcome contributions! Whether it's fixing typos, adding content, or improvin
 
 | Metric                         | Value |
 | ------------------------------ | ----- |
-| **Total Levels**               | 10    |
-| **Total Markdown Files**       | 40+   |
-| **Total Lines of Content**     | 2000+ |
-| **Real-World Systems Covered** | 5+    |
+| **Total Levels**               | 11    |
+| **Total Markdown Files**       | 50+   |
+| **Total Lines of Content**     | 5000+ |
+| **Real-World Systems Covered** | 14+   |
 | **Code Examples & Diagrams**   | 100+  |
+| **Interview Frameworks**       | 3     |
 | **Last Updated**               | 2026  |
 | **License**                    | ISC   |
 
@@ -666,7 +841,7 @@ notice appear in all copies.
 
 ### Contributors
 
-We appreciate all contributions! See [GitHub Contributors](https://github.com/SOURAV-ROY/sdm/contributors) page for the full list.
+We appreciate all contributions! See [GitHub Contributors Page](https://github.com/SOURAV-ROY/sdm/contributors) for the full list.
 
 ---
 
@@ -713,28 +888,47 @@ If this repository has helped you by saving time, improving your interview prepa
 
 ## ⚡ Pro Tips for Success
 
-### Study Effectively
+### 📚 Study Effectively
 
-- ✅ Read one level per week
-- ✅ Design systems from memory without references
-- ✅ Explain concepts to others
-- ✅ Review mistakes and common pitfalls
-- ✅ Keep a design notebook
+- ✅ **Read one level per week** — depth beats breadth; understand, don't skim
+- ✅ **Design from memory** — after reading, close the guide and redraw the system
+- ✅ **The Feynman Technique** — explain the concept to a rubber duck; if you can't, you don't know it
+- ✅ **Keep a design journal** — write one-page summaries of every system you study
+- ✅ **Build a concept map** — connect ideas: how does CAP Theorem affect your DB choice?
+- ✅ **Revisit hard concepts** — CAP Theorem, consensus (Raft/Paxos), and distributed transactions need multiple passes
 
-### Interview Preparation
+### 🎯 Interview Preparation — Level-Specific Tips
 
-- ✅ Practice 10+ real-world system designs
-- ✅ Record yourself designing (simulate interviews)
-- ✅ Time yourself (typically 45-60 minutes per system)
-- ✅ Ask clarifying questions before designing
-- ✅ Be defensive about your choices, explain trade-offs
+**Week 1 — Framework Mastery**
 
-### Real-World Application
+- Memorize and internalize the **8-Step Framework** above
+- Practice estimations: DAU → RPS → Storage → Bandwidth for any system
+- Study the cheat sheets in this README until they're automatic
 
-- ✅ Use this knowledge in design reviews
-- ✅ Help architect new services at your company
-- ✅ Guide junior engineers through system design
-- ✅ Contribute to open-source projects
+**Week 2 — System Practice**
+
+- Design these 5 systems using the 8-step framework:
+  1. URL Shortener (simpler, great for practicing estimation)
+  2. Twitter Feed (complex read path, fan-out problem)
+  3. WhatsApp (real-time messaging, presence indicators)
+  4. Uber (geo-spatial data, matching problem)
+  5. Netflix (video streaming, CDN strategy)
+
+**Week 3 — Polish & Refine**
+
+- ✅ Record yourself for 45 minutes per system (simulate the actual interview)
+- ✅ Time-box each step: 5 min clarify, 5 min estimate, 10 min HLD, 15 min deep dive, 10 min trade-offs
+- ✅ Always ask clarifying questions before drawing — interviewers reward this
+- ✅ Speak your reasoning aloud: _"I'm choosing Cassandra here because we prioritize write throughput over ACID"_
+- ✅ Proactively identify bottlenecks: _"The DB will be the bottleneck at 100K RPS, so I'll add a read replica"_
+
+### 🏭 Real-World Application
+
+- ✅ **Run your next design review** using the 8-step framework as the agenda
+- ✅ **Create an Architecture Decision Record (ADR)** for every major system decision at work
+- ✅ **Mentor juniors** by walking them through systems you've studied here
+- ✅ **Read engineering blogs** from the companies whose systems you study (Netflix, Uber, Slack)
+- ✅ **Contribute back** — if you learn something new, open a PR and share it
 
 ---
 
