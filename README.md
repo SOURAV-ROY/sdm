@@ -4,13 +4,13 @@
 
 <div align="center">
 
-[![Level](https://img.shields.io/badge/Level-Beginner%20to%20Advanced-blue?style=flat-square)](https://sdm.vercel.app)
+[![Level](https://img.shields.io/badge/Level-Beginner%20to%20Advanced-blue?style=flat-square)](https://souravsdm.vercel.app)
 [![License](https://img.shields.io/badge/License-ISC-green?style=flat-square)](https://opensource.org/licenses/ISC)
 [![Contributions](https://img.shields.io/badge/Contributions-Welcome-orange?style=flat-square)](https://github.com/SOURAV-ROY/sdm/pulls)
 [![VitePress](https://img.shields.io/badge/Built%20with-VitePress-44A566?style=flat-square)](https://vitepress.dev)
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=flat-square&logo=vercel)](https://sdm.vercel.app)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=flat-square&logo=vercel)](https://souravsdm.vercel.app)
 
-**[🚀 Live Site](https://sdm.vercel.app) · [📖 GitHub Repo](https://github.com/SOURAV-ROY/sdm) · [🗺️ Roadmap](./roadmap.md) · [⭐ Star Us](https://github.com/SOURAV-ROY/sdm)**
+**[🚀 Live Site](https://souravsdm.vercel.app) · [📖 GitHub Repo](https://github.com/SOURAV-ROY/sdm) · [🗺️ Roadmap](./roadmap.md) · [⭐ Star Us](https://github.com/SOURAV-ROY/sdm)**
 
 </div>
 
@@ -647,7 +647,7 @@ git push origin feature/your-feature
 - **Build Command**: `npm run build`
 - **Output Directory**: `.vitepress/dist`
 - **Automatic**: Deploys on every push to `sourav` branch
-- **Live URL**: https://sdm.vercel.app
+- **Live URL**: https://souravsdm.vercel.app
 
 #### **GitHub Pages** (Alternative)
 
@@ -936,7 +936,7 @@ If this repository has helped you by saving time, improving your interview prepa
 
 ### **Start your system design mastery journey today!**
 
-[🚀 Get Started](./01-foundations/README.md) • [📖 Full Roadmap](./roadmap.md) • [🌐 Live Site](https://sdm.vercel.app)
+[🚀 Get Started](./01-foundations/README.md) • [📖 Full Roadmap](./roadmap.md) • [🌐 Live Site](https://souravsdm.vercel.app)
 
 Made with ❤️ by [Sourav Roy](https://github.com/SOURAV-ROY)
 
