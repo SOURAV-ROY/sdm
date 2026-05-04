@@ -422,6 +422,17 @@ Is the data read frequently but written rarely?
 | Real-time pub/sub               | **Redis Pub/Sub**        | Ultra-low latency                   |
 | Exactly-once semantics          | **Kafka + transactions** | Strong delivery guarantees          |
 
+### 🇧🇩 Dead Letter Queue (DLQ) - সহজ বাংলায়
+
+**Dead Letter Queue (DLQ)** হলো মেসেজিং সিস্টেমের (যেমন: AWS SQS, RabbitMQ, Kafka) একটি প্যাটার্ন। এটি মূলত ব্যর্থ বা এরর হওয়া মেসেজগুলোর জন্য একটি "ডাস্টবিন" বা "রিজার্ভ এরিয়া", যাতে মেসেজগুলো হারিয়ে না যায় এবং মেইন সিস্টেম ব্লক না করে।
+
+**কেন মেসেজ DLQ-তে যায়?**
+১. **Max Retries Exceeded:** কনজিউমার নির্দিষ্ট সংখ্যকবার চেষ্টা করার পরও প্রসেস করতে ব্যর্থ হলে।
+২. **Message Format Error:** মেসেজের ডাটা বা পেলোড (Payload) ফরম্যাট ভুল থাকলে।
+৩. **Message Expiration (TTL):** কিউতে মেসেজটি অনেকক্ষণ পড়ে থাকার কারণে তার মেয়াদ শেষ হয়ে গেলে।
+
+> 💡 **বাস্তব উদাহরণ:** ফুড ডেলিভারি অ্যাপে ইনভ্যালিড ফোন নাম্বারের কারণে কনফার্মেশন SMS পাঠানো বারবার ব্যর্থ হলে, মেসেজটি DLQ-তে চলে যায়। এতে মেইন কিউ ব্লক হয় না এবং অন্য গ্রাহকরা ঠিকমতো SMS পায়।
+
 ---
 
 ## 🧠 How to Think Like a System Architect
