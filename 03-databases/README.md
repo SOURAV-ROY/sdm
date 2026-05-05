@@ -148,6 +148,7 @@ flowchart TD
 - [ ] I understand what a Vector Database is and when to use one
 - [ ] I can explain what a vector embedding is and how it captures meaning
 - [ ] I understand ANN search and how HNSW enables fast similarity lookup
+- [ ] I understand the RAG pattern and why it solves LLM hallucinations
 
 ---
 
@@ -178,6 +179,16 @@ Covers: one-hot vs dense embeddings, cosine / euclidean / dot-product similarity
 📄 **[Read the full ANN & HNSW Index guide →](./ann-hnsw-index.md)**
 
 Covers: why brute-force KNN fails at scale, how HNSW layers work, IVF clustering, M / ef_construction / ef_search tuning, Product Quantization, memory estimation, and benchmark data.
+
+---
+
+## 3.10 RAG Pattern
+
+> Retrieval-Augmented Generation: Giving LLMs a reliable memory and ending hallucinations.
+
+📄 **[Read the full RAG Pattern guide →](./rag-pattern.md)**
+
+Covers: RAG architecture, query vs ingestion phases, code examples, hybrid search, reranking, and when to use RAG vs Fine-Tuning.
 
 ---
 
