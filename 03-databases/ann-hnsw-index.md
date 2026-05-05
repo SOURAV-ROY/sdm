@@ -442,6 +442,10 @@ rows.forEach((r) => console.log(r.content, "→", r.similarity.toFixed(4)));
 
 ### IVF with FAISS (Python — for reference)
 
+> [!TIP]
+> Want to see how FAISS fits into production architectures and how it uses GPU acceleration?
+> Read the full **[FAISS Vector Library guide →](./faiss-vector-database.md)**
+
 ```python
 # pip install faiss-cpu numpy
 import faiss

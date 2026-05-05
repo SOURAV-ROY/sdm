@@ -150,6 +150,7 @@ flowchart TD
 - [ ] I understand ANN search and how HNSW enables fast similarity lookup
 - [ ] I understand the RAG pattern and why it solves LLM hallucinations
 - [ ] I can choose between Cosine, Euclidean, and Dot Product metrics
+- [ ] I understand when to use FAISS vs a managed Vector Database
 
 ---
 
@@ -200,6 +201,16 @@ Covers: RAG architecture, query vs ingestion phases, code examples, hybrid searc
 📄 **[Read the full Similarity Metrics guide →](./similarity-metrics.md)**
 
 Covers: Euclidean (L2), Cosine Similarity, Dot Product, Math intuition, visualization, and the impact of normalization.
+
+---
+
+## 3.12 FAISS Vector Library
+
+> The high-performance C++ engine behind billion-scale semantic search.
+
+📄 **[Read the full FAISS guide →](./faiss-vector-database.md)**
+
+Covers: Why it's a library and not a database server, Index types (IVF, PQ), GPU acceleration, and Python implementation examples.
 
 ---
 
