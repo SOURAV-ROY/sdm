@@ -1,0 +1,20 @@
+# Real World Systems
+
+Explore end-to-end system design breakdowns for widely used products and platforms.
+
+These case studies focus on practical architecture choices, trade-offs, and scaling strategies used in production.
+
+- Airbnb
+- Amazon
+- Candy Crush
+- Event Planner
+- GitHub
+- Google Search
+- Instagram
+- Notification System
+- TikTok
+- Twitter Clone
+- Uber
+- URL Shortener
+- WhatsApp
+- YouTube
