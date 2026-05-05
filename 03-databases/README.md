@@ -134,6 +134,7 @@ flowchart TD
     Q3 -- Search --> ES[Elasticsearch]
     Q3 -- Analytics --> Cassandra[Cassandra / ClickHouse]
     Q3 -- Relationships --> Neo4j[Neo4j]
+    Q3 -- AI Similarity --> VDB[Pinecone / Qdrant / Weaviate]
 ```
 
 ---
@@ -144,6 +145,19 @@ flowchart TD
 - [ ] I can explain primary-replica replication
 - [ ] I understand sharding vs indexing
 - [ ] I can implement basic transaction logic
+- [ ] I understand what a Vector Database is and when to use one
+
+---
+
+## 3.7 Vector Databases
+
+> Store and search _meaning_, not just values. Essential for AI-powered apps.
+
+📄 **[Read the full Vector Database guide →](./vector-databases.md)**
+
+Covers: embeddings, ANN search, HNSW index, RAG pattern, Pinecone / Qdrant / ChromaDB, semantic search examples.
+
+---
 
 ---
 
