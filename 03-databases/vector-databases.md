@@ -2,6 +2,10 @@
 
 > Storing and searching meaning, not just data.
 
+> [!NOTE]
+> **Prerequisite:** This guide assumes you understand what a vector embedding is.
+> If not, read the **[Vector Embeddings guide →](./vector-embeddings.md)** first.
+
 ---
 
 ## What is a Vector Database?
@@ -12,7 +16,7 @@ A **vector database** is a specialized database designed to store, index, and se
 
 Every piece of data (text, image, audio, video) can be converted into a **vector embedding** — a list of numbers that captures its _meaning_ or _features_. Vectors that are semantically similar end up **close together** in high-dimensional space.
 
-```
+```text
 "I love dogs"   → [0.21, 0.87, 0.43, 0.11, ...]  ─┐
 "I adore dogs"  → [0.22, 0.85, 0.44, 0.10, ...]  ─┘ (very close = similar)
 "Stock market"  → [0.91, 0.03, 0.72, 0.67, ...]     (far away = different)
