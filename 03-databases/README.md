@@ -149,6 +149,7 @@ flowchart TD
 - [ ] I can explain what a vector embedding is and how it captures meaning
 - [ ] I understand ANN search and how HNSW enables fast similarity lookup
 - [ ] I understand the RAG pattern and why it solves LLM hallucinations
+- [ ] I can choose between Cosine, Euclidean, and Dot Product metrics
 
 ---
 
@@ -189,6 +190,16 @@ Covers: why brute-force KNN fails at scale, how HNSW layers work, IVF clustering
 📄 **[Read the full RAG Pattern guide →](./rag-pattern.md)**
 
 Covers: RAG architecture, query vs ingestion phases, code examples, hybrid search, reranking, and when to use RAG vs Fine-Tuning.
+
+---
+
+## 3.11 Similarity Metrics
+
+> Choosing the right "ruler" to measure distance in vector space.
+
+📄 **[Read the full Similarity Metrics guide →](./similarity-metrics.md)**
+
+Covers: Euclidean (L2), Cosine Similarity, Dot Product, Math intuition, visualization, and the impact of normalization.
 
 ---
 
