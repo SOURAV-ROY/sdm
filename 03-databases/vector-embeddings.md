@@ -602,4 +602,4 @@ async function embedDocument(fullText) {
 
 ---
 
-➡️ **Next:** [Vector Databases →](./vector-databases.md)
+➡️ **Next:** [ANN & HNSW Index →](./ann-hnsw-index.md) — then [Vector Databases →](./vector-databases.md)
