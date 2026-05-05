@@ -622,4 +622,4 @@ Performance measured on the standard **ANN Benchmarks** dataset (glove-100-angul
 
 ---
 
-➡️ **Next:** [Vector Databases →](./vector-databases.md)
+➡️ **Next:** [RAG Pattern →](./rag-pattern.md) — then [Vector Databases →](./vector-databases.md)
