@@ -20,7 +20,10 @@ In a vector database, every search is a math problem: _"Find me the vectors clos
 ### The Math
 
 For two vectors $A$ and $B$:
-$$d(A, B) = \sqrt{\sum_{i=1}^{n} (A_i - B_i)^2}$$
+
+$$
+d(A, B) = \sqrt{\sum_{i=1}^{n} (A_i - B_i)^2}
+$$
 
 ### Visualization
 
@@ -58,7 +61,10 @@ It is **sensitive to magnitude**. If one vector is exactly like another but twic
 ### The Math
 
 It calculates the cosine of the angle $\theta$ between vectors $A$ and $B$:
-$$\text{sim}(A, B) = \cos(\theta) = \frac{A \cdot B}{\|A\| \|B\|}$$
+
+$$
+\text{sim}(A, B) = \cos(\theta) = \frac{A \cdot B}{\|A\| \|B\|}
+$$
 
 - **1.0:** Vectors point in the same direction (identical).
 - **0.0:** Vectors are orthogonal (90°, unrelated).
@@ -97,7 +103,10 @@ It ignores magnitude entirely. If the "intensity" of the signal matters, Cosine 
 
 ### The Math
 
-$$A \cdot B = \sum_{i=1}^{n} A_i B_i$$
+$$
+A \cdot B = \sum_{i=1}^{n} A_i B_i
+$$
+
 If vectors are normalized (length = 1), Dot Product is mathematically identical to Cosine Similarity.
 
 ### Visualization

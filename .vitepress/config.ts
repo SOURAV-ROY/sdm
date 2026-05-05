@@ -1,5 +1,6 @@
 import { defineConfig } from "vitepress";
 import { withMermaid } from "vitepress-plugin-mermaid";
+import mathjax3 from "markdown-it-mathjax3";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -129,6 +130,11 @@ export default withMermaid(
     description: "Enterprise level documentation for System Design Mastery",
     head: [["link", { rel: "icon", href: "/logo.png" }]],
     ignoreDeadLinks: true,
+    markdown: {
+      config: (md) => {
+        md.use(mathjax3);
+      },
+    },
     themeConfig: {
       logo: "/logo.png",
       nav: [
