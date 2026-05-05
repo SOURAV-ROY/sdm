@@ -247,6 +247,10 @@ flowchart LR
     style RAG fill:#0f172a,stroke:#6366f1,color:#e2e8f0
 ```
 
+> [!TIP]
+> Want to see a complete working implementation and advanced techniques like Hybrid Search and Reranking?
+> Read the **[RAG Pattern deep dive →](./rag-pattern.md)**
+
 ```javascript
 async function ragAnswer(userQuestion) {
   // 1. Embed question
