@@ -69,6 +69,10 @@ Vector DBs use **Approximate Nearest Neighbor (ANN)** algorithms to find the clo
 | **HNSW**   | Very Fast          | ~98%       | High   |
 | **LSH**    | Fast               | ~90%       | Low    |
 
+> [!TIP]
+> Want to understand exactly how HNSW layers, M, ef_construction, and ef_search work?
+> Read the **[ANN & HNSW Index deep dive →](./ann-hnsw-index.md)**
+
 ---
 
 ## 🏗️ Architecture Diagram

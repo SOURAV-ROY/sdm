@@ -147,6 +147,7 @@ flowchart TD
 - [ ] I can implement basic transaction logic
 - [ ] I understand what a Vector Database is and when to use one
 - [ ] I can explain what a vector embedding is and how it captures meaning
+- [ ] I understand ANN search and how HNSW enables fast similarity lookup
 
 ---
 
@@ -167,6 +168,16 @@ Covers: embeddings, ANN search, HNSW index, RAG pattern, Pinecone / Qdrant / Chr
 📄 **[Read the full Vector Embeddings guide →](./vector-embeddings.md)**
 
 Covers: one-hot vs dense embeddings, cosine / euclidean / dot-product similarity, OpenAI API, local models, chunking strategy, multimodal CLIP embeddings.
+
+---
+
+## 3.9 ANN & HNSW Index
+
+> How vector databases search billions of points in milliseconds.
+
+📄 **[Read the full ANN & HNSW Index guide →](./ann-hnsw-index.md)**
+
+Covers: why brute-force KNN fails at scale, how HNSW layers work, IVF clustering, M / ef_construction / ef_search tuning, Product Quantization, memory estimation, and benchmark data.
 
 ---
 
