@@ -146,6 +146,7 @@ flowchart TD
 - [ ] I understand sharding vs indexing
 - [ ] I can implement basic transaction logic
 - [ ] I understand what a Vector Database is and when to use one
+- [ ] I can explain what a vector embedding is and how it captures meaning
 
 ---
 
@@ -158,6 +159,14 @@ flowchart TD
 Covers: embeddings, ANN search, HNSW index, RAG pattern, Pinecone / Qdrant / ChromaDB, semantic search examples.
 
 ---
+
+## 3.8 Vector Embeddings
+
+> How raw data (text, images, audio) is converted into numbers that capture _meaning_.
+
+📄 **[Read the full Vector Embeddings guide →](./vector-embeddings.md)**
+
+Covers: one-hot vs dense embeddings, cosine / euclidean / dot-product similarity, OpenAI API, local models, chunking strategy, multimodal CLIP embeddings.
 
 ---
 
