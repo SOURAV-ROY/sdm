@@ -60,6 +60,10 @@ Vector DBs use **Approximate Nearest Neighbor (ANN)** algorithms to find the clo
 | **Dot Product**        | a · b                  | Recommendation  |
 | **Manhattan Distance** | Σ\|a-b\|               | Sparse data     |
 
+> [!TIP]
+> Choosing the wrong metric can ruin your search accuracy.
+> Read the **[Similarity Metrics Deep Dive →](./similarity-metrics.md)** for a full comparison.
+
 ### 3. Indexes (HNSW, IVF, FLAT)
 
 | Index Type | Speed              | Accuracy   | Memory |
