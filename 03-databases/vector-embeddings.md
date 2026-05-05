@@ -128,13 +128,11 @@ Two vectors can be compared using different distance formulas depending on the u
 
 Measures the **angle** between two vectors. Ignores magnitude, cares about direction.
 
-```text
-             A · B
-cos(θ) = ─────────────
-           |A| × |B|
+$$
+\cos(\theta) = \frac{A \cdot B}{\|A\| \|B\|}
+$$
 
 Range: -1 (opposite) → 0 (unrelated) → 1 (identical)
-```
 
 ```javascript
 function cosineSimilarity(a, b) {
@@ -158,11 +156,11 @@ console.log(cosineSimilarity(v1, v3).toFixed(4)); // 0.6341 (different)
 
 Measures the **straight-line distance** between two points in space.
 
-```text
-d(A, B) = √(Σ(Ai - Bi)²)
+$$
+d(A, B) = \sqrt{\sum_{i=1}^{n} (A_i - B_i)^2}
+$$
 
 Lower = more similar
-```
 
 ```javascript
 function euclideanDistance(a, b) {
@@ -179,9 +177,9 @@ console.log(euclideanDistance(v1, v3).toFixed(4)); // 0.9503 (far apart)
 
 The raw multiplication sum of two vectors.
 
-```text
-A · B = Σ(Ai × Bi)
-```
+$$
+A \cdot B = \sum_{i=1}^{n} A_i B_i
+$$
 
 ```javascript
 function dotProduct(a, b) {
