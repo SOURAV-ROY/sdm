@@ -2,7 +2,7 @@ import DefaultTheme from "vitepress/theme";
 import "./custom.css";
 
 export default {
-  ...DefaultTheme,
+  extends: DefaultTheme,
   enhanceApp({ router }) {
     if (typeof window !== "undefined" && router) {
       router.onAfterRouteChange = () => {
