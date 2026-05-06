@@ -151,6 +151,9 @@ flowchart TD
 - [ ] I understand the RAG pattern and why it solves LLM hallucinations
 - [ ] I can choose between Cosine, Euclidean, and Dot Product metrics
 - [ ] I understand when to use FAISS vs a managed Vector Database
+- [ ] I can explain how LLMs work (Transformer, attention, KV Cache)
+- [ ] I understand what an AI Agent is and how the ReAct loop works
+- [ ] I know the difference between RAG, Fine-tuning, and Agents
 
 ---
 
@@ -211,6 +214,16 @@ Covers: Euclidean (L2), Cosine Similarity, Dot Product, Math intuition, visualiz
 📄 **[Read the full FAISS guide →](./faiss-vector-database.md)**
 
 Covers: Why it's a library and not a database server, Index types (IVF, PQ), GPU acceleration, and Python implementation examples.
+
+---
+
+## 3.13 LLMs & AI Agents
+
+> How Large Language Models work under the hood, and how to build autonomous AI Agents that reason, plan, and act.
+
+📄 **[Read the full LLMs & AI Agents guide →](./llm-ai-agents.md)**
+
+Covers: Transformer architecture, self-attention math, KV Cache, prompt engineering (CoT, ReAct, ToT), AI Agent anatomy, memory systems, tool use / function calling, multi-agent topologies, production LLM system design, and key failure modes.
 
 ---
 
