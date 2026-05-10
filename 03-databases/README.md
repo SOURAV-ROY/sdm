@@ -145,6 +145,7 @@ flowchart TD
 - [ ] I can explain primary-replica replication
 - [ ] I understand sharding vs indexing
 - [ ] I can implement basic transaction logic
+- [ ] I can explain what a distributed database is and the CAP theorem
 - [ ] I understand what a Vector Database is and when to use one
 - [ ] I can explain what a vector embedding is and how it captures meaning
 - [ ] I understand ANN search and how HNSW enables fast similarity lookup
@@ -157,7 +158,17 @@ flowchart TD
 
 ---
 
-## 3.7 Vector Databases
+## 3.7 Distributed Databases
+
+> How to scale databases horizontally across multiple nodes while managing consistency, availability, and partitions.
+
+📄 **[Read the full Distributed Databases guide →](./distributed-databases.md)**
+
+Covers: Core concepts, CAP Theorem, Architecture, Replication vs Partitioning, Two-Phase Commit (2PC) and examples like DynamoDB, Cassandra, and Spanner.
+
+---
+
+## 3.8 Vector Databases
 
 > Store and search _meaning_, not just values. Essential for AI-powered apps.
 
@@ -167,7 +178,7 @@ Covers: embeddings, ANN search, HNSW index, RAG pattern, Pinecone / Qdrant / Chr
 
 ---
 
-## 3.8 Vector Embeddings
+## 3.9 Vector Embeddings
 
 > How raw data (text, images, audio) is converted into numbers that capture _meaning_.
 
@@ -177,7 +188,7 @@ Covers: one-hot vs dense embeddings, cosine / euclidean / dot-product similarity
 
 ---
 
-## 3.9 ANN & HNSW Index
+## 3.10 ANN & HNSW Index
 
 > How vector databases search billions of points in milliseconds.
 
@@ -187,7 +198,7 @@ Covers: why brute-force KNN fails at scale, how HNSW layers work, IVF clustering
 
 ---
 
-## 3.10 RAG Pattern
+## 3.11 RAG Pattern
 
 > Retrieval-Augmented Generation: Giving LLMs a reliable memory and ending hallucinations.
 
@@ -197,7 +208,7 @@ Covers: RAG architecture, query vs ingestion phases, code examples, hybrid searc
 
 ---
 
-## 3.11 Similarity Metrics
+## 3.12 Similarity Metrics
 
 > Choosing the right "ruler" to measure distance in vector space.
 
@@ -207,7 +218,7 @@ Covers: Euclidean (L2), Cosine Similarity, Dot Product, Math intuition, visualiz
 
 ---
 
-## 3.12 FAISS Vector Library
+## 3.13 FAISS Vector Library
 
 > The high-performance C++ engine behind billion-scale semantic search.
 
@@ -217,7 +228,7 @@ Covers: Why it's a library and not a database server, Index types (IVF, PQ), GPU
 
 ---
 
-## 3.13 LLMs & AI Agents
+## 3.14 LLMs & AI Agents
 
 > How Large Language Models work under the hood, and how to build autonomous AI Agents that reason, plan, and act.
 
