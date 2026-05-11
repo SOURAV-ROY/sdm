@@ -302,7 +302,19 @@ graph LR
 
 7. Uber/ride-sharing
 8. [Netflix/Video Streaming](./03-netflix-video-streaming.md)
-9. Search autocomplete
-10. Distributed key-value store (like DynamoDB)
-11. Web crawler
-12. Ad click aggregation
+9. [E-Commerce Platform (Microservices)](./04-ecommerce-microservices.md) ← Full system design
+10. Search autocomplete
+11. Distributed key-value store (like DynamoDB)
+12. Web crawler
+13. Ad click aggregation
+
+---
+
+## 📊 Case Study Quick Reference
+
+| Case Study                                                  | Difficulty      | Category                  | Key Patterns                         |
+| ----------------------------------------------------------- | --------------- | ------------------------- | ------------------------------------ |
+| [URL Shortener](./01-url-shortener.md)                      | 🟢 Beginner     | Read-Heavy                | Base62, Redis Cache, ID Generator    |
+| [Chat Application](./02-chat-application.md)                | 🟡 Intermediate | Real-Time                 | WebSocket, Kafka, Cassandra, Fan-out |
+| [Video Streaming](./03-netflix-video-streaming.md)          | 🔴 Advanced     | Bandwidth-Intensive       | CDN, HLS/DASH, DAG Transcoding       |
+| [E-Commerce Microservices](./04-ecommerce-microservices.md) | 🔴 Advanced     | Write-Heavy, Event-Driven | Saga, Circuit Breaker, DDD, Kafka    |
