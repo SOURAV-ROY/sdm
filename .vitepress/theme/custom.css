@@ -32,6 +32,13 @@ html {
 
 :root {
   --vp-font-family-base: 'Roboto', sans-serif;
+  /*
+   * Reduce excessive side gaps on wide displays.
+   * Keep global layout fluid while controlling doc readability with max widths.
+   */
+  --vp-layout-max-width: 100%;
+  --sdm-doc-max-width: 1180px;
+  --sdm-doc-max-width-wide: 1360px;
   
   /* Brand Colors - Light Mode (Premium Emerald Palette) */
   --vp-c-brand-1: #047857;
@@ -109,4 +116,30 @@ html {
   height: 100%;
   z-index: 10;
   background: transparent;
+}
+
+/* Responsive content width tuning for documentation pages */
+.VPDoc .container {
+  width: 100%;
+}
+
+.VPDoc .content-container,
+.VPDoc .content {
+  width: 100%;
+  max-width: min(100%, var(--sdm-doc-max-width));
+}
+
+@media (min-width: 1440px) {
+  .VPDoc .content-container,
+  .VPDoc .content {
+    max-width: min(100%, var(--sdm-doc-max-width-wide));
+  }
+}
+
+/* Keep comfortable gutters at smaller sizes and prevent horizontal overflow */
+@media (max-width: 959px) {
+  .VPDoc .content-container,
+  .VPDoc .content {
+    max-width: 100%;
+  }
 }
