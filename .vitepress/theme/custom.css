@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
 
 /* Force nav bar to stay fixed on top - more reliable than sticky for SPA transitions and Vercel deployments */
 .VPNavBar {
@@ -31,7 +31,7 @@ html {
 }
 
 :root {
-  --vp-font-family-base: 'Roboto', sans-serif;
+  --vp-font-family-base: "Roboto", sans-serif;
   /*
    * Reduce excessive side gaps on wide displays.
    * Keep global layout fluid while controlling doc readability with max widths.
@@ -39,12 +39,23 @@ html {
   --vp-layout-max-width: 100%;
   --sdm-doc-max-width: 1180px;
   --sdm-doc-max-width-wide: 1360px;
-  
+
   /* Brand Colors - Light Mode (Premium Emerald Palette) */
   --vp-c-brand-1: #047857;
   --vp-c-brand-2: #10b981;
   --vp-c-brand-3: #34d399;
   --vp-c-brand-soft: rgba(16, 185, 129, 0.14);
+
+  /* "Get Started" brand button - explicit to prevent color flash on load */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #047857;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-hover-bg: #059669;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #ffffff;
+  --vp-button-brand-active-bg: #10b981;
 }
 
 .dark {
@@ -53,6 +64,17 @@ html {
   --vp-c-brand-2: #34d399;
   --vp-c-brand-3: #6ee7b7;
   --vp-c-brand-soft: rgba(52, 211, 153, 0.14);
+
+  /* "Get Started" brand button - dark mode explicit colors */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #047857;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-hover-bg: #059669;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #ffffff;
+  --vp-button-brand-active-bg: #6ee7b7;
 }
 
 .VPHomeHero .name {
