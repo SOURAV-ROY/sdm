@@ -238,4 +238,14 @@ Covers: Transformer architecture, self-attention math, KV Cache, prompt engineer
 
 ---
 
+## 3.15 Data Storage Patterns
+
+> The complete playbook for how data is structured, replicated, and served across modern systems.
+
+📄 **[Read the full Data Storage Patterns guide →](./data-storage-patterns.md)**
+
+Covers: Normalization vs Denormalization, Key-Value / Document / Wide-Column / Graph stores, CQRS, Event Sourcing, Data Lake vs Data Warehouse, Replication patterns (Primary-Replica, Multi-Primary, Quorum), Caching patterns (Cache-Aside, Write-Through, Write-Behind), Polyglot Persistence, Lambda vs Kappa Architecture, and a full pattern selection decision guide.
+
+---
+
 ➡️ **Next:** [Level 4 — Caching](../04-caching/README.md)
