@@ -1,8 +1,15 @@
 import DefaultTheme from "vitepress/theme";
 import "./custom.css";
+import HomeContent from "./HomeContent.vue";
+import { h } from "vue";
 
 export default {
   extends: DefaultTheme,
+  Layout() {
+    return h(DefaultTheme.Layout, null, {
+      "home-features-after": () => h(HomeContent),
+    });
+  },
   enhanceApp({ router }) {
     if (typeof window !== "undefined" && router) {
       router.onAfterRouteChange = () => {
