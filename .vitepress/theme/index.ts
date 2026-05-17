@@ -1,4 +1,5 @@
 import DefaultTheme from "vitepress/theme";
+import type { Theme } from "vitepress";
 import "./custom.css";
 import HomeContent from "./HomeContent.vue";
 import { h } from "vue";
@@ -21,4 +22,4 @@ export default {
       };
     }
   },
-};
+} satisfies Theme;
