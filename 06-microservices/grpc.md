@@ -57,6 +57,66 @@ graph LR
 
 ---
 
+## Why is Debugging gRPC Harder? (Human-Readable vs. Binary)
+
+One of the main trade-offs when choosing gRPC over REST is **observability during debugging**.
+
+### 1. REST (Human-Readable)
+
+When you make a REST API call, the data is sent as **JSON** (JavaScript Object Notation), which is just plain text.
+If a request fails, you can open your browser's Network tab or use a tool like cURL, and immediately read exactly what was sent and received.
+
+**Example REST Payload (JSON)**:
+
+```json
+{
+  "product_id": "SKU-789",
+  "quantity": 3,
+  "customer_id": "user-42"
+}
+```
+
+_Anyone can read this and instantly spot if `quantity` was accidentally sent as a string instead of a number._
+
+### 2. gRPC (Binary / Protobuf)
+
+gRPC uses **Protocol Buffers (Protobuf)** to serialize data. Instead of sending keys and values as text, Protobuf strips out the keys and converts the values into a highly compressed stream of bytes based on the `.proto` schema.
+
+**Example gRPC Payload (Binary)**:
+
+```text
+\x0A\x07SKU-789\x10\x03\x1A\x07user-42
+```
+
+_If you intercept this network traffic, it looks like gibberish. You cannot read it without a tool that knows the `.proto` schema to decode it._
+
+### Visualizing the Difference
+
+```mermaid
+graph TD
+    subgraph REST API - Easy to Debug
+        A[Client] -- "HTTP/1.1 POST" --> B("Network Interceptor\n(e.g., Browser Network Tab)")
+        B -- "Looks like:\n{\n  'user': 'john',\n  'age': 30\n}" --> C[Server]
+        style B fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
+    end
+
+    subgraph gRPC - Harder to Debug
+        D[Client] -- "HTTP/2 POST" --> E("Network Interceptor\n(e.g., Wireshark)")
+        E -- "Looks like:\n\x0A\x04john\x10\x1e" --> F[Server]
+        style E fill:#ffebee,stroke:#c62828,stroke-width:2px
+    end
+```
+
+### The Solution: gRPC Tooling
+
+To debug gRPC effectively, you **cannot** just use the standard browser network tab. You must use specialized tooling that can load your `.proto` files and translate the binary back into human-readable JSON for you:
+
+- **Postman / BloomRPC**: GUI clients that support importing `.proto` files to make and debug gRPC requests visually.
+- **grpcurl**: A command-line tool (like `curl` but for gRPC) that can read protobuf schemas and decode responses in the terminal.
+- **gRPC UI**: A browser-based GUI specifically for inspecting gRPC APIs.
+
+---
+
 ## The 4 Types of gRPC Communication
 
 ```mermaid
