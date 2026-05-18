@@ -6,6 +6,7 @@ These case studies focus on practical architecture choices, trade-offs, and scal
 
 - Airbnb
 - Amazon
+- Atlassian
 - Candy Crush
 - Event Planner
 - GitHub
