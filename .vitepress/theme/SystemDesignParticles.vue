@@ -1,97 +1,91 @@
 <template>
   <div
-    v-if="shouldRender"
     ref="containerRef"
     class="system-particles-container"
+    :class="{ 'particles-active': isActive }"
   >
     <canvas ref="canvasRef"></canvas>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, computed } from "vue";
+import { ref, onMounted, onUnmounted, watch, computed, nextTick } from "vue";
 import { useData } from "vitepress";
 
 const { frontmatter } = useData();
 
-// Only render on homepage
+// Computed: are we on the home page?
 const shouldRender = computed(() => frontmatter.value.layout === "home");
+
+// isActive drives CSS visibility and RAF loop gating
+const isActive = computed(() => shouldRender.value);
 
 const containerRef = ref(null);
 const canvasRef = ref(null);
 
+// ─── mutable module-level state (reset-safe) ───────────────────────────────
 let ctx = null;
 let animationFrameId = null;
 let width = 0;
 let height = 0;
 let dpr = 1;
-let isDark = true;
-let observer = null;
-let isVisible = true;
+let isDark = false;
 
 // Interactive State
-const mouse = { x: -1000, y: -1000, active: false, radius: 140 };
-const pulses = []; // Request packets flowing down lines
-const ripples = []; // Ripple waves expanding from clicks
+const mouse = { x: -9999, y: -9999, active: false, radius: 140 };
+const pulses = [];
+const ripples = [];
 
-// Define nodes representing a logical system architecture blueprint
-// baseX, baseY are in percentage coordinates (0 to 100)
+// ─── Node topology ─────────────────────────────────────────────────────────
 const originalNodes = [
-  // Col 0: Clients (x = 8%)
+  // Col 0 – Clients
   { name: "Mobile App", type: "Client", xPct: 8, yPct: 35, icon: "📱" },
   { name: "Web Browser", type: "Client", xPct: 8, yPct: 65, icon: "💻" },
-
-  // Col 1: DNS & Edge (x = 22%)
+  // Col 1 – Edge
   { name: "Route53 DNS", type: "DNS", xPct: 22, yPct: 25, icon: "🌐" },
   { name: "Cloudflare CDN", type: "CDN", xPct: 22, yPct: 75, icon: "⚡" },
-
-  // Col 2: Load Balancer (x = 36%)
+  // Col 2 – LB
   { name: "Nginx LB", type: "LB", xPct: 36, yPct: 50, icon: "⚖️" },
-
-  // Col 3: Gateway & Services (x = 52%)
+  // Col 3 – Gateway & Services
   { name: "Kong Gateway", type: "Gateway", xPct: 52, yPct: 50, icon: "🔌" },
   { name: "Auth Service", type: "Service", xPct: 52, yPct: 20, icon: "🔒" },
   { name: "User Service", type: "Service", xPct: 52, yPct: 42, icon: "👤" },
   { name: "Order Service", type: "Service", xPct: 52, yPct: 80, icon: "🛒" },
-
-  // Col 4: Data Layer & Queue (x = 72%)
+  // Col 4 – Data
   { name: "Redis Cache", type: "Cache", xPct: 72, yPct: 20, icon: "🔥" },
   { name: "Postgres DB", type: "Database", xPct: 72, yPct: 42, icon: "🗄️" },
   { name: "MongoDB", type: "Database", xPct: 72, yPct: 70, icon: "📦" },
   { name: "Kafka Queue", type: "Queue", xPct: 72, yPct: 90, icon: "📟" },
-
-  // Col 5: Workers & Storage (x = 88%)
+  // Col 5 – Workers
   { name: "Email Worker", type: "Worker", xPct: 88, yPct: 90, icon: "🤖" },
   { name: "Payment Worker", type: "Worker", xPct: 88, yPct: 70, icon: "💳" },
   { name: "S3 Storage", type: "Storage", xPct: 88, yPct: 40, icon: "☁️" },
 ];
 
-// Predefined architecture connections (indices in originalNodes)
 const connections = [
-  { from: 0, to: 2 }, // Mobile App -> DNS
-  { from: 0, to: 3 }, // Mobile App -> CDN
-  { from: 1, to: 2 }, // Web Browser -> DNS
-  { from: 1, to: 3 }, // Web Browser -> CDN
-  { from: 3, to: 4 }, // CDN -> LB (cache miss)
-  { from: 2, to: 4 }, // DNS -> LB
-  { from: 4, to: 5 }, // LB -> Gateway
-  { from: 5, to: 6 }, // Gateway -> Auth
-  { from: 5, to: 7 }, // Gateway -> User
-  { from: 5, to: 8 }, // Gateway -> Order
-  { from: 7, to: 9 }, // User -> Cache
-  { from: 7, to: 10 }, // User -> Postgres
-  { from: 8, to: 11 }, // Order -> MongoDB
-  { from: 8, to: 12 }, // Order -> Kafka
-  { from: 12, to: 13 }, // Kafka -> Email Worker
-  { from: 12, to: 14 }, // Kafka -> Payment Worker
-  { from: 14, to: 11 }, // Payment Worker -> MongoDB
-  { from: 13, to: 15 }, // Email Worker -> S3
+  { from: 0, to: 2 },
+  { from: 0, to: 3 },
+  { from: 1, to: 2 },
+  { from: 1, to: 3 },
+  { from: 3, to: 4 },
+  { from: 2, to: 4 },
+  { from: 4, to: 5 },
+  { from: 5, to: 6 },
+  { from: 5, to: 7 },
+  { from: 5, to: 8 },
+  { from: 7, to: 9 },
+  { from: 7, to: 10 },
+  { from: 8, to: 11 },
+  { from: 8, to: 12 },
+  { from: 12, to: 13 },
+  { from: 12, to: 14 },
+  { from: 14, to: 11 },
+  { from: 13, to: 15 },
 ];
 
-// State nodes built dynamically on mount/resize
 let nodes = [];
 
-// Initialize nodes with position, drift, speed, and size details
+// ─── Helpers ───────────────────────────────────────────────────────────────
 const initNodes = () => {
   nodes = originalNodes.map((n, index) => {
     const targetX = (n.xPct / 100) * width;
@@ -103,7 +97,6 @@ const initNodes = () => {
       y: targetY,
       baseX: targetX,
       baseY: targetY,
-      // Slow organic drift offset bounds
       offsetX: 0,
       offsetY: 0,
       angleX: Math.random() * Math.PI * 2,
@@ -111,30 +104,23 @@ const initNodes = () => {
       speedX: 0.005 + Math.random() * 0.01,
       speedY: 0.005 + Math.random() * 0.01,
       amplitude: 15 + Math.random() * 15,
-      // Render attributes
       radius: 6,
       pulseRadius: 0,
-      pulseDir: 1,
-      hoverScale: 0, // Transition progress (0 to 1) for hover
-      activePulse: false,
+      pulseDir: Math.random() > 0.5 ? 1 : -1,
+      hoverScale: 0,
     };
   });
 };
 
-// Adjust positions on resize
 const updateNodePositions = () => {
   nodes.forEach((n) => {
-    const targetX = (n.xPct / 100) * width;
-    const targetY = (n.yPct / 100) * height;
-    n.baseX = targetX;
-    n.baseY = targetY;
+    n.baseX = (n.xPct / 100) * width;
+    n.baseY = (n.yPct / 100) * height;
   });
 };
 
-// Spawn a pulse packet along network connections
 const spawnPulse = (fromIndex, toIndex, hopCount = 0) => {
-  if (pulses.length > 80) return; // Performance protection cap
-
+  if (pulses.length > 80) return;
   pulses.push({
     from: fromIndex,
     to: toIndex,
@@ -144,71 +130,41 @@ const spawnPulse = (fromIndex, toIndex, hopCount = 0) => {
   });
 };
 
-// Trigger standard API request flow: Client -> DNS -> LB -> Gateway -> Service -> Cache/DB
 const triggerSystemRequest = (startNodeIndex) => {
-  // Add highlight/ping animation to start node
-  if (nodes[startNodeIndex]) {
-    nodes[startNodeIndex].pulseRadius = 30;
-  }
-
-  // Find immediate connections
-  const outbound = connections.filter((c) => c.from === startNodeIndex);
-  outbound.forEach((conn) => {
-    spawnPulse(conn.from, conn.to, 0);
-  });
+  if (nodes[startNodeIndex]) nodes[startNodeIndex].pulseRadius = 30;
+  connections
+    .filter((c) => c.from === startNodeIndex)
+    .forEach((conn) => spawnPulse(conn.from, conn.to, 0));
 };
 
-// Ripple expanding from click
-const triggerClickRipple = (clientX, clientY) => {
-  ripples.push({
-    x: clientX,
-    y: clientY,
-    radius: 0,
-    maxRadius: 280,
-    speed: 4,
-    opacity: 0.4,
-  });
-
-  // Find if a node was clicked directly
-  let clickedNode = null;
-  let minDist = 35;
-
-  nodes.forEach((n) => {
-    const dist = Math.hypot(n.x - clientX, n.y - clientY);
-    if (dist < minDist) {
-      minDist = dist;
-      clickedNode = n;
-    }
-  });
-
-  if (clickedNode) {
-    triggerSystemRequest(clickedNode.index);
-  } else {
-    // If clicked empty space, spawn standard requests from random client nodes
-    const clientIndices = [0, 1];
-    const randomClient =
-      clientIndices[Math.floor(Math.random() * clientIndices.length)];
-    triggerSystemRequest(randomClient);
-  }
-};
-
-// Handle canvas resizing
-const handleResize = () => {
-  if (!canvasRef.value || !containerRef.value) return;
+// ─── Canvas setup ──────────────────────────────────────────────────────────
+const setupCanvas = () => {
+  if (!canvasRef.value || !containerRef.value) return false;
 
   const rect = containerRef.value.getBoundingClientRect();
+  // Guard: element not yet painted
+  if (rect.width === 0 || rect.height === 0) return false;
+
   width = rect.width;
   height = rect.height;
   dpr = window.devicePixelRatio || 1;
 
-  canvasRef.value.width = width * dpr;
-  canvasRef.value.height = height * dpr;
-  canvasRef.value.style.width = `${width}px`;
-  canvasRef.value.style.height = `${height}px`;
+  const canvas = canvasRef.value;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
 
-  if (ctx) {
-    ctx.scale(dpr, dpr);
-  }
+  // Always get a fresh context so scale never accumulates
+  ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  return true;
+};
+
+const handleResize = () => {
+  if (!isActive.value) return;
+  if (!setupCanvas()) return;
 
   if (nodes.length === 0) {
     initNodes();
@@ -217,9 +173,9 @@ const handleResize = () => {
   }
 };
 
-// Track mouse events globally to avoid blocking pointer events
+// ─── Events ────────────────────────────────────────────────────────────────
 const handleMouseMove = (e) => {
-  if (!containerRef.value) return;
+  if (!containerRef.value || !isActive.value) return;
   const rect = containerRef.value.getBoundingClientRect();
   mouse.x = e.clientX - rect.left;
   mouse.y = e.clientY - rect.top;
@@ -227,391 +183,322 @@ const handleMouseMove = (e) => {
 };
 
 const handleMouseLeave = () => {
-  mouse.x = -1000;
-  mouse.y = -1000;
+  mouse.x = -9999;
+  mouse.y = -9999;
   mouse.active = false;
 };
 
 const handleCanvasClick = (e) => {
-  if (!containerRef.value) return;
+  if (!containerRef.value || !isActive.value) return;
   const rect = containerRef.value.getBoundingClientRect();
   const clickX = e.clientX - rect.left;
   const clickY = e.clientY - rect.top;
-  triggerClickRipple(clickX, clickY);
+
+  ripples.push({
+    x: clickX,
+    y: clickY,
+    radius: 0,
+    maxRadius: 280,
+    speed: 4,
+    opacity: 0.4,
+  });
+
+  let clickedNode = null;
+  let minDist = 35;
+  nodes.forEach((n) => {
+    const d = Math.hypot(n.x - clickX, n.y - clickY);
+    if (d < minDist) {
+      minDist = d;
+      clickedNode = n;
+    }
+  });
+
+  if (clickedNode) {
+    triggerSystemRequest(clickedNode.index);
+  } else {
+    triggerSystemRequest([0, 1][Math.floor(Math.random() * 2)]);
+  }
 };
 
-// Render the grid blueprint background
+// ─── Draw ──────────────────────────────────────────────────────────────────
 const drawGrid = () => {
-  const gridSize = 60;
-  ctx.strokeStyle = isDark
-    ? "rgba(52, 211, 153, 0.015)"
-    : "rgba(4, 120, 87, 0.02)";
+  const gs = 60;
+  ctx.strokeStyle = isDark ? "rgba(52,211,153,0.015)" : "rgba(4,120,87,0.02)";
   ctx.lineWidth = 1;
-
-  // Draw vertical grid lines
-  for (let x = 0; x < width; x += gridSize) {
+  for (let x = 0; x < width; x += gs) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, height);
     ctx.stroke();
   }
-
-  // Draw horizontal grid lines
-  for (let y = 0; y < height; y += gridSize) {
+  for (let y = 0; y < height; y += gs) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(width, y);
     ctx.stroke();
   }
-
-  // Draw blueprint crosshairs / grid dots
-  ctx.fillStyle = isDark
-    ? "rgba(52, 211, 153, 0.04)"
-    : "rgba(4, 120, 87, 0.05)";
-  for (let x = 0; x < width; x += gridSize * 2) {
-    for (let y = 0; y < height; y += gridSize * 2) {
+  ctx.fillStyle = isDark ? "rgba(52,211,153,0.04)" : "rgba(4,120,87,0.05)";
+  for (let x = 0; x < width; x += gs * 2)
+    for (let y = 0; y < height; y += gs * 2) {
       ctx.beginPath();
       ctx.arc(x, y, 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
-  }
 };
 
-// Primary draw frame
 const draw = () => {
-  if (!ctx || !isVisible) return;
+  // Stop loop if navigated away or canvas not readies
+  if (!isActive.value || !ctx || width === 0 || height === 0) {
+    animationFrameId = null;
+    return;
+  }
 
-  // Check theme dynamically
   isDark = document.documentElement.classList.contains("dark");
-
-  // Clear with a faint fade-out tail for animations
   ctx.clearRect(0, 0, width, height);
-
-  // Draw Grid Blueprint
   drawGrid();
 
-  // Update drift and hover values of nodes
+  // Update nodes
   nodes.forEach((n) => {
-    // Slow periodic drift around base position
     n.angleX += n.speedX;
     n.angleY += n.speedY;
-    n.offsetX = Math.sin(n.angleX) * n.amplitude;
-    n.offsetY = Math.cos(n.angleY) * n.amplitude;
+    n.x = n.baseX + Math.sin(n.angleX) * n.amplitude;
+    n.y = n.baseY + Math.cos(n.angleY) * n.amplitude;
 
-    n.x = n.baseX + n.offsetX;
-    n.y = n.baseY + n.offsetY;
+    const d = Math.hypot(n.x - mouse.x, n.y - mouse.y);
+    const hovered = d < mouse.radius && mouse.active;
+    n.hoverScale = hovered
+      ? Math.min(1, n.hoverScale + 0.08)
+      : Math.max(0, n.hoverScale - 0.05);
 
-    // Smooth hover animation scaling
-    const distToMouse = Math.hypot(n.x - mouse.x, n.y - mouse.y);
-    const isHovered = distToMouse < mouse.radius && mouse.active;
-
-    if (isHovered) {
-      n.hoverScale = Math.min(1, n.hoverScale + 0.08);
-    } else {
-      n.hoverScale = Math.max(0, n.hoverScale - 0.05);
-    }
-
-    // Node ping pulse (clicks)
     if (n.pulseRadius > 0) {
       n.pulseRadius += 0.8;
       if (n.pulseRadius > 35) n.pulseRadius = 0;
     }
   });
 
-  // Update & Draw Click Ripples
-  ripples.forEach((rip, rIdx) => {
+  // Ripples
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const rip = ripples[i];
     rip.radius += rip.speed;
     rip.opacity -= 0.008;
-
     if (rip.opacity <= 0 || rip.radius >= rip.maxRadius) {
-      ripples.splice(rIdx, 1);
-      return;
+      ripples.splice(i, 1);
+      continue;
     }
-
     ctx.strokeStyle = isDark
-      ? `rgba(52, 211, 153, ${rip.opacity})`
-      : `rgba(4, 120, 87, ${rip.opacity * 0.7})`;
+      ? `rgba(52,211,153,${rip.opacity})`
+      : `rgba(4,120,87,${rip.opacity * 0.7})`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Trigger packets on nodes that the ripple passes over
     nodes.forEach((n) => {
-      const dist = Math.hypot(n.x - rip.x, n.y - rip.y);
-      // If ripple boundary intersects node
-      if (Math.abs(dist - rip.radius) < 3 && n.pulseRadius === 0) {
+      if (
+        Math.abs(Math.hypot(n.x - rip.x, n.y - rip.y) - rip.radius) < 3 &&
+        n.pulseRadius === 0
+      )
         triggerSystemRequest(n.index);
-      }
     });
-  });
+  }
 
-  // Update & Draw Pulses (Packets traversing connections)
-  pulses.forEach((p, pIdx) => {
+  // Pulses
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const p = pulses[i];
     p.progress += p.speed;
-
     if (p.progress >= 1) {
-      // Packet reached destination!
-      const destNode = nodes[p.to];
-      if (destNode) {
-        destNode.pulseRadius = 15; // Trigger node pulse ping
-
-        // Propagation chain: client -> LB -> API -> database/cache with decremented hop counts
-        if (p.hopCount < 3) {
-          // Find connections that start from the destination node
-          const nextConns = connections.filter((c) => c.from === p.to);
-          nextConns.forEach((nc) => {
-            // Cascade with slight delay or directly
-            spawnPulse(nc.from, nc.to, p.hopCount + 1);
-          });
-        }
+      const dest = nodes[p.to];
+      if (dest) {
+        dest.pulseRadius = 15;
+        if (p.hopCount < 3)
+          connections
+            .filter((c) => c.from === p.to)
+            .forEach((nc) => spawnPulse(nc.from, nc.to, p.hopCount + 1));
       }
-
-      pulses.splice(pIdx, 1);
-      return;
+      pulses.splice(i, 1);
+      continue;
     }
-
-    const fromNode = nodes[p.from];
-    const toNode = nodes[p.to];
-    if (!fromNode || !toNode) return;
-
-    // Calculate current coordinate of the pulse along the Bezier / line
-    const px = fromNode.x + (toNode.x - fromNode.x) * p.progress;
-    const py = fromNode.y + (toNode.y - fromNode.y) * p.progress;
-
-    // Draw flowing packet
-    const pulseColor = isDark
-      ? `rgba(52, 211, 153, ${0.7 + (1 - p.progress) * 0.3})`
-      : `rgba(16, 185, 129, ${0.8 + (1 - p.progress) * 0.2})`;
-
-    ctx.fillStyle = pulseColor;
+    const fn = nodes[p.from],
+      tn = nodes[p.to];
+    if (!fn || !tn) continue;
+    const px = fn.x + (tn.x - fn.x) * p.progress;
+    const py = fn.y + (tn.y - fn.y) * p.progress;
+    ctx.fillStyle = isDark
+      ? `rgba(52,211,153,${0.7 + (1 - p.progress) * 0.3})`
+      : `rgba(16,185,129,${0.8 + (1 - p.progress) * 0.2})`;
     ctx.beginPath();
-    // Small glowing packet dot
     ctx.arc(px, py, 4, 0, Math.PI * 2);
     ctx.fill();
-
-    // Add packet glow/halo
     ctx.shadowBlur = 10;
     ctx.shadowColor = isDark ? "#34d399" : "#10b981";
-    ctx.fillStyle = isDark
-      ? "rgba(52, 211, 153, 0.4)"
-      : "rgba(16, 185, 129, 0.3)";
+    ctx.fillStyle = isDark ? "rgba(52,211,153,0.4)" : "rgba(16,185,129,0.3)";
     ctx.beginPath();
     ctx.arc(px, py, 7, 0, Math.PI * 2);
     ctx.fill();
-
-    // Reset shadow blur immediately
     ctx.shadowBlur = 0;
-  });
+  }
 
-  // Draw Static & Hovered Network Connection Lines
+  // Connection lines
   connections.forEach((conn) => {
-    const fromNode = nodes[conn.from];
-    const toNode = nodes[conn.to];
-    if (!fromNode || !toNode) return;
-
-    // Determine connection glow based on node hover state
-    const maxHover = Math.max(fromNode.hoverScale, toNode.hoverScale);
-
-    let strokeColor = "";
-    let lineWidth = 1;
-
+    const fn = nodes[conn.from],
+      tn = nodes[conn.to];
+    if (!fn || !tn) return;
+    const maxHover = Math.max(fn.hoverScale, tn.hoverScale);
     if (maxHover > 0) {
-      // Dynamic blended color on hover
-      const opacity = 0.12 + maxHover * 0.25;
-      strokeColor = isDark
-        ? `rgba(52, 211, 153, ${opacity})`
-        : `rgba(4, 120, 87, ${opacity})`;
-      lineWidth = 1 + maxHover * 1.2;
+      ctx.strokeStyle = isDark
+        ? `rgba(52,211,153,${0.12 + maxHover * 0.25})`
+        : `rgba(4,120,87,${0.12 + maxHover * 0.25})`;
+      ctx.lineWidth = 1 + maxHover * 1.2;
     } else {
-      strokeColor = isDark
-        ? "rgba(255, 255, 255, 0.05)"
-        : "rgba(0, 0, 0, 0.04)";
-      lineWidth = 1;
+      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)";
+      ctx.lineWidth = 1;
     }
-
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = lineWidth;
-
     ctx.beginPath();
-    ctx.moveTo(fromNode.x, fromNode.y);
-    ctx.lineTo(toNode.x, toNode.y);
+    ctx.moveTo(fn.x, fn.y);
+    ctx.lineTo(tn.x, tn.y);
     ctx.stroke();
   });
 
-  // Draw Nodes
+  // Nodes
   nodes.forEach((n) => {
-    // Hover interpolation
     const radius = n.radius + n.hoverScale * 4;
 
-    // 1. Draw the outer glowing ring on click-ping or mouse-hover
     if (n.pulseRadius > 0) {
       ctx.strokeStyle = isDark
-        ? `rgba(52, 211, 153, ${1 - n.pulseRadius / 35})`
-        : `rgba(4, 120, 87, ${(1 - n.pulseRadius / 35) * 0.7})`;
+        ? `rgba(52,211,153,${1 - n.pulseRadius / 35})`
+        : `rgba(4,120,87,${(1 - n.pulseRadius / 35) * 0.7})`;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.pulseRadius, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // 2. Draw subtle orbiting dashes if hovered
     if (n.hoverScale > 0) {
-      ctx.strokeStyle = isDark
-        ? "rgba(52, 211, 153, 0.35)"
-        : "rgba(4, 120, 87, 0.3)";
+      ctx.strokeStyle = isDark ? "rgba(52,211,153,0.35)" : "rgba(4,120,87,0.3)";
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 4]);
+      const angle = (Date.now() / 1200) * n.pulseDir;
       ctx.beginPath();
-      ctx.arc(
-        n.x,
-        n.y,
-        radius + 8,
-        (Date.now() / 1000) * n.pulseDir,
-        (Date.now() / 1000) * n.pulseDir + Math.PI * 2
-      );
+      ctx.arc(n.x, n.y, radius + 8, angle, angle + Math.PI * 2);
       ctx.stroke();
-      ctx.setLineDash([]); // Reset
+      ctx.setLineDash([]);
     }
 
-    // 3. Draw core node body
-    let nodeBg = "";
-    let nodeBorder = "";
-
-    if (isDark) {
-      nodeBg =
-        n.hoverScale > 0
-          ? `rgba(52, 211, 153, ${0.15 + n.hoverScale * 0.15})`
-          : "rgba(255, 255, 255, 0.03)";
-      nodeBorder =
-        n.hoverScale > 0
-          ? `rgba(52, 211, 153, ${0.45 + n.hoverScale * 0.45})`
-          : "rgba(255, 255, 255, 0.12)";
-    } else {
-      nodeBg =
-        n.hoverScale > 0
-          ? `rgba(16, 185, 129, ${0.08 + n.hoverScale * 0.1})`
-          : "rgba(0, 0, 0, 0.02)";
-      nodeBorder =
-        n.hoverScale > 0
-          ? `rgba(4, 120, 87, ${0.3 + n.hoverScale * 0.5})`
-          : "rgba(0, 0, 0, 0.1)";
-    }
-
-    ctx.fillStyle = nodeBg;
-    ctx.strokeStyle = nodeBorder;
+    ctx.fillStyle = isDark
+      ? n.hoverScale > 0
+        ? `rgba(52,211,153,${0.15 + n.hoverScale * 0.15})`
+        : "rgba(255,255,255,0.03)"
+      : n.hoverScale > 0
+        ? `rgba(16,185,129,${0.08 + n.hoverScale * 0.1})`
+        : "rgba(0,0,0,0.02)";
+    ctx.strokeStyle = isDark
+      ? n.hoverScale > 0
+        ? `rgba(52,211,153,${0.45 + n.hoverScale * 0.45})`
+        : "rgba(255,255,255,0.12)"
+      : n.hoverScale > 0
+        ? `rgba(4,120,87,${0.3 + n.hoverScale * 0.5})`
+        : "rgba(0,0,0,0.1)";
     ctx.lineWidth = n.hoverScale > 0 ? 2 : 1.5;
-
     ctx.beginPath();
     ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // 4. Draw mini dot inside
     ctx.fillStyle = isDark
       ? n.hoverScale > 0
         ? "#34d399"
-        : "rgba(255, 255, 255, 0.3)"
+        : "rgba(255,255,255,0.3)"
       : n.hoverScale > 0
         ? "#047857"
-        : "rgba(0, 0, 0, 0.25)";
+        : "rgba(0,0,0,0.25)";
     ctx.beginPath();
     ctx.arc(n.x, n.y, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. Draw the system icon above or beside on hover
     if (n.hoverScale > 0) {
-      ctx.font = "13px Arial";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffffff";
-
-      // Floating icon bubble
       const bubbleY = n.y - radius - 20;
-      ctx.fillStyle = isDark
-        ? "rgba(15, 23, 42, 0.85)"
-        : "rgba(255, 255, 255, 0.95)";
-      ctx.strokeStyle = isDark
-        ? "rgba(52, 211, 153, 0.3)"
-        : "rgba(4, 120, 87, 0.2)";
+      ctx.fillStyle = isDark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.95)";
+      ctx.strokeStyle = isDark ? "rgba(52,211,153,0.3)" : "rgba(4,120,87,0.2)";
       ctx.lineWidth = 1;
-
-      // Rounded rect for icon bubble
       ctx.beginPath();
       ctx.roundRect(n.x - 14, bubbleY - 14, 28, 28, 6);
       ctx.fill();
       ctx.stroke();
-
-      // Render Emoji Icon
+      ctx.font = "13px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = isDark ? "#e2e8f0" : "#1e293b";
       ctx.fillText(n.icon, n.x, bubbleY);
     }
 
-    // 6. Draw clean minimalist text labels (fade-in on hover)
     const textOpacity = 0.2 + n.hoverScale * 0.8;
     ctx.font =
       n.hoverScale > 0
-        ? "500 11px Courier, monospace"
-        : "400 10px Courier, monospace";
+        ? "500 11px Courier,monospace"
+        : "400 10px Courier,monospace";
     ctx.textAlign = "center";
-
+    ctx.textBaseline = "alphabetic";
     ctx.fillStyle = isDark
-      ? `rgba(255, 255, 255, ${textOpacity * 0.85})`
-      : `rgba(15, 23, 42, ${textOpacity * 0.75})`;
-
-    // Label placement
-    const textY = n.y + radius + 15;
-    ctx.fillText(n.hoverScale > 0 ? `[${n.name}]` : n.type, n.x, textY);
+      ? `rgba(255,255,255,${textOpacity * 0.85})`
+      : `rgba(15,23,42,${textOpacity * 0.75})`;
+    ctx.fillText(
+      n.hoverScale > 0 ? `[${n.name}]` : n.type,
+      n.x,
+      n.y + radius + 15
+    );
   });
 
-  // Queue next frame
   animationFrameId = requestAnimationFrame(draw);
 };
 
-// Active observer to toggle off-screen rendering
+// ─── Start / Stop helpers ──────────────────────────────────────────────────
+const startAnimation = () => {
+  // Reset transient state, so returning home feels fresh
+  pulses.length = 0;
+  ripples.length = 0;
+  mouse.x = -9999;
+  mouse.y = -9999;
+  mouse.active = false;
+
+  // Wait for Vue DOM update, then wait one paint frame for layout
+  nextTick().then(() => {
+    requestAnimationFrame(() => {
+      const ok = setupCanvas();
+      if (!ok) {
+        // Retry once more if element wasn't painted yet
+        requestAnimationFrame(() => {
+          setupCanvas();
+          nodes = [];
+          initNodes();
+          if (!animationFrameId) draw();
+        });
+        return;
+      }
+      nodes = [];
+      initNodes();
+      if (!animationFrameId) draw();
+    });
+  });
+};
+
+const stopAnimation = () => {
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+};
+
+// ─── Lifecycle ─────────────────────────────────────────────────────────────
 onMounted(() => {
-  // Global event registration
   window.addEventListener("resize", handleResize);
   window.addEventListener("mousemove", handleMouseMove);
   window.addEventListener("mouseleave", handleMouseLeave);
   window.addEventListener("click", handleCanvasClick);
 
-  handleResize();
-
-  // Initialize CTX
-  if (canvasRef.value) {
-    ctx = canvasRef.value.getContext("2d");
-    handleResize();
-
-    // Intersection Observer to stop rendering when not visible
-    if ("IntersectionObserver" in window && containerRef.value) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            isVisible = entry.isIntersecting;
-            if (isVisible) {
-              // Resume
-              if (!animationFrameId) {
-                draw();
-              }
-            } else {
-              // Cancel to save CPU
-              if (animationFrameId) {
-                cancelAnimationFrame(animationFrameId);
-                animationFrameId = null;
-              }
-            }
-          });
-        },
-        { threshold: 0.05 }
-      );
-      observer.observe(containerRef.value);
-    } else {
-      draw();
-    }
-  }
-
-  // Set initial client state for mouse
   isDark = document.documentElement.classList.contains("dark");
+
+  // Only start if we land on home page directly
+  if (isActive.value) startAnimation();
 });
 
 onUnmounted(() => {
@@ -619,26 +506,18 @@ onUnmounted(() => {
   window.removeEventListener("mousemove", handleMouseMove);
   window.removeEventListener("mouseleave", handleMouseLeave);
   window.removeEventListener("click", handleCanvasClick);
-
-  if (animationFrameId) {
-    cancelAnimationFrame(animationFrameId);
-  }
-  if (observer && containerRef.value) {
-    observer.unobserve(containerRef.value);
-  }
+  stopAnimation();
 });
 
-// Watch layout frontmatter changes to properly re-initialize when jumping pages
-watch(
-  () => frontmatter.value.layout,
-  (newLayout) => {
-    if (newLayout === "home") {
-      setTimeout(() => {
-        handleResize();
-      }, 100);
-    }
+// ─── KEY FIX: Watch navigation between home ↔ docs ─────────────────────────
+// Component stays mounted always (no v-if). We just start/stop the RAF loop.
+watch(isActive, (active) => {
+  if (active) {
+    startAnimation();
+  } else {
+    stopAnimation();
   }
-);
+});
 </script>
 
 <style scoped>
@@ -651,11 +530,16 @@ watch(
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  opacity: 0.65;
-  transition: opacity 0.5s ease;
+  /* Hidden by default — only shown when .particles-active is applied */
+  opacity: 0;
+  transition: opacity 0.6s ease;
 }
 
-.dark .system-particles-container {
+.system-particles-container.particles-active {
+  opacity: 0.65;
+}
+
+.dark .system-particles-container.particles-active {
   opacity: 0.85;
 }
 
