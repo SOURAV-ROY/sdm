@@ -1,6 +1,5 @@
 <template>
   <div class="home-extra">
-
     <!-- ═══════════════════════════════════════════
          STATS BAR
     ═══════════════════════════════════════════ -->
@@ -19,8 +18,13 @@
     <section class="section how-to-start">
       <div class="section-inner">
         <div class="section-badge">🚀 Getting Started</div>
-        <h2 class="section-title">How to <span class="gradient-text">Start</span></h2>
-        <p class="section-sub">Follow this proven path from beginner to system design expert in structured phases.</p>
+        <h2 class="section-title">
+          How to <span class="gradient-text">Start</span>
+        </h2>
+        <p class="section-sub">
+          Follow this proven path from beginner to system design expert in
+          structured phases.
+        </p>
 
         <div class="start-steps">
           <div class="start-step" v-for="(step, i) in startSteps" :key="i">
@@ -48,12 +52,22 @@
     <section class="section sd-framework">
       <div class="section-inner">
         <div class="section-badge">🧠 Interview Framework</div>
-        <h2 class="section-title">The <span class="gradient-text">8-Step</span> System Design Framework</h2>
-        <p class="section-sub">A battle-tested, structured approach to tackle any system design problem — in interviews or at work.</p>
+        <h2 class="section-title">
+          The <span class="gradient-text">8-Step</span> System Design Framework
+        </h2>
+        <p class="section-sub">
+          A battle-tested, structured approach to tackle any system design
+          problem — in interviews or at work.
+        </p>
 
         <div class="framework-grid">
-          <div class="framework-card" v-for="(step, i) in frameworkSteps" :key="i" :style="{ '--accent': step.color }">
-            <div class="fc-number">{{ String(i + 1).padStart(2, '0') }}</div>
+          <div
+            class="framework-card"
+            v-for="(step, i) in frameworkSteps"
+            :key="i"
+            :style="{ '--accent': step.color }"
+          >
+            <div class="fc-number">{{ String(i + 1).padStart(2, "0") }}</div>
             <div class="fc-icon">{{ step.icon }}</div>
             <h3 class="fc-title">{{ step.title }}</h3>
             <p class="fc-desc">{{ step.desc }}</p>
@@ -71,11 +85,21 @@
     <section class="section learning-paths">
       <div class="section-inner">
         <div class="section-badge">🎯 Career Tracks</div>
-        <h2 class="section-title">Choose Your <span class="gradient-text">Learning Path</span></h2>
-        <p class="section-sub">Role-based learning tracks designed to match your career stage and goals.</p>
+        <h2 class="section-title">
+          Choose Your <span class="gradient-text">Learning Path</span>
+        </h2>
+        <p class="section-sub">
+          Role-based learning tracks designed to match your career stage and
+          goals.
+        </p>
 
         <div class="paths-grid">
-          <div class="path-card" v-for="path in paths" :key="path.role" :style="{ '--path-clr': path.color }">
+          <div
+            class="path-card"
+            v-for="path in paths"
+            :key="path.role"
+            :style="{ '--path-clr': path.color }"
+          >
             <div class="path-header">
               <span class="path-icon">{{ path.icon }}</span>
               <div>
@@ -99,162 +123,226 @@
     <section class="cta-banner">
       <div class="cta-inner">
         <h2>Ready to Master System Design?</h2>
-        <p>Join thousands of engineers levelling up with structured, real-world architecture knowledge.</p>
+        <p>
+          Join thousands of engineers levelling up with structured, real-world
+          architecture knowledge.
+        </p>
         <div class="cta-actions">
-          <a href="/01-foundations/README" class="btn-primary">Start Learning Free →</a>
-          <a href="https://github.com/SOURAV-ROY/sdm" class="btn-ghost" target="_blank">⭐ Star on GitHub</a>
+          <a href="/01-foundations/README" class="btn-primary"
+            >Start Learning Free →</a
+          >
+          <a
+            href="https://github.com/SOURAV-ROY/sdm"
+            class="btn-ghost"
+            target="_blank"
+            >⭐ Star on GitHub</a
+          >
         </div>
       </div>
     </section>
-
   </div>
 </template>
 
 <script setup>
 const stats = [
-  { value: '12+', label: 'Modules' },
-  { value: '50+', label: 'Case Studies' },
-  { value: '200+', label: 'Architecture Patterns' },
-  { value: '1000+', label: 'Engineers Learning' },
+  { value: "12+", label: "Modules" },
+  { value: "50+", label: "Case Studies" },
+  { value: "200+", label: "Architecture Patterns" },
+  { value: "1000+", label: "Engineers Learning" },
 ];
 
 const startSteps = [
   {
-    icon: '📐',
-    title: 'Grasp the Foundations',
-    desc: 'Before designing any system, solidify your understanding of distributed systems concepts, CAP theorem, and core architecture principles.',
-    tags: ['CAP Theorem', 'Consistency', 'Availability', 'Latency'],
-    link: '/01-foundations/README',
-    color: '#10b981',
+    icon: "📐",
+    title: "Grasp the Foundations",
+    desc: "Before designing any system, solidify your understanding of distributed systems concepts, CAP theorem, and core architecture principles.",
+    tags: ["CAP Theorem", "Consistency", "Availability", "Latency"],
+    link: "/01-foundations/README",
+    color: "#10b981",
   },
   {
-    icon: '📈',
-    title: 'Learn to Scale',
-    desc: 'Understand horizontal vs. vertical scaling, load balancing strategies, and how to design systems that handle millions of requests.',
-    tags: ['Load Balancing', 'Sharding', 'Replication', 'CDN'],
-    link: '/02-scalability/README',
-    color: '#3b82f6',
+    icon: "📈",
+    title: "Learn to Scale",
+    desc: "Understand horizontal vs. vertical scaling, load balancing strategies, and how to design systems that handle millions of requests.",
+    tags: ["Load Balancing", "Sharding", "Replication", "CDN"],
+    link: "/02-scalability/README",
+    color: "#3b82f6",
   },
   {
-    icon: '🗄️',
-    title: 'Master Databases',
-    desc: 'Choose the right database for the job. Learn SQL, NoSQL, NewSQL, indexing strategies, and database partitioning patterns.',
-    tags: ['SQL', 'NoSQL', 'Indexing', 'Partitioning'],
-    link: '/03-databases/README',
-    color: '#8b5cf6',
+    icon: "🗄️",
+    title: "Master Databases",
+    desc: "Choose the right database for the job. Learn SQL, NoSQL, NewSQL, indexing strategies, and database partitioning patterns.",
+    tags: ["SQL", "NoSQL", "Indexing", "Partitioning"],
+    link: "/03-databases/README",
+    color: "#8b5cf6",
   },
   {
-    icon: '⚡',
-    title: 'Caching & Messaging',
-    desc: 'Speed up systems with caching layers (Redis, Memcached) and decouple services with message queues (Kafka, RabbitMQ).',
-    tags: ['Redis', 'Kafka', 'CDN Cache', 'Event Driven'],
-    link: '/04-caching/README',
-    color: '#f59e0b',
+    icon: "⚡",
+    title: "Caching & Messaging",
+    desc: "Speed up systems with caching layers (Redis, Memcached) and decouple services with message queues (Kafka, RabbitMQ).",
+    tags: ["Redis", "Kafka", "CDN Cache", "Event Driven"],
+    link: "/04-caching/README",
+    color: "#f59e0b",
   },
   {
-    icon: '🏗️',
-    title: 'Real-World Systems',
-    desc: 'Reverse-engineer production systems like Netflix, Uber, and WhatsApp. Understand their architectural decisions and trade-offs.',
-    tags: ['Netflix', 'Uber', 'WhatsApp', 'Twitter'],
-    link: '/07-real-world-systems/netflix/README',
-    color: '#ef4444',
+    icon: "🏗️",
+    title: "Real-World Systems",
+    desc: "Reverse-engineer production systems like Netflix, Uber, and WhatsApp. Understand their architectural decisions and trade-offs.",
+    tags: ["Netflix", "Uber", "WhatsApp", "Twitter"],
+    link: "/07-real-world-systems/netflix/README",
+    color: "#ef4444",
   },
   {
-    icon: '🎯',
-    title: 'Interview Preparation',
-    desc: 'Practice structured system design interviews using the 8-step framework. Tackle mock problems with expert-level solutions.',
-    tags: ['Mock Interviews', 'FAANG', 'Trade-offs', 'Scale'],
-    link: '/12-interview-prep/README',
-    color: '#ec4899',
+    icon: "🎯",
+    title: "Interview Preparation",
+    desc: "Practice structured system design interviews using the 8-step framework. Tackle mock problems with expert-level solutions.",
+    tags: ["Mock Interviews", "FAANG", "Trade-offs", "Scale"],
+    link: "/12-interview-prep/README",
+    color: "#ec4899",
   },
 ];
 
 const frameworkSteps = [
   {
-    icon: '📋',
-    title: 'Requirements Clarification',
-    desc: 'Define functional and non-functional requirements. Never assume — always ask.',
-    checks: ['Functional requirements', 'Non-functional requirements', 'Scale constraints', 'SLAs & SLOs'],
-    color: '#10b981',
+    icon: "📋",
+    title: "Requirements Clarification",
+    desc: "Define functional and non-functional requirements. Never assume — always ask.",
+    checks: [
+      "Functional requirements",
+      "Non-functional requirements",
+      "Scale constraints",
+      "SLAs & SLOs",
+    ],
+    color: "#10b981",
   },
   {
-    icon: '🧮',
-    title: 'Capacity Estimation',
-    desc: 'Back-of-the-envelope calculations for storage, bandwidth, and compute needs.',
-    checks: ['DAU/MAU estimates', 'Read/write ratios', 'Storage requirements', 'Bandwidth needs'],
-    color: '#3b82f6',
+    icon: "🧮",
+    title: "Capacity Estimation",
+    desc: "Back-of-the-envelope calculations for storage, bandwidth, and compute needs.",
+    checks: [
+      "DAU/MAU estimates",
+      "Read/write ratios",
+      "Storage requirements",
+      "Bandwidth needs",
+    ],
+    color: "#3b82f6",
   },
   {
-    icon: '🔌',
-    title: 'API Design',
-    desc: 'Define clean REST or gRPC API contracts before diving into implementation.',
-    checks: ['REST endpoints', 'Request/response schemas', 'Versioning strategy', 'Rate limiting'],
-    color: '#8b5cf6',
+    icon: "🔌",
+    title: "API Design",
+    desc: "Define clean REST or gRPC API contracts before diving into implementation.",
+    checks: [
+      "REST endpoints",
+      "Request/response schemas",
+      "Versioning strategy",
+      "Rate limiting",
+    ],
+    color: "#8b5cf6",
   },
   {
-    icon: '📦',
-    title: 'Database Design',
-    desc: 'Choose SQL vs. NoSQL and design schemas optimized for your access patterns.',
-    checks: ['Schema design', 'SQL vs NoSQL choice', 'Indexing strategy', 'Normalization'],
-    color: '#f59e0b',
+    icon: "📦",
+    title: "Database Design",
+    desc: "Choose SQL vs. NoSQL and design schemas optimized for your access patterns.",
+    checks: [
+      "Schema design",
+      "SQL vs NoSQL choice",
+      "Indexing strategy",
+      "Normalization",
+    ],
+    color: "#f59e0b",
   },
   {
-    icon: '🏛️',
-    title: 'High-Level Architecture',
-    desc: 'Draw the big picture — services, data flows, clients, and external dependencies.',
-    checks: ['Component diagram', 'Data flow arrows', 'Client interaction', 'External APIs'],
-    color: '#ef4444',
+    icon: "🏛️",
+    title: "High-Level Architecture",
+    desc: "Draw the big picture — services, data flows, clients, and external dependencies.",
+    checks: [
+      "Component diagram",
+      "Data flow arrows",
+      "Client interaction",
+      "External APIs",
+    ],
+    color: "#ef4444",
   },
   {
-    icon: '🔬',
-    title: 'Deep Dive Design',
-    desc: 'Go deep on the 2–3 most critical or complex components of your system.',
-    checks: ['Core algorithm', 'Critical path', 'Data pipelines', 'Service internals'],
-    color: '#ec4899',
+    icon: "🔬",
+    title: "Deep Dive Design",
+    desc: "Go deep on the 2–3 most critical or complex components of your system.",
+    checks: [
+      "Core algorithm",
+      "Critical path",
+      "Data pipelines",
+      "Service internals",
+    ],
+    color: "#ec4899",
   },
   {
-    icon: '⚖️',
-    title: 'Trade-offs & Bottlenecks',
-    desc: 'Identify failure points, discuss trade-offs, and propose mitigation strategies.',
-    checks: ['Single points of failure', 'CAP trade-offs', 'Consistency models', 'Fallback strategies'],
-    color: '#06b6d4',
+    icon: "⚖️",
+    title: "Trade-offs & Bottlenecks",
+    desc: "Identify failure points, discuss trade-offs, and propose mitigation strategies.",
+    checks: [
+      "Single points of failure",
+      "CAP trade-offs",
+      "Consistency models",
+      "Fallback strategies",
+    ],
+    color: "#06b6d4",
   },
   {
-    icon: '📊',
-    title: 'Monitoring & Observability',
-    desc: 'Define how you will observe, alert, and debug your system in production.',
-    checks: ['Metrics (RED/USE)', 'Distributed tracing', 'Log aggregation', 'Alerting strategy'],
-    color: '#84cc16',
+    icon: "📊",
+    title: "Monitoring & Observability",
+    desc: "Define how you will observe, alert, and debug your system in production.",
+    checks: [
+      "Metrics (RED/USE)",
+      "Distributed tracing",
+      "Log aggregation",
+      "Alerting strategy",
+    ],
+    color: "#84cc16",
   },
 ];
 
 const paths = [
   {
-    icon: '🌱',
-    role: 'Junior Engineer',
-    duration: '4–6 weeks',
-    desc: 'Build a rock-solid foundation in distributed systems and core design principles.',
-    topics: ['Foundations & CAP Theorem', 'Databases (SQL + NoSQL)', 'Basic Scalability', 'Caching Fundamentals'],
-    link: '/01-foundations/README',
-    color: '#10b981',
+    icon: "🌱",
+    role: "Junior Engineer",
+    duration: "4–6 weeks",
+    desc: "Build a rock-solid foundation in distributed systems and core design principles.",
+    topics: [
+      "Foundations & CAP Theorem",
+      "Databases (SQL + NoSQL)",
+      "Basic Scalability",
+      "Caching Fundamentals",
+    ],
+    link: "/01-foundations/README",
+    color: "#10b981",
   },
   {
-    icon: '🔥',
-    role: 'Mid-Level Engineer',
-    duration: '6–8 weeks',
-    desc: 'Level up with real-world system analysis and messaging architecture patterns.',
-    topics: ['Microservices Architecture', 'Message Queues & Kafka', 'Real-World Systems', 'Design Patterns'],
-    link: '/06-microservices/README',
-    color: '#3b82f6',
+    icon: "🔥",
+    role: "Mid-Level Engineer",
+    duration: "6–8 weeks",
+    desc: "Level up with real-world system analysis and messaging architecture patterns.",
+    topics: [
+      "Microservices Architecture",
+      "Message Queues & Kafka",
+      "Real-World Systems",
+      "Design Patterns",
+    ],
+    link: "/06-microservices/README",
+    color: "#3b82f6",
   },
   {
-    icon: '👑',
-    role: 'Senior / Staff Engineer',
-    duration: '8–12 weeks',
-    desc: 'Master advanced architectures, case studies, and interview-ready system design.',
-    topics: ['Case Studies (Netflix, Uber)', 'Academic Research', 'Interview Framework', 'Trade-off Analysis'],
-    link: '/12-interview-prep/README',
-    color: '#8b5cf6',
+    icon: "👑",
+    role: "Senior / Staff Engineer",
+    duration: "8–12 weeks",
+    desc: "Master advanced architectures, case studies, and interview-ready system design.",
+    topics: [
+      "Case Studies (Netflix, Uber)",
+      "Academic Research",
+      "Interview Framework",
+      "Trade-off Analysis",
+    ],
+    link: "/12-interview-prep/README",
+    color: "#8b5cf6",
   },
 ];
 </script>
