@@ -1,6 +1,9 @@
-# 📡 Level 1 — Foundations
+# 📡 Level 1 — Foundations (Introduction)
 
-> Everything starts here. Master these concepts before moving forward.
+> **Welcome to System Design Mastery!** 🚀
+> This project is a comprehensive, structured guide to mastering system design from the ground up. Whether you are preparing for technical interviews or aiming to become a better software architect, this roadmap will guide you through fundamentals, scalability, databases, and real-world architectures.
+>
+> Everything starts here. Master these foundational concepts before moving forward.
 
 ---
 
