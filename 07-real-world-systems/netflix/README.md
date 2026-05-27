@@ -6,22 +6,24 @@
 
 ## 📐 Table of Contents
 
-1. [High-Level Architecture Overview](#1-high-level-architecture-overview)
-2. [Client Layer](#2-client-layer)
-3. [API Gateway & Load Balancing](#3-api-gateway--load-balancing)
-4. [Microservices Architecture](#4-microservices-architecture)
-5. [Video Encoding Pipeline](#5-video-encoding-pipeline)
-6. [Content Delivery Network (Open Connect)](#6-content-delivery-network-open-connect)
-7. [Data Storage Strategy](#7-data-storage-strategy)
-8. [Recommendation Engine](#8-recommendation-engine)
-9. [Real-Time Streaming Data Pipeline](#9-real-time-streaming-data-pipeline)
-10. [Fault Tolerance & Resilience](#10-fault-tolerance--resilience)
-11. [Security Architecture](#11-security-architecture)
-12. [Capacity & Scale Estimates](#12-capacity--scale-estimates)
+1. [High-Level Architecture Overview](#architecture-overview)
+2. [Client Layer](#client-layer)
+3. [API Gateway & Load Balancing](#api-gateway)
+4. [Microservices Architecture](#microservices)
+5. [Video Encoding Pipeline](#video-encoding)
+6. [Content Delivery Network (Open Connect)](#cdn)
+7. [Data Storage Strategy](#data-storage)
+8. [Recommendation Engine](#recommendations)
+9. [Real-Time Streaming Data Pipeline](#data-pipeline)
+10. [Fault Tolerance & Resilience](#fault-tolerance)
+11. [Security Architecture](#security)
+12. [Capacity & Scale Estimates](#capacity)
+13. [Complete System Flow](#system-flow)
+14. [Technology Stack Summary](#tech-stack)
 
 ---
 
-## 1. High-Level Architecture Overview
+## <a id="architecture-overview"></a>1. High-Level Architecture Overview
 
 Netflix is a **cloud-native** platform built entirely on **AWS**, using a microservices architecture. It is split into three major zones:
 
@@ -80,7 +82,7 @@ flowchart TD
 
 ---
 
-## 2. Client Layer
+## <a id="client-layer"></a>2. Client Layer
 
 Netflix supports **2000+ device types**. Each client handles adaptive streaming differently but follows a common protocol.
 
@@ -106,7 +108,7 @@ User starts stream at 4K (15 Mbps)
 
 ---
 
-## 3. API Gateway & Load Balancing
+## <a id="api-gateway"></a>3. API Gateway & Load Balancing
 
 Netflix open-sourced much of its infrastructure stack.
 
@@ -146,7 +148,7 @@ flowchart LR
 
 ---
 
-## 4. Microservices Architecture
+## <a id="microservices"></a>4. Microservices Architecture
 
 Each Netflix service owns its data and is independently deployable.
 
@@ -210,7 +212,7 @@ netflix-services/
 
 ---
 
-## 5. Video Encoding Pipeline
+## <a id="video-encoding"></a>5. Video Encoding Pipeline
 
 Netflix encodes every title into **~1200+ format variants** for different devices, resolutions, and codecs.
 
@@ -271,7 +273,7 @@ Total for 2hr movie: ~120 variants × avg 800MB = ~96 GB/title
 
 ---
 
-## 6. Content Delivery Network (Open Connect)
+## <a id="cdn"></a>6. Content Delivery Network (Open Connect)
 
 Netflix built its **own CDN** — Open Connect — instead of paying Akamai/Cloudflare.
 
@@ -329,7 +331,7 @@ OCA → IXP cluster → Origin (S3) → fill OCA cache → serve user
 
 ---
 
-## 7. Data Storage Strategy
+## <a id="data-storage"></a>7. Data Storage Strategy
 
 Netflix uses **polyglot persistence** — the right database for each use case.
 
@@ -392,7 +394,7 @@ usr_123     | 2024-01-13 19:45:00  | tt1254207  | 23%          | Web
 
 ---
 
-## 8. Recommendation Engine
+## <a id="recommendations"></a>8. Recommendation Engine
 
 Netflix's recommendation system drives **~80% of content watched**.
 
@@ -456,7 +458,7 @@ Personalization: History + period drama fans get Thumbnail A
 
 ---
 
-## 9. Real-Time Streaming Data Pipeline
+## <a id="data-pipeline"></a>9. Real-Time Streaming Data Pipeline
 
 Netflix processes **~700 billion events per day** using a unified streaming platform called **Keystone**.
 
@@ -510,7 +512,7 @@ flowchart LR
 
 ---
 
-## 10. Fault Tolerance & Resilience
+## <a id="fault-tolerance"></a>10. Fault Tolerance & Resilience
 
 Netflix invented the **Chaos Engineering** discipline and created tools to validate resilience.
 
@@ -578,7 +580,7 @@ HALF-OPEN state (after 30s):
 
 ---
 
-## 11. Security Architecture
+## <a id="security"></a>11. Security Architecture
 
 ```mermaid
 flowchart TD
@@ -617,7 +619,7 @@ flowchart TD
 
 ---
 
-## 12. Capacity & Scale Estimates
+## <a id="capacity"></a>12. Capacity & Scale Estimates
 
 ### Traffic Assumptions
 
@@ -662,7 +664,7 @@ Cassandra reads:       ~20 million reads/sec
 
 ---
 
-## 🗺️ Complete System Flow: "User Presses Play"
+## <a id="system-flow"></a>13. Complete System Flow: "User Presses Play"
 
 ```mermaid
 sequenceDiagram
@@ -698,7 +700,7 @@ sequenceDiagram
 
 ---
 
-## 🏗️ Technology Stack Summary
+## <a id="tech-stack"></a>14. Technology Stack Summary
 
 | Category              | Technologies                               |
 | --------------------- | ------------------------------------------ |
