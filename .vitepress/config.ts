@@ -128,7 +128,47 @@ export default withMermaid(
     cleanUrls: true,
     title: "System Design Mastery",
     description: "Enterprise level documentation for System Design Mastery",
-    head: [["link", { rel: "icon", href: "/logo.png" }]],
+    head: [
+      ["link", { rel: "icon", href: "/logo.png" }],
+
+      // ── Font performance: preconnect before any DNS lookup ──
+      ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
+      [
+        "link",
+        {
+          rel: "preconnect",
+          href: "https://fonts.gstatic.com",
+          crossorigin: "",
+        },
+      ],
+
+      // ── Non-blocking font load (print trick → swap to all after load) ──
+      [
+        "link",
+        {
+          rel: "preload",
+          as: "style",
+          href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
+        },
+      ],
+      [
+        "link",
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
+          media: "print",
+          // Switch to 'all' once stylesheet finishes loading — non-blocking
+          onload: "this.media='all'",
+        },
+      ],
+
+      // ── Noscript fallback for font ──
+      [
+        "noscript",
+        {},
+        `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">`,
+      ],
+    ],
     ignoreDeadLinks: true,
     markdown: {
       config: (md) => {
@@ -160,7 +200,22 @@ export default withMermaid(
     },
     vite: {
       build: {
+        // Raise limit — mermaid is large but loaded lazily per page
         chunkSizeWarningLimit: 2000,
+        // esbuild is faster than terser and produces similar output sizes
+        minify: "esbuild",
+        // Split CSS per chunk — reduces initial CSS payload on first load
+        cssCodeSplit: true,
+        // NOTE: We intentionally do NOT set rollupOptions.output.entryFileNames
+        // or manualChunks here. VitePress uses a two-pass SSR+CSR build and
+        // looks for `.vitepress/.temp/app.js` by exact name — any renaming
+        // or chunk re-routing breaks the server-side rendering step.
+        // VitePress already generates content-hashed asset filenames by default.
+      },
+      // Pre-bundle Vue for faster dev server cold starts
+      optimizeDeps: {
+        include: ["vue"],
+        exclude: ["mermaid", "vitepress-plugin-mermaid"],
       },
     },
   })

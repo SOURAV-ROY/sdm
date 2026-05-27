@@ -119,8 +119,14 @@ const updateNodePositions = () => {
   });
 };
 
+// Cap pulse count — reduce on low-end devices (< 4 logical cores)
+const MAX_PULSES =
+  typeof navigator !== "undefined" && navigator.hardwareConcurrency < 4
+    ? 30
+    : 60;
+
 const spawnPulse = (fromIndex, toIndex, hopCount = 0) => {
-  if (pulses.length > 80) return;
+  if (pulses.length > MAX_PULSES) return;
   pulses.push({
     from: fromIndex,
     to: toIndex,
@@ -452,6 +458,17 @@ const draw = () => {
 };
 
 // ─── Start / Stop helpers ──────────────────────────────────────────────────
+
+// Detect requestIdleCallback support (not available in Safari < 16)
+const scheduleIdle = (cb) => {
+  if (typeof requestIdleCallback !== "undefined") {
+    requestIdleCallback(cb, { timeout: 1500 });
+  } else {
+    // Fallback: defer 200ms after current tasks
+    setTimeout(cb, 200);
+  }
+};
+
 const startAnimation = () => {
   // Reset transient state, so returning home feels fresh
   pulses.length = 0;
@@ -460,23 +477,27 @@ const startAnimation = () => {
   mouse.y = -9999;
   mouse.active = false;
 
-  // Wait for Vue DOM update, then wait one paint frame for layout
+  // ── KEY OPTIMIZATION ──────────────────────────────────────────────────
+  // Defer canvas init to idle time so it never blocks FCP / LCP.
+  // The browser will call this only after critical rendering is complete.
   nextTick().then(() => {
-    requestAnimationFrame(() => {
-      const ok = setupCanvas();
-      if (!ok) {
-        // Retry once more if element wasn't painted yet
-        requestAnimationFrame(() => {
-          setupCanvas();
-          nodes = [];
-          initNodes();
-          if (!animationFrameId) draw();
-        });
-        return;
-      }
-      nodes = [];
-      initNodes();
-      if (!animationFrameId) draw();
+    scheduleIdle(() => {
+      requestAnimationFrame(() => {
+        const ok = setupCanvas();
+        if (!ok) {
+          // Retry once more if element wasn't painted yet
+          requestAnimationFrame(() => {
+            setupCanvas();
+            nodes = [];
+            initNodes();
+            if (!animationFrameId) draw();
+          });
+          return;
+        }
+        nodes = [];
+        initNodes();
+        if (!animationFrameId) draw();
+      });
     });
   });
 };
@@ -521,26 +542,24 @@ watch(isActive, (active) => {
 </script>
 
 <style scoped>
-.system-particles-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  /* Hidden by default — only shown when .particles-active is applied */
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
+/*
+ * Base layout styles live here; paint/contain rules are in custom.css
+ * so the browser can apply CSS containment from the first stylesheet parse.
+ */
 
 .system-particles-container.particles-active {
   opacity: 0.65;
+  /* Promote to its own compositor layer only while animating */
+  will-change: opacity;
 }
 
 .dark .system-particles-container.particles-active {
   opacity: 0.85;
+}
+
+/* Remove will-change once idle to free compositor memory */
+.system-particles-container:not(.particles-active) {
+  will-change: auto;
 }
 
 canvas {
