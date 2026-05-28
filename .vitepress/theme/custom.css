@@ -1,4 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
+/*
+ * Google Fonts are loaded via non-blocking <link> tags in config.ts (head[]).
+ * The @import is intentionally removed — it was render-blocking.
+ * Fallback font stack ensures text is visible before Roboto arrives.
+ */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap; /* Show fallback text immediately, swap when loaded */
+  src: local("Roboto"), local("Roboto-Regular");
+}
 
 /* Force nav bar to stay fixed on top - more reliable than sticky for SPA transitions and Vercel deployments */
 .VPNavBar {
@@ -138,6 +149,22 @@ html {
   height: 100%;
   z-index: 10;
   background: transparent;
+}
+
+.system-particles-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  /* Hidden by default — only shown when .particles-active is applied */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  /* Isolate particle canvas repaints from the rest of the page */
+  contain: strict;
 }
 
 /* Responsive content width tuning for documentation pages */
