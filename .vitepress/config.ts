@@ -206,6 +206,9 @@ export default withMermaid(
         minify: "esbuild",
         // Split CSS per chunk — reduces initial CSS payload on first load
         cssCodeSplit: true,
+        // Skip gzip size reporting — saves CI time on large sites
+        reportCompressedSize: false,
+        sourcemap: false,
         // NOTE: We intentionally do NOT set rollupOptions.output.entryFileNames
         // or manualChunks here. VitePress uses a two-pass SSR+CSR build and
         // looks for `.vitepress/.temp/app.js` by exact name — any renaming
