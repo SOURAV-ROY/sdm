@@ -613,7 +613,8 @@ sdm/
 ```bash
 # Development
 npm run dev              # Start VitePress dev server (http://localhost:5173)
-npm run build            # Production build (formats + builds)
+npm run build            # Production build (Vercel / CI)
+npm run build:local      # Format with Prettier, then build
 npm run preview          # Preview production build locally
 
 # Code Quality
