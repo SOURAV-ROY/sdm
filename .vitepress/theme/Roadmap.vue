@@ -4,7 +4,6 @@
     <div class="glow glow-1"></div>
     <div class="glow glow-2"></div>
 
-
     <header>
       <div class="badge">// System Design Mastery</div>
       <h1>Zero to Master</h1>
@@ -223,7 +222,7 @@
     </div>
 
     <div class="systems-grid">
-      <div class="system-card">
+      <a href="/07-real-world-systems/url-shortener/README" class="system-card">
         <div class="system-icon">🔗</div>
         <div class="system-name">URL Shortener</div>
         <div class="system-desc">
@@ -233,8 +232,8 @@
           <span class="tag">Beginner</span><span class="tag">Hashing</span
           ><span class="tag">Redis</span>
         </div>
-      </div>
-      <div class="system-card">
+      </a>
+      <a href="/07-real-world-systems/twitter-clone/README" class="system-card">
         <div class="system-icon">🐦</div>
         <div class="system-name">Twitter / Feed</div>
         <div class="system-desc">
@@ -244,8 +243,8 @@
           <span class="tag">Intermediate</span><span class="tag">Kafka</span
           ><span class="tag">Cassandra</span>
         </div>
-      </div>
-      <div class="system-card">
+      </a>
+      <a href="/07-real-world-systems/whatsapp/README" class="system-card">
         <div class="system-icon">💬</div>
         <div class="system-name">WhatsApp</div>
         <div class="system-desc">
@@ -255,8 +254,8 @@
           <span class="tag">Advanced</span><span class="tag">WebSocket</span
           ><span class="tag">Signal</span>
         </div>
-      </div>
-      <div class="system-card">
+      </a>
+      <a href="/07-real-world-systems/uber/README" class="system-card">
         <div class="system-icon">🚗</div>
         <div class="system-name">Uber</div>
         <div class="system-desc">
@@ -266,8 +265,8 @@
           <span class="tag">Advanced</span><span class="tag">GeoHash</span
           ><span class="tag">Redis GEO</span>
         </div>
-      </div>
-      <div class="system-card">
+      </a>
+      <a href="/07-real-world-systems/netflix/README" class="system-card">
         <div class="system-icon">🎬</div>
         <div class="system-name">Netflix</div>
         <div class="system-desc">
@@ -277,8 +276,8 @@
           <span class="tag">Advanced</span><span class="tag">CDN</span
           ><span class="tag">HLS</span>
         </div>
-      </div>
-      <div class="system-card">
+      </a>
+      <a href="/07-real-world-systems/dropbox/README" class="system-card">
         <div class="system-icon">📁</div>
         <div class="system-name">Dropbox</div>
         <div class="system-desc">
@@ -288,7 +287,7 @@
           <span class="tag">Intermediate</span><span class="tag">S3</span
           ><span class="tag">Delta sync</span>
         </div>
-      </div>
+      </a>
     </div>
 
     <footer>
@@ -741,8 +740,6 @@ h1 {
   bottom: 0;
   left: -100px;
 }
-
-
 
 footer {
   text-align: center;

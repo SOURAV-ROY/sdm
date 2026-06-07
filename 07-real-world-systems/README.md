@@ -8,6 +8,7 @@ These case studies focus on practical architecture choices, trade-offs, and scal
 - Amazon
 - Atlassian
 - Candy Crush
+- Dropbox
 - Event Planner
 - GitHub
 - Google Search
