@@ -228,14 +228,14 @@ http_requests_total[5m]
 
 **Rate (Requests per second):**
 
-```promql
+```txt
 # Per-second rate of requests over the last 5 minutes
 sum(rate(http_requests_total[5m])) by (service)
 ```
 
 **Error Rate (%):**
 
-```promql
+```txt
 # Percentage of 5xx errors over all requests
 100 * (
   sum(rate(http_requests_total{status=~"5.."}[5m])) by (service)
@@ -246,7 +246,7 @@ sum(rate(http_requests_total[5m])) by (service)
 
 **Latency Percentile (P99):**
 
-```promql
+```txt
 # 99th percentile request duration over the last 5 minutes
 histogram_quantile(
   0.99,
@@ -256,7 +256,7 @@ histogram_quantile(
 
 **Saturation (CPU utilization):**
 
-```promql
+```txt
 # CPU utilization per pod in percentage
 100 - (
   avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) by (instance) * 100
