@@ -36,7 +36,7 @@
     "build": "vitepress build",
     "build:local": "npm run format && vitepress build",
     "preview": "vitepress preview",
-    "format": "prettier --write \"**/*.{md,mdx,js,ts,json}\"",
+    "format": "prettier --write .",
     "format:check": "prettier --check \"**/*.{md,mdx,js,ts,json}\""
   },
   "devDependencies": {
