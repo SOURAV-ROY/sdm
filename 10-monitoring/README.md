@@ -8,3 +8,4 @@ Monitoring is essential in large-scale system design to gain visibility into the
 - [Error Rate Alerts](./error-rate-alerts.md)
 - [Transaction Success Rate](./transaction-success-rate.md)
 - [Real-time Monitoring Dashboards](./realtime-dashboards.md)
+- [Application Performance Monitoring: Elastic APM](./elastic-apm.md)
