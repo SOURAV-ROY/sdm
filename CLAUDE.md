@@ -23,7 +23,7 @@ This is a **VitePress documentation site** — all content is Markdown, and the 
 
 Learning modules live in numbered top-level directories (`01-foundations/`, `02-scalability/`, … `12-interview-prep/`). The pattern `NN-topic-name/` is load-bearing: `.vitepress/config.ts` uses a regex (`/^\d{2}-/`) to auto-discover these directories and generate the sidebar and nav dynamically at build time.
 
-`07-real-world-systems/` is the one exception: its children are *subdirectories* (one per system, e.g. `twitter-clone/`, `uber/`), each containing a `README.md`. The sidebar builder handles this directory specially and recurses one level deeper.
+`07-real-world-systems/` is the one exception: its children are _subdirectories_ (one per system, e.g. `twitter-clone/`, `uber/`), each containing a `README.md`. The sidebar builder handles this directory specially and recurses one level deeper.
 
 For every other module directory, the sidebar builder picks up `README.md` as the section overview and any additional `.md` files as sub-pages.
 
@@ -40,12 +40,12 @@ Adding a new module is as simple as creating a new `NN-topic/README.md` director
 
 ### Key dependencies
 
-| Package | Role |
-|---|---|
-| `vitepress` | Static site generator & dev server |
+| Package                    | Role                                  |
+| -------------------------- | ------------------------------------- |
+| `vitepress`                | Static site generator & dev server    |
 | `vitepress-plugin-mermaid` | Mermaid diagram rendering in Markdown |
-| `markdown-it-mathjax3` | LaTeX math rendering |
-| `prettier` | Markdown/TS/JSON formatter |
+| `markdown-it-mathjax3`     | LaTeX math rendering                  |
+| `prettier`                 | Markdown/TS/JSON formatter            |
 
 ### Deployment
 
