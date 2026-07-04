@@ -70,7 +70,8 @@ To succeed, you must have a solid understanding of these foundational building b
 5.  **Database Scaling:** Master-Slave replication, Multi-Master, Partitioning/Sharding (consistent hashing).
 6.  **Message Queues / Pub-Sub:** Kafka, RabbitMQ, SQS, SNS. Decoupling, asynchronous processing, backpressure.
 7.  **Microservices Architecture:** API Gateways, Service Discovery, RPC vs. REST.
-8.  **Security:** HTTPS, Authentication (OAuth, JWT), Authorization, Rate Limiting, WAF.
+8.  **API Design:** [GraphQL vs REST](graphql-vs-rest.md) — over/under-fetching, schema, resolvers, N+1 problem, Federation.
+9.  **Security:** HTTPS, Authentication (OAuth, JWT), Authorization, Rate Limiting, WAF.
 
 ## 4. Evaluation Criteria
 
