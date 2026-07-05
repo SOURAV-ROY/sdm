@@ -94,6 +94,18 @@ Interviewer rubrics generally assess you on:
 - Design a Rate Limiter
 - Design a Web Crawler
 
+## 6. Hands-On Practice Problems
+
+**[📝 Practice Problems](practice-problems.md)** — Coding problems with solutions and diagrams across three areas:
+
+| Area        | Problems Covered                                                        |
+| ----------- | ----------------------------------------------------------------------- |
+| **Node.js** | Rate limiter middleware, async queue, JWT auth, debounce/throttle       |
+| **SQL**     | E-commerce schema design, complex joins, window functions, blog queries |
+| **GraphQL** | Schema design, resolvers, DataLoader, N+1 fix, bug spotting             |
+
+Each problem includes a **diagram**, a full **solution with comments**, and a **self-assessment checklist** at the end.
+
 ## Final Tips
 
 - **Drive the Conversation:** Don't wait for the interviewer to tell you what to do next. Lead the discussion.
