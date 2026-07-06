@@ -298,6 +298,8 @@ graph LR
 
 > [!INFO]
 > For a deep dive on when to pick gRPC over REST, see [gRPC — When & Why to Use It](./grpc.md).
+>
+> For a deep dive on connecting AI clients to external microservices and tools using a unified client-server interface, see [Model Context Protocol (MCP)](./model-context-protocol.md).
 
 ### Asynchronous — Events & Message Queues
 
@@ -663,6 +665,7 @@ FAANG scale (1000+ engineers):        Microservices are essential
 | Topic                           | Link                                                                      |
 | ------------------------------- | ------------------------------------------------------------------------- |
 | gRPC for internal communication | [gRPC — When & Why](./grpc.md)                                            |
+| Model Context Protocol (MCP)    | [MCP — AI-Tool Standard](./model-context-protocol.md)                     |
 | Messaging & event-driven design | [Level 5 — Messaging](../05-messaging/README)                             |
 | E-commerce full case study      | [E-Commerce Microservices](../08-case-studies/04-ecommerce-microservices) |
 | Circuit breaker deep dive       | [Circuit Breakers](../09-design-patterns/circuit-breakers.md)             |
