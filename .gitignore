@@ -5,6 +5,7 @@ bower_components/
 .idea/
 .vscode/
 .qodo/
+.puku/
 
 # Debug logs
 *.log
