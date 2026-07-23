@@ -469,7 +469,7 @@ graph LR
 ```
 
 > [!TIP]
-> Deep dive: [Clustering Fundamentals](./clustering-fundamentals.md)
+> Deep dive: [Clustering Fundamentals](./clustering-fundamentals.md) · [Clustering: Scaling Through Unity (full reference)](./clustering-fundamentals-deep-dive.md)
 
 ---
 
@@ -525,22 +525,22 @@ graph TD
 
 ## 📖 All Deep Dives in This Module
 
-| Topic                            | Page                                                                        |
-| -------------------------------- | --------------------------------------------------------------------------- |
-| Complete curriculum map          | [Guide Life Flow](./guidelife-flow.md)                                      |
-| Type google.com — full breakdown | [What Happens When You Type Google](./what-happens-when-you-type-google.md) |
-| High-level architecture layers   | [High-Level Architecture](./high-level-architecture.md)                     |
-| Networking fundamentals          | [Networking](./networking.md)                                               |
-| Protocols (HTTP, TCP, WebSocket) | [Protocols & Communication](./protocols-communication.md)                   |
-| DNS resolution & caching         | [DNS Lookup](./dns-lookup.md)                                               |
-| Load balancing algorithms        | [Load Balancing Algorithms](./load-balancing-algorithms.md)                 |
-| Fault tolerance & crashes        | [Fault Tolerance & Crashes](./fault-tolerance-crashes.md)                   |
-| Clustering & HA                  | [Clustering Fundamentals](./clustering-fundamentals.md)                     |
-| GoF design patterns              | [Design Patterns](./design-patterns.md)                                     |
-| System design patterns           | [System Design Patterns](./system-design-patterns.md)                       |
-| Mobile stack comparison          | [Native Mobile Stacks](./native-mobile-stacks.md)                           |
-| Simple blog practice             | [Practice: Simple Blog](./practice-simple-blog.md)                          |
-| Personal learning journey        | [How I Learned System Design](./how-i-learned-system-design.md)             |
+| Topic                            | Page                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Complete curriculum map          | [Guide Life Flow](./guidelife-flow.md)                                                                                   |
+| Type google.com — full breakdown | [What Happens When You Type Google](./what-happens-when-you-type-google.md)                                              |
+| High-level architecture layers   | [High-Level Architecture](./high-level-architecture.md)                                                                  |
+| Networking fundamentals          | [Networking](./networking.md)                                                                                            |
+| Protocols (HTTP, TCP, WebSocket) | [Protocols & Communication](./protocols-communication.md)                                                                |
+| DNS resolution & caching         | [DNS Lookup](./dns-lookup.md)                                                                                            |
+| Load balancing algorithms        | [Load Balancing Algorithms](./load-balancing-algorithms.md)                                                              |
+| Fault tolerance & crashes        | [Fault Tolerance & Crashes](./fault-tolerance-crashes.md)                                                                |
+| Clustering & HA                  | [Clustering Fundamentals](./clustering-fundamentals.md) · [Clustering Deep Dive](./clustering-fundamentals-deep-dive.md) |
+| GoF design patterns              | [Design Patterns](./design-patterns.md)                                                                                  |
+| System design patterns           | [System Design Patterns](./system-design-patterns.md)                                                                    |
+| Mobile stack comparison          | [Native Mobile Stacks](./native-mobile-stacks.md)                                                                        |
+| Simple blog practice             | [Practice: Simple Blog](./practice-simple-blog.md)                                                                       |
+| Personal learning journey        | [How I Learned System Design](./how-i-learned-system-design.md)                                                          |
 
 ---
 
