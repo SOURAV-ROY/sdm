@@ -7,6 +7,7 @@ In this module, we explore how low-level design patterns (like those from the Ga
 ## Key Topics
 
 - [Connecting System Design with Design Patterns](./system-design-connection)
+- [Design Patterns in System Design — Full Reference](./design-patterns-in-system-design)
 - Observer Pattern vs. Pub/Sub Systems
 - Scalability through Decoupling
 - Real-world Examples in JavaScript
