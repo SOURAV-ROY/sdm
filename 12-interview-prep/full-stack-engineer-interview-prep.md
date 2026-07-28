@@ -1,6 +1,6 @@
 # Full-Stack Engineer Interview — Complete Preparation Guide
 
-> **How to use this page.** This is the **end-to-end reference** for anyone targeting a **full-stack engineer** role (frontend + backend + data + mobile + DevOps), from a junior 0–2 yrs to a senior 7+ yrs. It complements the system-design-focused pages in this module — start with [`README.md`](./README.md) for the 4-step framework, then return here for the **full-stack** stack-specific drills.
+> **How to use this page.** This is the **end-to-end reference** for anyone targeting a **full-stack engineer** role (frontend + backend + data + mobile + DevOps), from a junior 0–2 yrs to a senior 7+ yrs. It complements the system-design-focused pages in this module — start with [`OVERVIEW`](./README.md) for the 4-step framework, then return here for the **full-stack** stack-specific drills.
 
 ---
 
@@ -426,7 +426,7 @@ A pure backend candidate draws **boxes and arrows**. A full-stack candidate is e
 - Design a **payment system** (idempotency, ledger, reconciliation)
 - Design a **rate limiter** (token bucket, Redis Lua, per-tenant keys)
 
-📖 The **system-design drills** are in [`practice-problems.md`](./practice-problems.md), and the **deep dives** for each component (caching, queues, sharding, etc.) live in the [System Design module index](./README.md) and across `02-scalability/`, `03-databases/`, `04-caching/`, `05-messaging/`.
+📖 The **system-design drills** are in [`practice-problems`](./practice-problems.md), and the **deep dives** for each component (caching, queues, sharding, etc.) live in the [System Design module index](./README.md) and across `02-scalability/`, `03-databases/`, `04-caching/`, `05-messaging/`.
 
 ---
 
@@ -629,7 +629,7 @@ gantt
 
 ## Related pages in this module
 
-- [Module README](./README.md) — 4-step system-design framework
+- [Module Overview](./README.md) — 4-step system-design framework
 - [Insider's Guide](./insiders-guide.md) — end-to-end URL Shortener walkthrough
 - [Requirements Clarification](./requirements-clarification.md) — Step 1 deep dive
 - [Back-of-the-Envelope Estimation](./back-of-envelope-estimation.md) — Step 2 deep dive
