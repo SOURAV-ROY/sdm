@@ -96,6 +96,8 @@ Interviewer rubrics generally assess you on:
 
 ## 6. Hands-On Practice Problems
 
+**🎯 Full-Stack Path** — End-to-end reference for full-stack loops (frontend, backend, data, mobile, DevOps, system design, behavioural, project walkthrough, 8-week study plan): **[Full-Stack Engineer Interview Prep](full-stack-engineer-interview-prep.md)**
+
 **[📝 Practice Problems](practice-problems.md)** — Coding problems with solutions and diagrams across three areas:
 
 | Area        | Problems Covered                                                        |
