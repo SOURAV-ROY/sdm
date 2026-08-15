@@ -519,6 +519,7 @@ graph TD
 - [ ] I know the difference between forward and reverse proxy
 - [ ] I understand what a CDN is used for
 - [ ] I know why fault tolerance and clustering matter
+- [ ] I can explain the difference between Authentication and Authorization
 - [ ] I completed the simple blog practice exercise
 
 ---
@@ -536,6 +537,7 @@ graph TD
 | Load balancing algorithms        | [Load Balancing Algorithms](./load-balancing-algorithms.md)                                                              |
 | Fault tolerance & crashes        | [Fault Tolerance & Crashes](./fault-tolerance-crashes.md)                                                                |
 | Clustering & HA                  | [Clustering Fundamentals](./clustering-fundamentals.md) · [Clustering Deep Dive](./clustering-fundamentals-deep-dive.md) |
+| Authentication & Authorization   | [Authentication and Authorization](./authentication-authorization.md)                                                    |
 | GoF design patterns              | [Design Patterns](./design-patterns.md)                                                                                  |
 | System design patterns           | [System Design Patterns](./system-design-patterns.md)                                                                    |
 | Mobile stack comparison          | [Native Mobile Stacks](./native-mobile-stacks.md)                                                                        |
