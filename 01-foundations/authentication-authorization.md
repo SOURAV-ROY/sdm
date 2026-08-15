@@ -859,19 +859,19 @@ This page sits at the foundation of the security stack. To go deeper, follow the
 ## 🧠 One-Page Recap
 
 ```text
-┌────────────────────────────────────────────────────────────────────┐
+┌─────────────────────────────────────────────────────────────────────┐
 │  AUTHENTICATION                │  AUTHORIZATION                     │
 │  ─────────────                 │  ─────────────                     │
 │  • Who are you?                │  • What can you do?                │
 │  • 401 if unknown              │  • 403 if forbidden                │
 │  • JWT / Session / OAuth       │  • RBAC / ABAC / ownership         │
 │  • Verify before anything else │  • Check at gateway AND service    │
-├────────────────────────────────────────────────────────────────────┤
-│  STORAGE    → bcrypt/Argon2   │  CHECKS  → server-side, not client │
+├─────────────────────────────────────────────────────────────────────┤
+│  STORAGE    → bcrypt/Argon2    │  CHECKS  → server-side, not client │
 │  TRANSPORT  → HTTPS only       │  TOKENS  → short-lived access +    │
 │  COOKIES    → httpOnly/Secure  │           refresh rotation         │
-│  MFA        → TOTP or WebAuthn│  LEAST    → privilege, default deny│
-└────────────────────────────────────────────────────────────────────┘
+│  MFA        → TOTP or WebAuthn │  LEAST    → privilege, default deny│
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 > [!INFO]
