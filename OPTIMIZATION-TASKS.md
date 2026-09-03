@@ -1,0 +1,503 @@
+# 🚀 System Design Mastery — Optimization & Interactivity Task List
+
+> **Goal:** Transform the VitePress documentation site into a **highly interactive, animated, and effective** learning platform for system design and software architecture.
+>
+> **Stack:** VitePress 1.6 · Vue 3 · Mermaid.js · TypeScript · Vercel
+>
+> **Tracking:** Copy any unchecked item `- [ ]` to your project board, mark done with `- [x]`, and link PRs/issues.
+
+---
+
+## 📊 Status Overview
+
+| Phase | Focus                             | Tasks | Priority    |
+| ----- | --------------------------------- | ----- | ----------- |
+| 1     | Quick Wins (Components + Mermaid) | 1–10  | 🔴 Critical |
+| 2     | Animations & Interactivity        | 11–22 | 🟡 High     |
+| 3     | Learning Effectiveness            | 23–35 | 🟢 High     |
+| 4     | Architecture & Performance        | 36–46 | 🔵 Medium   |
+| 5     | Testing Infrastructure            | 47–57 | 🟣 Critical |
+| 6     | Documentation & DX                | 58–64 | ⚪ Ongoing  |
+
+---
+
+## 🔴 PHASE 1 — Quick Wins (Week 1)
+
+> **Outcome:** Reusable component library + polished diagrams. Zero learning curve for content authors.
+
+### 1.1 Interactive Components Library
+
+Create `/.vitepress/theme/components/` with reusable Vue 3 components. All components must be **SSR-safe** (wrap browser-only code in `<ClientOnly>`).
+
+- [ ] **Task 1.1.1** — Create `<ConceptCard>` (`components/ConceptCard.vue`)
+  - Glassmorphism card with gradient border, hover lift, dark/light variants
+  - Props: `title`, `icon`, `difficulty` (beginner|intermediate|advanced), `tags`
+  - Slots: `default`, `footer`
+  - Acceptance: rendered in `01-foundations/README.md` as a concept grid
+
+- [ ] **Task 1.1.2** — Create `<TradeOffTable>` (`components/TradeOffTable.vue`)
+  - Two-column comparison with expandable "Why?" rows
+  - Keyboard-navigable, accessible (`aria-expanded`)
+  - Acceptance: replaces 5+ plain markdown tables in `02-scalability/`
+
+- [ ] **Task 1.1.3** — Create `<MathFormula>` (`components/MathFormula.vue`)
+  - Renders LaTeX via `markdown-it-mathjax3`
+  - Hover tooltip with plain-English explanation
+  - Copy-LaTeX button
+  - Acceptance: used in `01-foundations/networking.md` and `02-scalability/`
+
+- [ ] **Task 1.1.4** — Create `<Quiz>` (`components/Quiz.vue`)
+  - Multi-choice, single/multi-select, true/false modes
+  - Tracks score to `localStorage` via `useQuiz` composable
+  - Shuffles options, shows explanation on submit
+  - Acceptance: at least 10 quizzes across modules by end of Phase 1
+
+- [ ] **Task 1.1.5** — Create `<CodePlayground>` (`components/CodePlayground.vue`)
+  - Editable `<textarea>` + "Run" button + output panel (using `eval`-free, Node-style pseudo-runner)
+  - Reset / Format / Copy buttons
+  - Acceptance: live-edit a Base62 encoder, a token-bucket, a rate limiter
+
+- [ ] **Task 1.1.6** — Create `<EstimationCalculator>` (`components/EstimationCalculator.vue`)
+  - Inputs: DAU, requests/day, avg payload, peak multiplier, replication factor
+  - Live-computed: QPS, storage/day, storage/5y, bandwidth, servers needed
+  - Charts (Chart.js or SVG sparklines) for the math breakdown
+  - Acceptance: 1 calculator per major case study (Twitter, Uber, Dropbox, etc.)
+
+- [ ] **Task 1.1.7** — Create `<ProgressTracker>` (`components/ProgressTracker.vue`)
+  - Reads/writes `localStorage` key `sdm:progress`
+  - Visualizes % complete per module + global %
+  - Sticky bottom-right widget
+  - Acceptance: persists across reloads, respects "reset progress" action
+
+- [ ] **Task 1.1.8** — Create `<TimelineStep>` (`components/TimelineStep.vue`)
+  - 8-step framework (Requirements → Estimation → HLD → APIs → DB → Deep Dives → Trade-offs → Wrap-up)
+  - Animated progress dots, click to scroll to that section
+  - Acceptance: used in all 7 `07-real-world-systems/*/README.md` files
+
+- [ ] **Task 1.1.9** — Create `<RelatedConcepts>` (`components/RelatedConcepts.vue`)
+  - Auto-resolves related pages from a frontmatter `related: [...]` field
+  - Renders 3–6 chips with hover preview
+  - Acceptance: ≥20 pages have `related:` in YAML frontmatter
+
+- [ ] **Task 1.1.10** — Create `<DifficultyBadge>` (`components/DifficultyBadge.vue`)
+  - Color-coded chip (green/amber/red) with tooltip describing assumed prior knowledge
+  - Acceptance: every page in modules 1–12 has a difficulty badge in its header
+
+### 1.2 Mermaid Enhancements
+
+- [ ] **Task 1.2.1** — Customize `mermaid.initialize()` in `.vitepress/theme/index.ts`
+  - Match brand palette (extract from `custom.css` variables)
+  - Set `flowchart: { htmlLabels: true, curve: 'basis' }`
+  - Set `securityLevel: 'loose'` to allow click callbacks
+- [ ] **Task 1.2.2** — Enable pan & zoom on all diagrams
+  - Use `mermaid.render()` with a wrapper that adds `svg-pan-zoom` or custom listener
+- [ ] **Task 1.2.3** — Add "Copy diagram code" button to every `mermaid` block
+  - Implemented via `transformer` in `index.ts` or a custom `<MermaidBlock>` component
+- [ ] **Task 1.2.4** — Add "View as text" toggle for accessibility (a11y)
+  - Renders an `<ol>`/`<ul>` version of the diagram
+- [ ] **Task 1.2.5** — Wrap Mermaid in collapsible `<details>` containers
+  - Default: expanded; user can collapse long diagrams
+- [ ] **Task 1.2.6** — Verify lazy-loading still works and bundle isn't bloated
+  - Acceptance: each route ships <300 KB JS
+
+### 1.3 Local Development Ergonomics
+
+- [ ] **Task 1.3.1** — Add `.vscode/launch.json` for debugging Vue components
+- [ ] **Task 1.3.2** — Add `.vscode/settings.json` with Mermaid + MDX recommendations
+- [ ] **Task 1.3.3** — Add `npm run lint:md` script (markdownlint)
+- [ ] **Task 1.3.4** — Add `npm run check:links` script (custom link checker)
+- [ ] **Task 1.3.5** — Document new components in `.vitepress/theme/COMPONENTS.md`
+
+**✅ Phase 1 Done When:** All 10 components built, ≥1 example each, no SSR warnings, Lighthouse ≥90.
+
+---
+
+## 🟡 PHASE 2 — Animation & Interactivity Layer (Week 2)
+
+> **Outcome:** Every page feels alive. Diagrams animate in. Scrolling reveals content progressively.
+
+### 2.1 Scroll-Triggered Animations
+
+Install `@vueuse/motion` (lightweight) or use native `IntersectionObserver`.
+
+- [ ] **Task 2.1.1** — Add fade-in on scroll for all `h2`, `h3` headings
+  - Threshold 0.2, once-only, 400ms ease-out
+- [ ] **Task 2.1.2** — Staggered reveal for sidebar items (CSS variable `--i` index)
+- [ ] **Task 2.1.3** — Parallax hero on `/` (index page) — 0.4× scroll speed
+- [ ] **Task 2.1.4** — Number counter animation on homepage stats ("12 modules", "120+ topics", etc.)
+  - Use `requestAnimationFrame` easing (easeOutCubic)
+- [ ] **Task 2.1.5** — Progressive Mermaid build — each node lights up sequentially
+  - Implemented via Mermaid callbacks (`afterRender`) + `setTimeout` chain
+- [ ] **Task 2.1.6** — Smooth-scroll for in-page TOC anchors (offset-aware)
+- [ ] **Task 2.1.7** — Reading-progress bar at top of every page (auto-color from module)
+- [ ] **Task 2.1.8** — Respect `prefers-reduced-motion` — disable all animations
+
+### 2.2 Interactive System Diagrams (the _wow_ factor)
+
+Replace static Mermaid with **live, clickable visualizations** for top concepts.
+
+- [ ] **Task 2.2.1** — **Consistent Hashing Ring** (`components/viz/ConsistentHashRing.vue`)
+  - SVG/Canvas ring with draggable nodes
+  - Add/remove nodes, see key redistribution
+  - Virtual nodes (v-nodes) toggle
+  - Acceptance: matches the canonical example in `02-scalability/`
+- [ ] **Task 2.2.2** — **Load Balancer Visualizer** (`components/viz/LoadBalancer.vue`)
+  - Pick algorithm: round-robin | least-connections | IP-hash | weighted
+  - Animated request distribution
+- [ ] **Task 2.2.3** — **Rate Limiter Demo** (`components/viz/RateLimiter.vue`)
+  - Token bucket / leaky bucket / fixed window / sliding window
+  - Sliders: capacity, refill rate, burst
+  - Live "allowed/denied" callouts
+- [ ] **Task 2.2.4** — **LRU/LFU Cache Simulator** (`components/viz/CacheSim.vue`)
+  - Step-through get/set, shows eviction visually
+  - Size slider, hit-rate meter
+- [ ] **Task 2.2.5** — **Database Replication Timeline** (`components/viz/Replication.vue`)
+  - Sync vs async, leader-follower, multi-leader
+  - "Failover" button to watch promotion
+- [ ] **Task 2.2.6** — **Message Queue Visualizer** (`components/viz/MQ.vue`)
+  - Producers/consumers, partitions, offsets
+  - Replay and DLQ demo
+- [ ] **Task 2.2.7** — **CAP Theorem Triangle** (`components/viz/CAP.vue`)
+  - Drag a slider on each axis, see real-world DBs light up
+- [ ] **Task 2.2.8** — **Paxos/Raft Step-Through** (`components/viz/Raft.vue`)
+  - Play/pause/step buttons, role highlights, term numbers
+- [ ] **Task 2.2.9** — **CDN Edge Routing** (`components/viz/CDN.vue`)
+  - Pick a region, see nearest PoP, latency overlay
+- [ ] **Task 2.2.10** — **Sharding/Re-balancing** (`components/viz/Sharding.vue`)
+  - Add shards, see hash-slot rebalance
+- [ ] **Task 2.2.11** — **Bloom Filter Simulator** (`components/viz/BloomFilter.vue`)
+  - Add bits, query items, show false-positive probability
+- [ ] **Task 2.2.12** — **Bloom vs Count-Min Sketch** side-by-side comparison
+
+### 2.3 Page-Level Polish
+
+- [ ] **Task 2.3.1** — Animated module-card hover on homepage (3D tilt, max 8°)
+- [ ] **Task 2.3.2** — Confetti on quiz completion (uses `canvas-confetti`, 1.5 KB)
+- [ ] **Task 2.3.3** — Smooth color transitions on dark-mode toggle
+- [ ] **Task 2.3.4** — Cursor-following gradient on the hero section
+
+**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz; reduced-motion respected; mobile gestures work.
+
+---
+
+## 🟢 PHASE 3 — Learning Effectiveness (Week 3)
+
+> **Outcome:** Higher retention. Learners actually _do_ things, not just read.
+
+### 3.1 Pedagogy Features
+
+- [ ] **Task 3.1.1** — "Mark as complete" checkbox at end of every page
+  - Stored in `localStorage` under `sdm:completed:<page-path>`
+- [ ] **Task 3.1.2** — Auto-generated quiz at end of each major page (5 questions)
+  - Stored in `data/quizzes/<page>.json`
+- [ ] **Task 3.1.3** — Spaced-repetition flashcards for key terms
+  - Use `ts-fsrs` algorithm (open-source)
+  - Daily "review 10 cards" prompt
+- [ ] **Task 3.1.4** — Reading-time estimator at top of every page (`words / 200wpm`)
+- [ ] **Task 3.1.5** — Difficulty filter toggle (sidebar) — beginner/advanced visibility
+- [ ] **Task 3.1.6** — Search highlighting + synonym dictionary
+  - "consistent hashing" → "consistent hash ring", "consistent hash"
+- [ ] **Task 3.1.7** — Code copy buttons on all ` ```js|ts|py|go ` blocks
+- [ ] **Task 3.1.8** — "Suggest an edit" link on every page (deep-links to GitHub edit)
+- [ ] **Task 3.1.9** — Print-friendly CSS (hide nav, sidebars; widen content)
+- [ ] **Task 3.1.10** — Keyboard shortcuts (`g h` = home, `g s` = search, `?` = help)
+
+### 3.2 Gamification (gentle, opt-in)
+
+- [ ] **Task 3.2.1** — XP system: 10 XP/page read, 25 XP/quiz passed, 50 XP/viz completed
+- [ ] **Task 3.2.2** — Streak counter (daily visit, resets if a day is missed)
+- [ ] **Task 3.2.3** — Achievement badges
+  - "First Steps" (read 1 page)
+  - "Completionist" (100% one module)
+  - "Quiz Whiz" (10 perfect quizzes)
+  - "Visualizer" (interact with 25 vizzes)
+  - "Polyglot" (read pages in 3+ categories)
+- [ ] **Task 3.2.4** — Profile page `/profile` (local-only, no server)
+  - XP, badges, recent activity, export JSON
+- [ ] **Task 3.2.5** — Optional GitHub-style "contribution heatmap" of last 90 days
+- [ ] **Task 3.2.6** — Leaderboard — disabled by default; opt-in via cookie
+
+### 3.3 Accessibility (a11y)
+
+- [ ] **Task 3.3.1** — All vizzes have keyboard-equivalent controls
+- [ ] **Task 3.3.2** — All animations have `prefers-reduced-motion` fallback
+- [ ] **Task 3.3.3** — Color contrast WCAG AA on all new components
+- [ ] **Task 3.3.4** — Screen-reader labels for diagrams (`aria-describedby`)
+- [ ] **Task 3.3.5** — Tab order sanity-check on every interactive page
+
+**✅ Phase 3 Done When:** Lighthouse Accessibility = 100; quiz completion rate measurable in Vercel Analytics.
+
+---
+
+## 🔵 PHASE 4 — Architecture & Performance (Week 4)
+
+> **Outcome:** Site is fast, SEO-friendly, and easy to maintain.
+
+### 4.1 Build & Runtime Performance
+
+- [ ] **Task 4.1.1** — Lighthouse 100/100 on the home page (run via `lhci autorun`)
+- [ ] **Task 4.1.2** — Per-route JS budget: <300 KB
+- [ ] **Task 4.1.3** — Image optimization: convert PNGs in `/public` to WebP + AVIF
+  - Use `vite-plugin-imagemin` or pre-build script
+- [ ] **Task 4.1.4** — Code-splitting for heavy components (Mermaid, viz simulators)
+  - Dynamic `import()` based on viewport intersection
+- [ ] **Task 4.1.5** — Service worker for offline mode (Workbox, generated by VitePress)
+- [ ] **Task 4.1.6** — Critical CSS inlined by VitePress (verify in build output)
+- [ ] **Task 4.1.7** — Mermaid chunk loaded only when first `mermaid` block enters viewport
+- [ ] **Task 4.1.8** — Prefetch next/prev page on hover (VitePress default + custom)
+- [ ] **Task 4.1.9** — Font subsetting — self-host Inter with `font-display: swap`
+- [ ] **Task 4.1.10** — HTTP/3 + Brotli on Vercel (verify via `vercel.json`)
+
+### 4.2 SEO & Discoverability
+
+- [ ] **Task 4.2.1** — Per-page OG meta tags via `head` frontmatter
+- [ ] **Task 4.2.2** — Auto-generated sitemap (`@vitepress/plugin-sitemap`)
+- [ ] **Task 4.2.3** — JSON-LD `Article` schema on every page
+- [ ] **Task 4.2.4** — RSS feed at `/feed.xml` for changelog
+- [ ] **Task 4.2.5** — `robots.txt` with `Disallow: /07-real-world-systems/drafts/`
+- [ ] **Task 4.2.6** — Canonical URLs to prevent `/` vs `/README` duplication
+
+### 4.3 Code Architecture
+
+- [ ] **Task 4.3.1** — Extract `getSidebar()` to `theme/utils/sidebar.ts`
+- [ ] **Task 4.3.2** — Extract `getDocsNavItems()` similarly
+- [ ] **Task 4.3.3** — Add TypeScript types in `theme/types/content.ts`
+- [ ] **Task 4.3.4** — Auto-validate frontmatter schema (via `vitepress` plugin hook `extendsMarkdown`)
+- [ ] **Task 4.3.5** — Component auto-import via `unplugin-vue-components`
+- [ ] **Task 4.3.6** — Add ESLint + `eslint-plugin-vue` to CI
+- [ ] **Task 4.3.7** — Add `stylelint` for `custom.css`
+- [ ] **Task 4.3.8** — Husky + lint-staged pre-commit hook
+
+### 4.4 Observability
+
+- [ ] **Task 4.4.1** — Vercel Web Analytics enabled
+- [ ] **Task 4.4.2** — Vercel Speed Insights enabled
+- [ ] **Task 4.4.3** — Custom event tracking (`quiz_passed`, `viz_interacted`) via `navigator.sendBeacon`
+- [ ] **Task 4.4.4** — Error reporting (Sentry or self-hosted GlitchTip)
+- [ ] **Task 4.4.5** — Build size dashboard (bundle-analyzer as a CI artifact)
+
+**✅ Phase 4 Done When:** Lighthouse Performance = 100; build <60s; bundle <300 KB/route.
+
+---
+
+## 🟣 PHASE 5 — Testing Infrastructure (Week 5) ⚠️ CRITICAL
+
+> **Outcome:** Confidence to refactor. The current `npm test` is a placeholder. This is the single biggest gap.
+
+### 5.1 Test Stack Setup
+
+```bash
+npm install -D vitest @vue/test-utils @playwright/test happy-dom
+npm install -D axe-core @axe-core/playwright @lhci/cli
+npm install -D markdownlint-cli markdown-link-check
+```
+
+- [ ] **Task 5.1.1** — Add `vitest.config.ts` with `happy-dom` env and `tests/components/**` pattern
+- [ ] **Task 5.1.2** — Add `playwright.config.ts` with `webServer: 'npm run dev'`
+- [ ] **Task 5.1.3** — Add `.lighthouserc.json` with performance budget
+- [ ] **Task 5.1.4** — Add `.markdownlint.json` aligned with Prettier
+- [ ] **Task 5.1.5** — Update `package.json` scripts:
+  ```json
+  "test": "vitest run",
+  "test:watch": "vitest",
+  "test:e2e": "playwright test",
+  "test:lighthouse": "lhci autorun",
+  "test:links": "node scripts/check-links.mjs",
+  "test:all": "npm run format:check && npm run test && npm run test:e2e && npm run test:links"
+  ```
+
+### 5.2 Unit Tests (Vitest)
+
+- [ ] **Task 5.2.1** — `tests/components/Quiz.spec.ts` — answer selection, score, localStorage
+- [ ] **Task 5.2.2** — `tests/components/ProgressTracker.spec.ts` — persistence, reset
+- [ ] **Task 5.2.3** — `tests/components/EstimationCalculator.spec.ts` — math correctness (golden cases)
+- [ ] **Task 5.2.4** — `tests/components/ConceptCard.spec.ts` — slots, props
+- [ ] **Task 5.2.5** — `tests/components/ConsistentHashRing.spec.ts` — node add/remove
+- [ ] **Task 5.2.6** — `tests/components/RateLimiter.spec.ts` — allow/deny logic
+- [ ] **Task 5.2.7** — `tests/components/LRUCache.spec.ts` — eviction order
+- [ ] **Task 5.2.8** — `tests/utils/sidebar.spec.ts` — directory traversal, sorting
+- [ ] **Task 5.2.9** — `tests/composables/useProgress.spec.ts`
+- [ ] **Task 5.2.10** — `tests/composables/useQuiz.spec.ts`
+- [ ] **Task 5.2.11** — `tests/composables/useTheme.spec.ts` — dark-mode toggle
+
+**Acceptance:** ≥80% line coverage on `components/` and `composables/`.
+
+### 5.3 E2E Tests (Playwright)
+
+- [ ] **Task 5.3.1** — `e2e/navigation.spec.ts` — sidebar, prev/next, breadcrumbs
+- [ ] **Task 5.3.2** — `e2e/search.spec.ts` — Cmd+K, fuzzy match
+- [ ] **Task 5.3.3** — `e2e/quiz.spec.ts` — full flow: answer → submit → score
+- [ ] **Task 5.3.4** — `e2e/progress.spec.ts` — mark complete → reload → persisted
+- [ ] **Task 5.3.5** — `e2e/darkmode.spec.ts` — toggle persists across reload
+- [ ] **Task 5.3.6** — `e2e/responsive.spec.ts` — mobile (375px), tablet (768px), desktop (1280px)
+- [ ] **Task 5.3.7** — `e2e/a11y.spec.ts` — `@axe-core/playwright` on every key page
+- [ ] **Task 5.3.8** — `e2e/mermaid.spec.ts` — diagrams render, copy button works
+- [ ] **Task 5.3.9** — `e2e/build-smoke.spec.ts` — visit all 12 module indexes
+- [ ] **Task 5.3.10** — `e2e/visual.spec.ts` — Playwright screenshot diffs of homepage
+
+### 5.4 Content Quality Tests
+
+- [ ] **Task 5.4.1** — `scripts/check-links.mjs` — broken internal/markdown links
+- [ ] **Task 5.4.2** — `scripts/check-mermaid.mjs` — render every mermaid block in CI
+- [ ] **Task 5.4.3** — `scripts/check-frontmatter.mjs` — every `.md` has `title`, `description`
+- [ ] **Task 5.4.4** — `scripts/check-images.mjs` — no broken `<img>` refs
+- [ ] **Task 5.4.5** — `scripts/check-spelling.mjs` — cspell or `nodehun`
+
+### 5.5 CI Pipeline (`.github/workflows/ci.yml`)
+
+- [ ] **Task 5.5.1** — `lint` job: ESLint + Prettier check + markdownlint
+- [ ] **Task 5.5.2** — `unit` job: Vitest with coverage report (Codecov upload)
+- [ ] **Task 5.5.3** — `e2e` job: Playwright on Chromium + Firefox + WebKit
+- [ ] **Task 5.5.4** — `links` job: internal link checker
+- [ ] **Task 5.5.5** — `lighthouse` job: `lhci autorun` with budget assertions
+- [ ] **Task 5.5.6** — `build` job: `npm run build:local`, upload `.vitepress/dist/`
+- [ ] **Task 5.5.7** — `deploy` job (only on `sourav` branch): Vercel deploy
+
+**✅ Phase 5 Done When:** CI is green on `main`; no `// TODO` test gaps remain; coverage report published.
+
+---
+
+## ⚪ PHASE 6 — Documentation & DX (Ongoing)
+
+- [ ] **Task 6.1** — Write `CONTRIBUTING.md` addendum for adding new components
+- [ ] **Task 6.2** — Write `CONTENT-GUIDE.md` — how to write a system-design page that follows the 8-step framework
+- [ ] **Task 6.3** — Document quiz JSON schema in `data/quizzes/SCHEMA.md`
+- [ ] **Task 6.4** — Add Storybook (or Histoire for Vue 3) at `localhost:6006` for isolated component dev
+- [ ] **Task 6.5** — Add `npm run new:component` scaffolder (Plop.js)
+- [ ] **Task 6.6** — Add `npm run new:page` scaffolder with template
+- [ ] **Task 6.7** — Add `npm run new:quiz` scaffolder
+- [ ] **Task 6.8** — Author `ARCHITECTURE.md` — system map of the doc site itself
+- [ ] **Task 6.9** — Maintain `CHANGELOG.md` with conventional commits
+- [ ] **Task 6.10** — Quarterly content audit: broken links, stale info, new diagram needs
+
+---
+
+## 🏆 Quick-Start "First 5" — Do These This Week
+
+If you only have a week, do these 5 — they give the highest ROI:
+
+1. ⚡ **Estimation Calculator** — uniquely interactive; no other System Design doc has this
+2. 🎮 **Consistent Hashing Ring visualizer** — iconic concept, instantly memorable
+3. ✅ **Inline Quiz component + 10 quizzes** — proven 2–3× retention
+4. 🧪 **Vitest + Playwright skeleton with 5 tests** — currently the biggest gap
+5. 📊 **Mermaid pan/zoom + copy-button** — small effort, big polish
+
+---
+
+## 📈 Success Metrics (Measure 30/60/90 Days Post-Launch)
+
+| Metric                   | Target       | How to Measure   |
+| ------------------------ | ------------ | ---------------- |
+| Lighthouse Performance   | 100          | `lhci`           |
+| Lighthouse Accessibility | 100          | `lhci`           |
+| Time on Site             | 2× current   | Vercel Analytics |
+| Pages per Session        | 1.8× current | Vercel Analytics |
+| Quiz completion rate     | >60%         | Custom event     |
+| Search satisfaction      | >75%         | Search exit rate |
+| Bundle size / route      | <300 KB      | CI report        |
+| Test coverage            | >80%         | Codecov          |
+| Broken links             | 0            | CI link checker  |
+
+---
+
+## 🗂️ Suggested File Tree (After All Phases)
+
+```
+sdm/
+├── .github/
+│   └── workflows/ci.yml
+├── .vitepress/
+│   ├── config.ts
+│   ├── theme/
+│   │   ├── components/
+│   │   │   ├── ConceptCard.vue
+│   │   │   ├── Quiz.vue
+│   │   │   ├── EstimationCalculator.vue
+│   │   │   ├── ProgressTracker.vue
+│   │   │   ├── TradeOffTable.vue
+│   │   │   ├── MathFormula.vue
+│   │   │   ├── CodePlayground.vue
+│   │   │   ├── DifficultyBadge.vue
+│   │   │   ├── RelatedConcepts.vue
+│   │   │   └── viz/
+│   │   │       ├── ConsistentHashRing.vue
+│   │   │       ├── LoadBalancer.vue
+│   │   │       ├── RateLimiter.vue
+│   │   │       ├── CacheSim.vue
+│   │   │       ├── Replication.vue
+│   │   │       ├── MQ.vue
+│   │   │       ├── CAP.vue
+│   │   │       ├── Raft.vue
+│   │   │       ├── CDN.vue
+│   │   │       ├── Sharding.vue
+│   │   │       └── BloomFilter.vue
+│   │   ├── composables/
+│   │   │   ├── useProgress.ts
+│   │   │   ├── useQuiz.ts
+│   │   │   ├── useTheme.ts
+│   │   │   └── useReducedMotion.ts
+│   │   ├── utils/
+│   │   │   ├── sidebar.ts
+│   │   │   └── nav.ts
+│   │   ├── types/
+│   │   │   └── content.ts
+│   │   ├── custom.css
+│   │   ├── index.ts
+│   │   ├── HomeContent.vue
+│   │   ├── Roadmap.vue
+│   │   ├── SystemDesignParticles.vue
+│   │   └── COMPONENTS.md
+│   └── cache/
+├── data/
+│   └── quizzes/
+│       ├── foundations.json
+│       ├── scalability.json
+│       └── ...
+├── tests/
+│   ├── components/
+│   ├── composables/
+│   └── utils/
+├── e2e/
+│   ├── navigation.spec.ts
+│   ├── search.spec.ts
+│   ├── quiz.spec.ts
+│   ├── a11y.spec.ts
+│   └── visual.spec.ts
+├── scripts/
+│   ├── check-links.mjs
+│   ├── check-mermaid.mjs
+│   ├── check-frontmatter.mjs
+│   └── check-images.mjs
+├── vitest.config.ts
+├── playwright.config.ts
+├── .lighthouserc.json
+├── .markdownlint.json
+├── 01-foundations/ ... 12-interview-prep/
+├── OPTIMIZATION-TASKS.md   ← (this file)
+└── package.json
+```
+
+---
+
+## 📚 References & Inspiration
+
+- **Patterns:** Stripe Docs (interactive diagrams), Vercel Docs (clean animations), Three.js docs (interactive demos)
+- **System design interactivity:** educative.io, systemdesign.one, highscalability.com
+- **Vue 3 component patterns:** vueuse.org, headlessui.com
+- **Testing:** vitest.dev, playwright.dev, axe-core
+
+---
+
+## ✍️ Notes for Learners & Contributors
+
+> **For learners:** Bookmark `/profile` to track your progress. Use the **quiz** at the end of each page — it cements the mental model.
+>
+> **For contributors:** Every new page must include `<DifficultyBadge>`, `<Quiz>` (≥3 questions), and at least one diagram or viz. Run `npm run test:all` before opening a PR.
+>
+> **For maintainers:** Review Phase 5 progress monthly. If any test suite has <80% coverage, prioritize it before adding new features.
+
+---
+
+**Total Tasks:** 64 sub-tasks across 6 phases
+**Estimated Effort:** 5 weeks (1 developer) or 2–3 weeks (2 developers)
+**Last Updated:** 2026-09-03
