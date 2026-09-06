@@ -26,190 +26,26 @@
     </header>
 
     <div class="roadmap">
-      <div class="level l1">
-        <a href="/01-foundations/README" class="level-link">
-          <div class="level-num">01</div>
+      <div
+        v-for="lvl in levels"
+        :key="lvl.num"
+        class="level"
+        :class="`l${lvl.num}`"
+      >
+        <a :href="lvl.href" class="level-link">
+          <div class="level-num">{{ lvl.label }}</div>
           <div class="card">
             <div class="card-header">
-              <div class="card-title">Foundations</div>
-              <span class="difficulty beginner">Beginner</span>
+              <div class="card-title">{{ lvl.title }}</div>
+              <span class="difficulty" :class="lvl.difficulty">{{
+                lvl.difficulty
+              }}</span>
             </div>
-            <div class="card-desc">
-              How the internet works — DNS, HTTP, proxies, CDN, load balancing.
-            </div>
+            <div class="card-desc">{{ lvl.desc }}</div>
             <div class="topics">
-              <span class="topic">DNS Resolution</span>
-              <span class="topic">HTTP/HTTPS</span>
-              <span class="topic">CDN</span>
-              <span class="topic">Load Balancer</span>
-              <span class="topic">Forward Proxy</span>
-              <span class="topic">Reverse Proxy</span>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="level l2">
-        <a href="/02-scalability/README" class="level-link">
-          <div class="level-num">02</div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Scalability</div>
-              <span class="difficulty beginner">Beginner</span>
-            </div>
-            <div class="card-desc">
-              From 100 users to 100M — scaling strategies and distributed
-              systems theory.
-            </div>
-            <div class="topics">
-              <span class="topic">Vertical vs Horizontal</span>
-              <span class="topic">CAP Theorem</span>
-              <span class="topic">Consistency Models</span>
-              <span class="topic">Rate Limiting</span>
-              <span class="topic">Back-of-envelope</span>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="level l3">
-        <a href="/03-databases/README" class="level-link">
-          <div class="level-num">03</div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Databases</div>
-              <span class="difficulty intermediate">Intermediate</span>
-            </div>
-            <div class="card-desc">
-              SQL vs NoSQL, replication, sharding, and picking the right storage
-              layer.
-            </div>
-            <div class="topics">
-              <span class="topic">SQL vs NoSQL</span>
-              <span class="topic">Replication</span>
-              <span class="topic">Sharding</span>
-              <span class="topic">Consistent Hashing</span>
-              <span class="topic">Indexing</span>
-              <span class="topic">ACID vs BASE</span>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="level l4">
-        <a href="/04-caching/README" class="level-link">
-          <div class="level-num">04</div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Caching</div>
-              <span class="difficulty intermediate">Intermediate</span>
-            </div>
-            <div class="card-desc">
-              The fastest code is no code — cache everything possible at every
-              layer.
-            </div>
-            <div class="topics">
-              <span class="topic">Cache-Aside</span>
-              <span class="topic">Write-Through</span>
-              <span class="topic">Write-Back</span>
-              <span class="topic">LRU / LFU</span>
-              <span class="topic">Redis</span>
-              <span class="topic">Cache Stampede</span>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="level l5">
-        <a href="/05-messaging/README" class="level-link">
-          <div class="level-num">05</div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Messaging &amp; Events</div>
-              <span class="difficulty intermediate">Intermediate</span>
-            </div>
-            <div class="card-desc">
-              Decouple services with async messaging, queues, and event
-              streaming.
-            </div>
-            <div class="topics">
-              <span class="topic">Message Queues</span>
-              <span class="topic">Apache Kafka</span>
-              <span class="topic">Pub/Sub</span>
-              <span class="topic">Saga Pattern</span>
-              <span class="topic">CQRS</span>
-              <span class="topic">Event Sourcing</span>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="level l6">
-        <a href="/06-microservices/README" class="level-link">
-          <div class="level-num">06</div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Microservices</div>
-              <span class="difficulty advanced">Advanced</span>
-            </div>
-            <div class="card-desc">
-              Break the monolith into services — and handle the distributed
-              systems complexity that follows.
-            </div>
-            <div class="topics">
-              <span class="topic">API Gateway</span>
-              <span class="topic">Service Discovery</span>
-              <span class="topic">Circuit Breaker</span>
-              <span class="topic">Service Mesh</span>
-              <span class="topic">gRPC</span>
-              <span class="topic">Sidecar Pattern</span>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="level l7">
-        <a href="/07-real-world-systems/README" class="level-link">
-          <div class="level-num">07</div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Real-World Systems</div>
-              <span class="difficulty advanced">Advanced</span>
-            </div>
-            <div class="card-desc">
-              Design Twitter, Uber, WhatsApp, Netflix from scratch using
-              everything above.
-            </div>
-            <div class="topics">
-              <span class="topic">URL Shortener</span>
-              <span class="topic">Twitter Feed</span>
-              <span class="topic">Uber Matching</span>
-              <span class="topic">WhatsApp Chat</span>
-              <span class="topic">Netflix Streaming</span>
-              <span class="topic">Dropbox</span>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="level l8">
-        <a href="/08-case-studies/README" class="level-link">
-          <div class="level-num">08</div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Interview Mastery</div>
-              <span class="difficulty advanced">Advanced</span>
-            </div>
-            <div class="card-desc">
-              Structured interview approach, templates, common mistakes, and
-              trade-off language.
-            </div>
-            <div class="topics">
-              <span class="topic">8-Step Framework</span>
-              <span class="topic">API Design</span>
-              <span class="topic">Trade-off Language</span>
-              <span class="topic">Common Mistakes</span>
-              <span class="topic">Mock Interviews</span>
+              <span v-for="t in lvl.topics" :key="t" class="topic">{{
+                t
+              }}</span>
             </div>
           </div>
         </a>
@@ -222,70 +58,17 @@
     </div>
 
     <div class="systems-grid">
-      <a href="/07-real-world-systems/url-shortener/README" class="system-card">
-        <div class="system-icon">🔗</div>
-        <div class="system-name">URL Shortener</div>
-        <div class="system-desc">
-          Start here. Base62 encoding, redirects, click analytics.
-        </div>
+      <a
+        v-for="sys in systems"
+        :key="sys.name"
+        :href="sys.href"
+        class="system-card"
+      >
+        <div class="system-icon">{{ sys.icon }}</div>
+        <div class="system-name">{{ sys.name }}</div>
+        <div class="system-desc">{{ sys.desc }}</div>
         <div class="system-tags">
-          <span class="tag">Beginner</span><span class="tag">Hashing</span
-          ><span class="tag">Redis</span>
-        </div>
-      </a>
-      <a href="/07-real-world-systems/twitter-clone/README" class="system-card">
-        <div class="system-icon">🐦</div>
-        <div class="system-name">Twitter / Feed</div>
-        <div class="system-desc">
-          Fan-out problem, timelines, celebrity hybrid model.
-        </div>
-        <div class="system-tags">
-          <span class="tag">Intermediate</span><span class="tag">Kafka</span
-          ><span class="tag">Cassandra</span>
-        </div>
-      </a>
-      <a href="/07-real-world-systems/whatsapp/README" class="system-card">
-        <div class="system-icon">💬</div>
-        <div class="system-name">WhatsApp</div>
-        <div class="system-desc">
-          WebSockets, delivery receipts, group fan-out, E2E encryption.
-        </div>
-        <div class="system-tags">
-          <span class="tag">Advanced</span><span class="tag">WebSocket</span
-          ><span class="tag">Signal</span>
-        </div>
-      </a>
-      <a href="/07-real-world-systems/uber/README" class="system-card">
-        <div class="system-icon">🚗</div>
-        <div class="system-name">Uber</div>
-        <div class="system-desc">
-          Geospatial matching, surge pricing, real-time location.
-        </div>
-        <div class="system-tags">
-          <span class="tag">Advanced</span><span class="tag">GeoHash</span
-          ><span class="tag">Redis GEO</span>
-        </div>
-      </a>
-      <a href="/07-real-world-systems/netflix/README" class="system-card">
-        <div class="system-icon">🎬</div>
-        <div class="system-name">Netflix</div>
-        <div class="system-desc">
-          Video encoding, CDN, recommendation engine, A/B testing.
-        </div>
-        <div class="system-tags">
-          <span class="tag">Advanced</span><span class="tag">CDN</span
-          ><span class="tag">HLS</span>
-        </div>
-      </a>
-      <a href="/07-real-world-systems/dropbox/README" class="system-card">
-        <div class="system-icon">📁</div>
-        <div class="system-name">Dropbox</div>
-        <div class="system-desc">
-          File chunking, sync conflict resolution, block storage.
-        </div>
-        <div class="system-tags">
-          <span class="tag">Intermediate</span><span class="tag">S3</span
-          ><span class="tag">Delta sync</span>
+          <span v-for="tag in sys.tags" :key="tag" class="tag">{{ tag }}</span>
         </div>
       </a>
     </div>
@@ -300,39 +83,354 @@
 </template>
 
 <script setup lang="ts">
-// No script needed — pure presentation component
+/**
+ * Roadmap — interactive learning path for System Design Mastery.
+ *
+ * Theme handling:
+ *   VitePress already toggles a `.dark` class on the document <html>
+ *   element when the user clicks its built-in theme switcher and
+ *   persists the choice in localStorage. We don't recreate that
+ *   system; we simply react to it via CSS variables defined in the
+ *   non-scoped <style> block below.
+ *
+ *   No reactive theme state is needed inside this component — the
+ *   CSS cascade does all the work — so we keep imports minimal and
+ *   avoid pulling in @vueuse/core as a direct dependency.
+ */
+import { computed } from "vue";
+
+// ─── Data ───────────────────────────────────────────────────────
+type Difficulty = "beginner" | "intermediate" | "advanced";
+
+interface Level {
+  num: number;
+  label: string; // 2-digit display string, e.g. "01"
+  title: string;
+  difficulty: Difficulty;
+  desc: string;
+  topics: string[];
+  href: string;
+}
+
+interface System {
+  name: string;
+  icon: string;
+  desc: string;
+  tags: string[];
+  href: string;
+}
+
+const levels = computed<Level[]>(() => [
+  {
+    num: 1,
+    label: "01",
+    title: "Foundations",
+    difficulty: "beginner",
+    desc: "How the internet works — DNS, HTTP, proxies, CDN, load balancing.",
+    topics: [
+      "DNS Resolution",
+      "HTTP/HTTPS",
+      "CDN",
+      "Load Balancer",
+      "Forward Proxy",
+      "Reverse Proxy",
+    ],
+    href: "/01-foundations/README",
+  },
+  {
+    num: 2,
+    label: "02",
+    title: "Scalability",
+    difficulty: "beginner",
+    desc: "From 100 users to 100M — scaling strategies and distributed systems theory.",
+    topics: [
+      "Vertical vs Horizontal",
+      "CAP Theorem",
+      "Consistency Models",
+      "Rate Limiting",
+      "Back-of-envelope",
+    ],
+    href: "/02-scalability/README",
+  },
+  {
+    num: 3,
+    label: "03",
+    title: "Databases",
+    difficulty: "intermediate",
+    desc: "SQL vs NoSQL, replication, sharding, and picking the right storage layer.",
+    topics: [
+      "SQL vs NoSQL",
+      "Replication",
+      "Sharding",
+      "Consistent Hashing",
+      "Indexing",
+      "ACID vs BASE",
+    ],
+    href: "/03-databases/README",
+  },
+  {
+    num: 4,
+    label: "04",
+    title: "Caching",
+    difficulty: "intermediate",
+    desc: "The fastest code is no code — cache everything possible at every layer.",
+    topics: [
+      "Cache-Aside",
+      "Write-Through",
+      "Write-Back",
+      "LRU / LFU",
+      "Redis",
+      "Cache Stampede",
+    ],
+    href: "/04-caching/README",
+  },
+  {
+    num: 5,
+    label: "05",
+    title: "Messaging & Events",
+    difficulty: "intermediate",
+    desc: "Decouple services with async messaging, queues, and event streaming.",
+    topics: [
+      "Message Queues",
+      "Apache Kafka",
+      "Pub/Sub",
+      "Saga Pattern",
+      "CQRS",
+      "Event Sourcing",
+    ],
+    href: "/05-messaging/README",
+  },
+  {
+    num: 6,
+    label: "06",
+    title: "Microservices",
+    difficulty: "advanced",
+    desc: "Break the monolith into services — and handle the distributed systems complexity that follows.",
+    topics: [
+      "API Gateway",
+      "Service Discovery",
+      "Circuit Breaker",
+      "Service Mesh",
+      "gRPC",
+      "Sidecar Pattern",
+    ],
+    href: "/06-microservices/README",
+  },
+  {
+    num: 7,
+    label: "07",
+    title: "Real-World Systems",
+    difficulty: "advanced",
+    desc: "Design Twitter, Uber, WhatsApp, Netflix from scratch using everything above.",
+    topics: [
+      "URL Shortener",
+      "Twitter Feed",
+      "Uber Matching",
+      "WhatsApp Chat",
+      "Netflix Streaming",
+      "Dropbox",
+    ],
+    href: "/07-real-world-systems/README",
+  },
+  {
+    num: 8,
+    label: "08",
+    title: "Interview Mastery",
+    difficulty: "advanced",
+    desc: "Structured interview approach, templates, common mistakes, and trade-off language.",
+    topics: [
+      "8-Step Framework",
+      "API Design",
+      "Trade-off Language",
+      "Common Mistakes",
+      "Mock Interviews",
+    ],
+    href: "/08-case-studies/README",
+  },
+]);
+
+const systems = computed<System[]>(() => [
+  {
+    name: "URL Shortener",
+    icon: "🔗",
+    desc: "Start here. Base62 encoding, redirects, click analytics.",
+    tags: ["Beginner", "Hashing", "Redis"],
+    href: "/07-real-world-systems/url-shortener/README",
+  },
+  {
+    name: "Twitter / Feed",
+    icon: "🐦",
+    desc: "Fan-out problem, timelines, celebrity hybrid model.",
+    tags: ["Intermediate", "Kafka", "Cassandra"],
+    href: "/07-real-world-systems/twitter-clone/README",
+  },
+  {
+    name: "WhatsApp",
+    icon: "💬",
+    desc: "WebSockets, delivery receipts, group fan-out, E2E encryption.",
+    tags: ["Advanced", "WebSocket", "Signal"],
+    href: "/07-real-world-systems/whatsapp/README",
+  },
+  {
+    name: "Uber",
+    icon: "🚗",
+    desc: "Geospatial matching, surge pricing, real-time location.",
+    tags: ["Advanced", "GeoHash", "Redis GEO"],
+    href: "/07-real-world-systems/uber/README",
+  },
+  {
+    name: "Netflix",
+    icon: "🎬",
+    desc: "Video encoding, CDN, recommendation engine, A/B testing.",
+    tags: ["Advanced", "CDN", "HLS"],
+    href: "/07-real-world-systems/netflix/README",
+  },
+  {
+    name: "Dropbox",
+    icon: "📁",
+    desc: "File chunking, sync conflict resolution, block storage.",
+    tags: ["Intermediate", "S3", "Delta sync"],
+    href: "/07-real-world-systems/dropbox/README",
+  },
+]);
 </script>
 
+<!--
+  ─────────────────────────────────────────────────────────────
+  THEME TOKENS (NOT scoped)
+  ─────────────────────────────────────────────────────────────
+  VitePress places a `.dark` class on <html> when the user
+  switches to dark mode. We define two complete palettes and
+  let the cascade pick the right one. This block is intentionally
+  NOT <style scoped> because the selector targets `:root` /
+  `:root.dark`, which live outside the component subtree.
+-->
+<style>
+/* LIGHT theme (default — VitePress default) */
+:root {
+  --rdm-bg: #f7f8fc;
+  --rdm-surface: #ffffff;
+  --rdm-surface-2: #f1f3f9;
+  --rdm-border: #e4e6ef;
+  --rdm-text: #1a1a2e;
+  --rdm-muted: #6a6a85;
+
+  /* Accents — slightly darker / more saturated for white BG */
+  --rdm-accent: #5b4ce6;
+  --rdm-accent-soft: rgba(91, 76, 230, 0.1);
+  --rdm-accent-border: rgba(91, 76, 230, 0.3);
+  --rdm-accent2: #0fa37c;
+  --rdm-accent2-soft: rgba(15, 163, 124, 0.12);
+  --rdm-accent2-border: rgba(15, 163, 124, 0.3);
+  --rdm-accent3: #d9553f;
+  --rdm-accent3-soft: rgba(217, 85, 63, 0.1);
+  --rdm-accent3-border: rgba(217, 85, 63, 0.3);
+  --rdm-warn: #b8771a;
+  --rdm-warn-soft: rgba(184, 119, 26, 0.12);
+  --rdm-warn-border: rgba(184, 119, 26, 0.3);
+
+  /* Per-level ring colors — readable on white */
+  --rdm-l1: #0fa37c;
+  --rdm-l2: #5b4ce6;
+  --rdm-l3: #b8771a;
+  --rdm-l4: #d9553f;
+  --rdm-l5: #1c8f6e;
+  --rdm-l6: #8a3ed8;
+  --rdm-l7: #c8326b;
+  --rdm-l8: #b8861a;
+
+  /* Surfaces / chips / gradient stops */
+  --rdm-grid-line: rgba(91, 76, 230, 0.06);
+  --rdm-chip-bg: rgba(0, 0, 0, 0.04);
+  --rdm-chip-border: rgba(0, 0, 0, 0.08);
+  --rdm-chip-color: #4a4a66;
+  --rdm-heading-grad-start: #1a1a2e;
+  --rdm-card-shadow: 0 12px 28px rgba(20, 20, 60, 0.08);
+  --rdm-card-shadow-strong: 0 16px 36px rgba(20, 20, 60, 0.12);
+  --rdm-glow-opacity: 0.1;
+}
+
+/* DARK theme — activated when VitePress adds .dark to <html> */
+:root.dark {
+  --rdm-bg: #0a0a0f;
+  --rdm-surface: #111118;
+  --rdm-surface-2: #161622;
+  --rdm-border: #1e1e2e;
+  --rdm-text: #e2e2f0;
+  --rdm-muted: #6b6b8a;
+
+  --rdm-accent: #7c6af7;
+  --rdm-accent-soft: rgba(124, 106, 247, 0.15);
+  --rdm-accent-border: rgba(124, 106, 247, 0.3);
+  --rdm-accent2: #2ef8c0;
+  --rdm-accent2-soft: rgba(46, 248, 192, 0.1);
+  --rdm-accent2-border: rgba(46, 248, 192, 0.3);
+  --rdm-accent3: #f87c6a;
+  --rdm-accent3-soft: rgba(248, 124, 106, 0.1);
+  --rdm-accent3-border: rgba(248, 124, 106, 0.3);
+  --rdm-warn: #f8bc6a;
+  --rdm-warn-soft: rgba(248, 188, 106, 0.1);
+  --rdm-warn-border: rgba(248, 188, 106, 0.3);
+
+  /* Neon palette — pops on dark background */
+  --rdm-l1: #2ef8c0;
+  --rdm-l2: #7c6af7;
+  --rdm-l3: #f8bc6a;
+  --rdm-l4: #f87c6a;
+  --rdm-l5: #6af8d4;
+  --rdm-l6: #c06af8;
+  --rdm-l7: #f86a8e;
+  --rdm-l8: #f8d86a;
+
+  --rdm-grid-line: rgba(124, 106, 247, 0.04);
+  --rdm-chip-bg: rgba(255, 255, 255, 0.04);
+  --rdm-chip-border: rgba(255, 255, 255, 0.08);
+  --rdm-chip-color: #9090b0;
+  --rdm-heading-grad-start: #ffffff;
+  --rdm-card-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  --rdm-card-shadow-strong: 0 24px 48px rgba(0, 0, 0, 0.55);
+  --rdm-glow-opacity: 0.06;
+}
+
+/* Smooth transitions when the theme flips */
+:root,
+:root.dark {
+  transition: color-scheme 0.3s ease;
+}
+</style>
+
+<!--
+  ─────────────────────────────────────────────────────────────
+  COMPONENT STYLES (scoped)
+  ─────────────────────────────────────────────────────────────
+  All component-specific styles. Every color comes from a
+  --rdm-* variable, so swapping themes just works.
+-->
 <style scoped>
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Roboto:wght@400;700;800&display=swap");
 
 .roadmap-page {
-  --bg: #0a0a0f;
-  --surface: #111118;
-  --border: #1e1e2e;
-  --accent: #7c6af7;
-  --accent2: #2ef8c0;
-  --accent3: #f87c6a;
-  --text: #e2e2f0;
-  --muted: #6b6b8a;
-
-  background: var(--bg);
-  color: var(--text);
+  background: var(--rdm-bg);
+  color: var(--rdm-text);
   font-family: "Roboto", sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .grid-bg {
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(124, 106, 247, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(124, 106, 247, 0.04) 1px, transparent 1px);
+    linear-gradient(var(--rdm-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rdm-grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
   pointer-events: none;
   z-index: 0;
+  transition: background-image 0.3s ease;
 }
 
 header {
@@ -344,9 +442,9 @@ header {
 
 .badge {
   display: inline-block;
-  background: rgba(124, 106, 247, 0.15);
-  border: 1px solid rgba(124, 106, 247, 0.3);
-  color: var(--accent);
+  background: var(--rdm-accent-soft);
+  border: 1px solid var(--rdm-accent-border);
+  color: var(--rdm-accent);
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   padding: 4px 14px;
@@ -354,6 +452,10 @@ header {
   letter-spacing: 2px;
   text-transform: uppercase;
   margin-bottom: 20px;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
 }
 
 h1 {
@@ -363,9 +465,9 @@ h1 {
   line-height: 1;
   background: linear-gradient(
     135deg,
-    #fff 30%,
-    var(--accent) 70%,
-    var(--accent2)
+    var(--rdm-heading-grad-start) 30%,
+    var(--rdm-accent) 70%,
+    var(--rdm-accent2)
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -374,9 +476,10 @@ h1 {
 }
 
 .subtitle {
-  color: var(--muted);
+  color: var(--rdm-muted);
   font-size: 1.1rem;
   font-family: "JetBrains Mono", monospace;
+  transition: color 0.3s ease;
 }
 
 .stats-bar {
@@ -395,15 +498,17 @@ h1 {
 .stat-num {
   font-size: 2rem;
   font-weight: 800;
-  color: var(--accent2);
+  color: var(--rdm-accent2);
   font-family: "JetBrains Mono", monospace;
+  transition: color 0.3s ease;
 }
 
 .stat-label {
   font-size: 0.75rem;
-  color: var(--muted);
+  color: var(--rdm-muted);
   text-transform: uppercase;
   letter-spacing: 1px;
+  transition: color 0.3s ease;
 }
 
 .roadmap {
@@ -423,9 +528,9 @@ h1 {
   width: 2px;
   background: linear-gradient(
     to bottom,
-    var(--accent),
-    var(--accent2),
-    var(--accent3)
+    var(--rdm-accent),
+    var(--rdm-accent2),
+    var(--rdm-accent3)
   );
   transform: translateX(-50%);
   opacity: 0.3;
@@ -477,6 +582,14 @@ h1 {
   }
 }
 
+.level-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  gap: 30px;
+  width: 100%;
+}
+
 .level-num {
   min-width: 52px;
   height: 52px;
@@ -493,13 +606,47 @@ h1 {
   transition: all 0.3s ease;
   position: relative;
   z-index: 1;
-  background: var(--bg);
+  background: var(--rdm-bg);
+}
+
+/* Per-level ring colors — driven entirely by CSS vars */
+.l1 .level-num {
+  color: var(--rdm-l1);
+  border-color: var(--rdm-l1);
+}
+.l2 .level-num {
+  color: var(--rdm-l2);
+  border-color: var(--rdm-l2);
+}
+.l3 .level-num {
+  color: var(--rdm-l3);
+  border-color: var(--rdm-l3);
+}
+.l4 .level-num {
+  color: var(--rdm-l4);
+  border-color: var(--rdm-l4);
+}
+.l5 .level-num {
+  color: var(--rdm-l5);
+  border-color: var(--rdm-l5);
+}
+.l6 .level-num {
+  color: var(--rdm-l6);
+  border-color: var(--rdm-l6);
+}
+.l7 .level-num {
+  color: var(--rdm-l7);
+  border-color: var(--rdm-l7);
+}
+.l8 .level-num {
+  color: var(--rdm-l8);
+  border-color: var(--rdm-l8);
 }
 
 .card {
   flex: 1;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--rdm-surface);
+  border: 1px solid var(--rdm-border);
   border-radius: 16px;
   padding: 24px;
   transition: all 0.3s ease;
@@ -507,26 +654,10 @@ h1 {
   position: relative;
 }
 
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.level-link {
-  text-decoration: none;
-  color: inherit;
-  display: flex;
-  gap: 30px;
-  width: 100%;
-}
-
 .level:hover .card {
-  border-color: rgba(124, 106, 247, 0.4);
+  border-color: var(--rdm-accent-border);
   transform: translateX(8px);
+  box-shadow: var(--rdm-card-shadow);
 }
 
 .card-header {
@@ -540,6 +671,8 @@ h1 {
   font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: -0.5px;
+  color: var(--rdm-text);
+  transition: color 0.3s ease;
 }
 
 .difficulty {
@@ -549,30 +682,35 @@ h1 {
   border-radius: 20px;
   text-transform: uppercase;
   letter-spacing: 1px;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
 }
 
 .difficulty.beginner {
-  background: rgba(46, 248, 192, 0.1);
-  color: var(--accent2);
-  border: 1px solid rgba(46, 248, 192, 0.3);
+  background: var(--rdm-accent2-soft);
+  color: var(--rdm-accent2);
+  border: 1px solid var(--rdm-accent2-border);
 }
 .difficulty.intermediate {
-  background: rgba(248, 188, 106, 0.1);
-  color: #f8bc6a;
-  border: 1px solid rgba(248, 188, 106, 0.3);
+  background: var(--rdm-warn-soft);
+  color: var(--rdm-warn);
+  border: 1px solid var(--rdm-warn-border);
 }
 .difficulty.advanced {
-  background: rgba(248, 124, 106, 0.1);
-  color: var(--accent3);
-  border: 1px solid rgba(248, 124, 106, 0.3);
+  background: var(--rdm-accent3-soft);
+  color: var(--rdm-accent3);
+  border: 1px solid var(--rdm-accent3-border);
 }
 
 .card-desc {
-  color: var(--muted);
+  color: var(--rdm-muted);
   font-size: 0.9rem;
   line-height: 1.6;
   margin-bottom: 16px;
   font-family: "JetBrains Mono", monospace;
+  transition: color 0.3s ease;
 }
 
 .topics {
@@ -582,53 +720,23 @@ h1 {
 }
 
 .topic {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--rdm-chip-bg);
+  border: 1px solid var(--rdm-chip-border);
   padding: 4px 12px;
   border-radius: 6px;
   font-size: 0.78rem;
-  color: #9090b0;
+  color: var(--rdm-chip-color);
   font-family: "JetBrains Mono", monospace;
-  transition: all 0.2s;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
 }
 
 .topic:hover {
-  background: rgba(124, 106, 247, 0.1);
-  border-color: rgba(124, 106, 247, 0.3);
-  color: var(--accent);
-}
-
-.l1 .level-num {
-  color: #2ef8c0;
-  border-color: #2ef8c0;
-}
-.l2 .level-num {
-  color: #7c6af7;
-  border-color: #7c6af7;
-}
-.l3 .level-num {
-  color: #f8bc6a;
-  border-color: #f8bc6a;
-}
-.l4 .level-num {
-  color: #f87c6a;
-  border-color: #f87c6a;
-}
-.l5 .level-num {
-  color: #6af8d4;
-  border-color: #6af8d4;
-}
-.l6 .level-num {
-  color: #c06af8;
-  border-color: #c06af8;
-}
-.l7 .level-num {
-  color: #f86a8e;
-  border-color: #f86a8e;
-}
-.l8 .level-num {
-  color: #f8d86a;
-  border-color: #f8d86a;
+  background: var(--rdm-accent-soft);
+  border-color: var(--rdm-accent-border);
+  color: var(--rdm-accent);
 }
 
 .section-header {
@@ -643,13 +751,15 @@ h1 {
   font-weight: 800;
   letter-spacing: -1px;
   margin-bottom: 8px;
-  color: var(--text);
+  color: var(--rdm-text);
+  transition: color 0.3s ease;
 }
 
 .section-sub {
-  color: var(--muted);
+  color: var(--rdm-muted);
   font-family: "JetBrains Mono", monospace;
   font-size: 0.85rem;
+  transition: color 0.3s ease;
 }
 
 .systems-grid {
@@ -664,8 +774,8 @@ h1 {
 }
 
 .system-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--rdm-surface);
+  border: 1px solid var(--rdm-border);
   border-radius: 16px;
   padding: 20px;
   cursor: pointer;
@@ -678,9 +788,9 @@ h1 {
 }
 
 .system-card:hover {
-  border-color: rgba(124, 106, 247, 0.5);
+  border-color: var(--rdm-accent-border);
   transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--rdm-card-shadow-strong);
 }
 
 .system-icon {
@@ -692,14 +802,16 @@ h1 {
   font-size: 1.1rem;
   font-weight: 800;
   margin-bottom: 6px;
-  color: var(--text);
+  color: var(--rdm-text);
+  transition: color 0.3s ease;
 }
 
 .system-desc {
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--rdm-muted);
   font-family: "JetBrains Mono", monospace;
   line-height: 1.5;
+  transition: color 0.3s ease;
 }
 
 .system-tags {
@@ -714,9 +826,13 @@ h1 {
   padding: 2px 8px;
   border-radius: 4px;
   font-family: "JetBrains Mono", monospace;
-  background: rgba(124, 106, 247, 0.1);
-  color: var(--accent);
-  border: 1px solid rgba(124, 106, 247, 0.2);
+  background: var(--rdm-accent-soft);
+  color: var(--rdm-accent);
+  border: 1px solid var(--rdm-accent-border);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
 }
 
 .glow {
@@ -725,18 +841,20 @@ h1 {
   height: 400px;
   border-radius: 50%;
   filter: blur(100px);
-  opacity: 0.06;
+  opacity: var(--rdm-glow-opacity);
   pointer-events: none;
   z-index: 0;
+  transition: opacity 0.3s ease;
 }
 
 .glow-1 {
-  background: var(--accent);
+  background: var(--rdm-accent);
   top: -100px;
   right: -100px;
 }
+
 .glow-2 {
-  background: var(--accent2);
+  background: var(--rdm-accent2);
   bottom: 0;
   left: -100px;
 }
@@ -744,10 +862,11 @@ h1 {
 footer {
   text-align: center;
   padding: 60px 20px;
-  color: var(--muted);
+  color: var(--rdm-muted);
   font-family: "JetBrains Mono", monospace;
   font-size: 0.8rem;
   position: relative;
   z-index: 1;
+  transition: color 0.3s ease;
 }
 </style>

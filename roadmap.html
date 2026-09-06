@@ -4,18 +4,91 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>System Design Mastery — Interactive Roadmap</title>
+    <script>
+      // Apply theme BEFORE first paint to avoid flash of wrong theme.
+      (function () {
+        try {
+          var saved = localStorage.getItem("theme"); // "light" | "dark" | null
+          var prefersLight =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches;
+          var theme = saved || (prefersLight ? "light" : "dark");
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
     <style>
+      /* Prevent flash of wrong theme by setting bg immediately */
+      html[data-theme="light"] {
+        background: #f7f8fc;
+        color: #1a1a2e;
+      }
+      html[data-theme="dark"] {
+        background: #0a0a0f;
+        color: #e2e2f0;
+      }
       @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Roboto:wght@400;700;800&display=swap");
 
-      :root {
+      /* ===========================
+         THEME TOKENS
+         =========================== */
+      :root,
+      [data-theme="dark"] {
         --bg: #0a0a0f;
         --surface: #111118;
+        --surface-2: #161622;
         --border: #1e1e2e;
         --accent: #7c6af7;
+        --accent-soft: rgba(124, 106, 247, 0.15);
+        --accent-border: rgba(124, 106, 247, 0.3);
         --accent2: #2ef8c0;
+        --accent2-soft: rgba(46, 248, 192, 0.1);
+        --accent2-border: rgba(46, 248, 192, 0.3);
         --accent3: #f87c6a;
+        --accent3-soft: rgba(248, 124, 106, 0.1);
+        --accent3-border: rgba(248, 124, 106, 0.3);
+        --warn-soft: rgba(248, 188, 106, 0.1);
+        --warn-border: rgba(248, 188, 106, 0.3);
+        --warn: #f8bc6a;
         --text: #e2e2f0;
         --muted: #6b6b8a;
+        --heading-grad-start: #fff;
+        --grid-line: rgba(124, 106, 247, 0.04);
+        --chip-bg: rgba(255, 255, 255, 0.04);
+        --chip-border: rgba(255, 255, 255, 0.08);
+        --chip-color: #9090b0;
+        --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        --level-bg: var(--bg);
+      }
+
+      [data-theme="light"] {
+        --bg: #f7f8fc;
+        --surface: #ffffff;
+        --surface-2: #f1f3f9;
+        --border: #e4e6ef;
+        --accent: #5b4ce6;
+        --accent-soft: rgba(91, 76, 230, 0.12);
+        --accent-border: rgba(91, 76, 230, 0.32);
+        --accent2: #0fa37c;
+        --accent2-soft: rgba(15, 163, 124, 0.12);
+        --accent2-border: rgba(15, 163, 124, 0.32);
+        --accent3: #d9553f;
+        --accent3-soft: rgba(217, 85, 63, 0.12);
+        --accent3-border: rgba(217, 85, 63, 0.32);
+        --warn-soft: rgba(196, 130, 30, 0.14);
+        --warn-border: rgba(196, 130, 30, 0.36);
+        --warn: #b8771a;
+        --text: #1a1a2e;
+        --muted: #6a6a85;
+        --heading-grad-start: #1a1a2e;
+        --grid-line: rgba(91, 76, 230, 0.06);
+        --chip-bg: rgba(0, 0, 0, 0.04);
+        --chip-border: rgba(0, 0, 0, 0.08);
+        --chip-color: #4a4a66;
+        --card-shadow: 0 12px 28px rgba(20, 20, 60, 0.08);
+        --level-bg: var(--bg);
       }
 
       * {
@@ -36,8 +109,8 @@
         position: fixed;
         inset: 0;
         background-image:
-          linear-gradient(rgba(124, 106, 247, 0.04) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(124, 106, 247, 0.04) 1px, transparent 1px);
+          linear-gradient(var(--grid-line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
         background-size: 40px 40px;
         pointer-events: none;
       }
@@ -50,8 +123,8 @@
 
       .badge {
         display: inline-block;
-        background: rgba(124, 106, 247, 0.15);
-        border: 1px solid rgba(124, 106, 247, 0.3);
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
         color: var(--accent);
         font-family: "JetBrains Mono", monospace;
         font-size: 11px;
@@ -69,7 +142,7 @@
         line-height: 1;
         background: linear-gradient(
           135deg,
-          #fff 30%,
+          var(--heading-grad-start) 30%,
           var(--accent) 70%,
           var(--accent2)
         );
@@ -198,7 +271,7 @@
         transition: all 0.3s ease;
         position: relative;
         z-index: 1;
-        background: var(--bg);
+        background: var(--level-bg);
       }
 
       .card {
@@ -222,8 +295,9 @@
       }
 
       .level:hover .card {
-        border-color: rgba(124, 106, 247, 0.4);
+        border-color: var(--accent-border);
         transform: translateX(8px);
+        box-shadow: var(--card-shadow);
       }
 
       .level:hover .card::before {
@@ -253,19 +327,19 @@
       }
 
       .difficulty.beginner {
-        background: rgba(46, 248, 192, 0.1);
+        background: var(--accent2-soft);
         color: var(--accent2);
-        border: 1px solid rgba(46, 248, 192, 0.3);
+        border: 1px solid var(--accent2-border);
       }
       .difficulty.intermediate {
-        background: rgba(248, 188, 106, 0.1);
-        color: #f8bc6a;
-        border: 1px solid rgba(248, 188, 106, 0.3);
+        background: var(--warn-soft);
+        color: var(--warn);
+        border: 1px solid var(--warn-border);
       }
       .difficulty.advanced {
-        background: rgba(248, 124, 106, 0.1);
+        background: var(--accent3-soft);
         color: var(--accent3);
-        border: 1px solid rgba(248, 124, 106, 0.3);
+        border: 1px solid var(--accent3-border);
       }
 
       .card-desc {
@@ -283,19 +357,19 @@
       }
 
       .topic {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: var(--chip-bg);
+        border: 1px solid var(--chip-border);
         padding: 4px 12px;
         border-radius: 6px;
         font-size: 0.78rem;
-        color: #9090b0;
+        color: var(--chip-color);
         font-family: "JetBrains Mono", monospace;
         transition: all 0.2s;
       }
 
       .topic:hover {
-        background: rgba(124, 106, 247, 0.1);
-        border-color: rgba(124, 106, 247, 0.3);
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
         color: var(--accent);
       }
 
@@ -333,6 +407,40 @@
         border-color: #f8d86a;
       }
 
+      /* Light-mode palette: slightly darker, more saturated for readability */
+      [data-theme="light"] .l1 .level-num {
+        color: #0fa37c;
+        border-color: #0fa37c;
+      }
+      [data-theme="light"] .l2 .level-num {
+        color: #5b4ce6;
+        border-color: #5b4ce6;
+      }
+      [data-theme="light"] .l3 .level-num {
+        color: #b8771a;
+        border-color: #b8771a;
+      }
+      [data-theme="light"] .l4 .level-num {
+        color: #d9553f;
+        border-color: #d9553f;
+      }
+      [data-theme="light"] .l5 .level-num {
+        color: #1c8f6e;
+        border-color: #1c8f6e;
+      }
+      [data-theme="light"] .l6 .level-num {
+        color: #8a3ed8;
+        border-color: #8a3ed8;
+      }
+      [data-theme="light"] .l7 .level-num {
+        color: #c8326b;
+        border-color: #c8326b;
+      }
+      [data-theme="light"] .l8 .level-num {
+        color: #c08a1a;
+        border-color: #c08a1a;
+      }
+
       .section-header {
         text-align: center;
         margin: 50px 0 30px;
@@ -366,9 +474,9 @@
       }
 
       .system-card:hover {
-        border-color: rgba(124, 106, 247, 0.5);
+        border-color: var(--accent-border);
         transform: translateY(-4px);
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        box-shadow: var(--card-shadow);
       }
 
       .system-icon {
@@ -401,9 +509,9 @@
         padding: 2px 8px;
         border-radius: 4px;
         font-family: "JetBrains Mono", monospace;
-        background: rgba(124, 106, 247, 0.1);
+        background: var(--accent-soft);
         color: var(--accent);
-        border: 1px solid rgba(124, 106, 247, 0.2);
+        border: 1px solid var(--accent-border);
       }
 
       .framework {
@@ -428,7 +536,7 @@
       }
 
       .step-card:hover {
-        border-color: rgba(46, 248, 192, 0.3);
+        border-color: var(--accent2-border);
       }
 
       .step-num {
@@ -480,9 +588,103 @@
         bottom: 0;
         left: -100px;
       }
+
+      /* ===========================
+         THEME TOGGLE BUTTON
+         =========================== */
+      .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 100;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        transition: all 0.25s ease;
+        box-shadow: var(--card-shadow);
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--accent-border);
+        transform: rotate(15deg);
+      }
+
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Smooth cross-fade when the data-theme attribute changes */
+      html {
+        transition:
+          background-color 0.3s ease,
+          color 0.3s ease;
+      }
+
+      body,
+      .card,
+      .system-card,
+      .step-card,
+      .level-num,
+      .topic,
+      .tag,
+      .badge,
+      .theme-toggle,
+      .grid-bg {
+        transition:
+          background-color 0.3s ease,
+          color 0.3s ease,
+          border-color 0.3s ease,
+          box-shadow 0.3s ease;
+      }
     </style>
   </head>
   <body>
+    <button
+      id="themeToggle"
+      class="theme-toggle"
+      type="button"
+      aria-label="Toggle color theme"
+      title="Toggle theme"
+    >
+      <span id="themeIcon" aria-hidden="true">🌙</span>
+    </button>
+
+    <script>
+      (function () {
+        var btn = document.getElementById("themeToggle");
+        var icon = document.getElementById("themeIcon");
+        if (!btn) return;
+
+        function syncIcon() {
+          var t = document.documentElement.getAttribute("data-theme") || "dark";
+          icon.textContent = t === "light" ? "🌙" : "☀️";
+          btn.setAttribute("aria-pressed", t === "light" ? "true" : "false");
+        }
+
+        syncIcon();
+
+        btn.addEventListener("click", function () {
+          var current =
+            document.documentElement.getAttribute("data-theme") || "dark";
+          var next = current === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("theme", next);
+          } catch (e) {}
+          syncIcon();
+        });
+      })();
+    </script>
+
     <div class="grid-bg"></div>
     <div class="glow glow-1"></div>
     <div class="glow glow-2"></div>
