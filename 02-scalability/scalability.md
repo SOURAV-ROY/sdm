@@ -1,3 +1,11 @@
+---
+title: Scalability
+related:
+  - scalability/load-balancing
+  - scalability/README
+  - scalability/scaling-1-to-1-billion
+---
+
 # 📈 Level 2 — Scalability: Full Explanation
 
 > **Source files:**

@@ -4,6 +4,11 @@ import "./custom.css";
 import HomeContent from "./HomeContent.vue";
 import SystemDesignParticles from "./SystemDesignParticles.vue";
 import Roadmap from "./Roadmap.vue";
+import ConceptCard from "./components/ConceptCard.vue";
+import EstimationCalculator from "./components/EstimationCalculator.vue";
+import ProgressTracker from "./components/ProgressTracker.vue";
+import TimelineStep from "./components/TimelineStep.vue";
+import RelatedConcepts from "./components/RelatedConcepts.vue";
 import { h } from "vue";
 
 export default {
@@ -16,6 +21,13 @@ export default {
   },
   enhanceApp({ app, router }) {
     app.component("Roadmap", Roadmap);
+    // Register interactive components globally so authors can drop them
+    // straight into markdown without imports.
+    app.component("ConceptCard", ConceptCard);
+    app.component("EstimationCalculator", EstimationCalculator);
+    app.component("ProgressTracker", ProgressTracker);
+    app.component("TimelineStep", TimelineStep);
+    app.component("RelatedConcepts", RelatedConcepts);
     if (typeof window !== "undefined" && router) {
       router.onAfterRouteChange = () => {
         window.scrollTo(0, 0);

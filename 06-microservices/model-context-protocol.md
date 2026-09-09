@@ -1,3 +1,13 @@
+---
+title: Model Context Protocol
+related:
+  - microservices/distributed-systems
+  - microservices/docker
+  - microservices/grpc
+  - microservices/README
+  - microservices/role-menu-permission
+---
+
 # Model Context Protocol (MCP) — Standardizing AI-Tool Communication
 
 ## What is Model Context Protocol?

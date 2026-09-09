@@ -1,3 +1,13 @@
+---
+title: Chat Application
+related:
+  - case-studies/01-url-shortener
+  - case-studies/03-netflix-video-streaming
+  - case-studies/04-ecommerce-microservices
+  - case-studies/how-to-manage-case-studies
+  - case-studies/README
+---
+
 # Case Study: Chat Application (WhatsApp/Discord)
 
 > **Difficulty:** Intermediate | **Category:** Real-Time | **Similar Systems:** Slack, Facebook Messenger

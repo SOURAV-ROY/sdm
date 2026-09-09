@@ -1,3 +1,13 @@
+---
+title: Design Patterns In System Design
+related:
+  - design-patterns/circuit-breakers
+  - design-patterns/event-sourcing
+  - design-patterns/exponential-backoff
+  - design-patterns/idempotency-keys
+  - design-patterns/README
+---
+
 # Design Patterns in System Design — Full Reference
 
 > **How to use this page.** Think of this as the **index** for the entire `09-design-patterns/` module. It catalogs every pattern you will meet while designing large-scale systems, shows the smallest possible Node.js sketch of each, and links out to the deep-dive pages in this folder for the full treatment.

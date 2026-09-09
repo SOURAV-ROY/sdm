@@ -1,3 +1,13 @@
+---
+title: Dns Lookup
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # 🔍 DNS Lookup & Resolution
 
 DNS (Domain Name System) is the "Phonebook of the Internet." It translates human-readable domain names (e.g., `google.com`) into machine-readable IP addresses (e.g., `142.250.190.46`).

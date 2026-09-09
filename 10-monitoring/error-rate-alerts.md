@@ -1,3 +1,13 @@
+---
+title: Error Rate Alerts
+related:
+  - monitoring/elastic-apm
+  - monitoring/latency-percentiles
+  - monitoring/prometheus-grafana
+  - monitoring/README
+  - monitoring/realtime-dashboards
+---
+
 # Error Rate Alerts
 
 In system design, an **Error Rate** describes the percentage of failed requests compared to the total number of requests handled by your service. Setting alerts based on raw error counts is a common trap; ten errors might be catastrophic if your system handles only twenty requests, but insignificant if it handles a million.

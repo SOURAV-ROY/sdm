@@ -1,3 +1,13 @@
+---
+title: CODING STANDARDS
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/design-patterns
+  - foundations/dns-lookup
+---
+
 # Engineering Coding Standards
 
 **Status:** Draft — customize and ratify with your team

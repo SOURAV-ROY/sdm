@@ -1,3 +1,13 @@
+---
+title: Similarity Metrics
+related:
+  - databases/ann-hnsw-index
+  - databases/data-storage-patterns
+  - databases/database-management
+  - databases/database-sharding
+  - databases/distributed-databases
+---
+
 # 📐 Similarity Metrics — Complete Guide
 
 > The "ruler" of vector space: Choosing the right way to measure distance.

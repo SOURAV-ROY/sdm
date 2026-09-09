@@ -1,3 +1,13 @@
+---
+title: Vector Embeddings
+related:
+  - databases/ann-hnsw-index
+  - databases/data-storage-patterns
+  - databases/database-management
+  - databases/database-sharding
+  - databases/distributed-databases
+---
+
 # 🔢 Vector Embeddings — Complete Guide
 
 > Turning meaning into math — the foundation of modern AI systems.

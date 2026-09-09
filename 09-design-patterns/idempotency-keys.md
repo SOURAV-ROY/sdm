@@ -1,3 +1,13 @@
+---
+title: Idempotency Keys
+related:
+  - design-patterns/circuit-breakers
+  - design-patterns/design-patterns-in-system-design
+  - design-patterns/event-sourcing
+  - design-patterns/exponential-backoff
+  - design-patterns/README
+---
+
 # Idempotency Keys (Preventing Duplicate Charges)
 
 In distributed systems, networks are inherently unreliable. A client might send a request to a server, but the network connection drops or times out before the client receives the server's response.

@@ -1,3 +1,13 @@
+---
+title: Distributed Systems
+related:
+  - microservices/docker
+  - microservices/grpc
+  - microservices/model-context-protocol
+  - microservices/README
+  - microservices/role-menu-permission
+---
+
 # 🌐 Distributed Systems — Complete Guide
 
 A distributed system is a collection of independent computers that appear to the user as a single coherent system. They communicate via a network to coordinate their work.

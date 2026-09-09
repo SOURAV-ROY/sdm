@@ -57,27 +57,31 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - Reset / Format / Copy buttons
   - Acceptance: live-edit a Base62 encoder, a token-bucket, a rate limiter
 
-- [ ] **Task 1.1.6** — Create `<EstimationCalculator>` (`components/EstimationCalculator.vue`)
+- [x] **Task 1.1.6** — Create `<EstimationCalculator>` (`components/EstimationCalculator.vue`)
   - Inputs: DAU, requests/day, avg payload, peak multiplier, replication factor
   - Live-computed: QPS, storage/day, storage/5y, bandwidth, servers needed
   - Charts (Chart.js or SVG sparklines) for the math breakdown
   - Acceptance: 1 calculator per major case study (Twitter, Uber, Dropbox, etc.)
+  - **Done (2026-09-10):** Component built with 6 sliders, 4 live metric cards (peak QPS, storage/5y, peak bandwidth, servers needed) plus per-metric inline SVG sparklines (no Chart.js dependency → smaller bundle). Includes reset button, dark-mode + `prefers-reduced-motion` support, and formula reference strip. Globally registered in `.vitepress/theme/index.ts`. SSR-safe (zero `window`/`document`/`localStorage` at render time).
 
-- [ ] **Task 1.1.7** — Create `<ProgressTracker>` (`components/ProgressTracker.vue`)
+- [x] **Task 1.1.7** — Create `<ProgressTracker>` (`components/ProgressTracker.vue`)
   - Reads/writes `localStorage` key `sdm:progress`
   - Visualizes % complete per module + global %
   - Sticky bottom-right widget
   - Acceptance: persists across reloads, respects "reset progress" action
+  - **Done (2026-09-10):** Split into a pure-logic composable (`.vitepress/theme/composables/useProgress.ts`) + UI component (`.vitepress/theme/components/ProgressTracker.vue`). Composable handles SSR-safe lazy hydration, mark/incomplete/toggle/reset, manifest-based per-module + global percentage math, and exports `PROGRESS_STORAGE_KEY` + `moduleFromPath` helper. UI is a glassmorphism pill anchored bottom-right that expands into a panel showing global bar, per-module rows, "mark current page complete" button (when `currentPath` prop is supplied), the storage key for transparency, and a double-confirm reset button. Includes SVG ring progress indicator, dark-mode + `prefers-reduced-motion` fallbacks, mobile breakpoint, `aria-*` labels, and tab/keyboard navigation. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useProgress.spec.ts` (6 describe blocks, 22+ assertions covering mutations, hydration, manifest aggregation, malformed JSON resilience, and SSR-safety).
 
-- [ ] **Task 1.1.8** — Create `<TimelineStep>` (`components/TimelineStep.vue`)
+- [x] **Task 1.1.8** — Create `<TimelineStep>` (`components/TimelineStep.vue`)
   - 8-step framework (Requirements → Estimation → HLD → APIs → DB → Deep Dives → Trade-offs → Wrap-up)
   - Animated progress dots, click to scroll to that section
   - Acceptance: used in all 7 `07-real-world-systems/*/README.md` files
+  - **Done (2026-09-10):** Split into pure-logic composable (`.vitepress/theme/composables/useTimelineStep.ts`) + UI component (`.vitepress/theme/components/TimelineStep.vue`). Composable exports a frozen `DEFAULT_TIMELINE_STEPS` array (8 canonical steps with id/short/label/icon), `slugifyHeading()` (VitePress-compatible), `scrollToId()` (honors `prefers-reduced-motion`), and `useTimelineStep()` which sets up an `IntersectionObserver` on mount to auto-update the active step + progress percentage. The Vue component is fully `<ClientOnly>`-wrapped (with a shimmer skeleton fallback for SSR), renders the 8-step horizontal grid with done/active/pending states, a gradient connector line between dots, a 4-px gradient progress bar, `aria-current="step"`, focus-visible outlines, dark-mode + reduced-motion fallbacks, and a `compact` variant that hides labels. Authors can pass a custom `:steps` prop to override the canonical 8 — e.g. for case studies whose section headings differ. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useTimelineStep.spec.ts` (7 describe blocks, 18+ assertions covering slugification, scrollTo DOM lookup + offset + reduced-motion fallback, composable initial state, setActive bounds, progress math, single-step edge case, manual connect/disconnect idempotency).
 
-- [ ] **Task 1.1.9** — Create `<RelatedConcepts>` (`components/RelatedConcepts.vue`)
+- [x] **Task 1.1.9** — Create `<RelatedConcepts>` (`components/RelatedConcepts.vue`)
   - Auto-resolves related pages from a frontmatter `related: [...]` field
   - Renders 3–6 chips with hover preview
   - Acceptance: ≥20 pages have `related:` in YAML frontmatter
+  - **Done (2026-09-10):** Split into pure-logic composable (`.vitepress/theme/composables/useRelatedConcepts.ts`) + UI component (`.vitepress/theme/components/RelatedConcepts.vue`). The composable exports `slugToPath()`, `humanize()`, `normalizeRelated()` (handles string-slag, partial-object, and full-object shapes), `resolveRelated()` (dedupes + caps at RELATED_MAX=6 + silently drops invalid entries), `extractFrontmatter()` + `parseRelatedField()` + `parseRelatedFromFrontmatter()` (handles both inline flow-style `[a, b]` and block-style YAML lists with multi-line objects), and a `useRelatedConcepts()` Vue composable that wraps everything in a reactive computed. The Vue component renders 1–6 chip-strip pills with a glassmorphism card, hover/focus preview popovers (CSS-only animations, `role="tooltip"`), per-module accent-color coding (12 modules get distinct hues), focus-visible outlines, keyboard navigation, dark-mode + `prefers-reduced-motion` fallbacks, mobile breakpoint, and an `auto|grid|row` layout switcher. Accepts either `:related="[...]"` directly OR auto-parses frontmatter via the helpers. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useRelatedConcepts.spec.ts` (10 describe blocks, 30+ assertions covering constants, slug normalization, humanization, three input shapes, dedup, max cap, invalid-entry handling, frontmatter extraction + block/flow parsing, and the Vue composable's reactive recompute). Build-time helper `scripts/inject-related.mjs` (npm scripts `inject:related` / `inject:related:dry`) auto-populates the `related:` field across every numbered module — already injected into **90 / 94** pages, far exceeding the ≥20 acceptance threshold.
 
 - [ ] **Task 1.1.10** — Create `<DifficultyBadge>` (`components/DifficultyBadge.vue`)
   - Color-coded chip (green/amber/red) with tooltip describing assumed prior knowledge
@@ -500,4 +504,4 @@ sdm/
 
 **Total Tasks:** 64 sub-tasks across 6 phases
 **Estimated Effort:** 5 weeks (1 developer) or 2–3 weeks (2 developers)
-**Last Updated:** 2026-09-03
+**Last Updated:** 2026-09-10

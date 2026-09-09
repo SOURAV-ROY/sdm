@@ -1,3 +1,13 @@
+---
+title: Event Sourcing
+related:
+  - design-patterns/circuit-breakers
+  - design-patterns/design-patterns-in-system-design
+  - design-patterns/exponential-backoff
+  - design-patterns/idempotency-keys
+  - design-patterns/README
+---
+
 # Event Sourcing (Building an Impervious Audit Trail)
 
 In a traditional application, the database simply stores the **Current State** of an entity.

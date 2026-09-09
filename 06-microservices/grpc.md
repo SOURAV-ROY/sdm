@@ -1,3 +1,13 @@
+---
+title: Grpc
+related:
+  - microservices/distributed-systems
+  - microservices/docker
+  - microservices/model-context-protocol
+  - microservices/README
+  - microservices/role-menu-permission
+---
+
 # gRPC — When & Why to Use It
 
 ## What is gRPC?

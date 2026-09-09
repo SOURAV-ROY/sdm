@@ -1,3 +1,13 @@
+---
+title: README
+related:
+  - microservices/distributed-systems
+  - microservices/docker
+  - microservices/grpc
+  - microservices/model-context-protocol
+  - microservices/role-menu-permission
+---
+
 # 🔧 Level 6 — Microservices Architecture
 
 > Breaking monoliths apart — and the trade-offs that come with it.

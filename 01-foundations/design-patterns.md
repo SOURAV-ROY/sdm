@@ -1,3 +1,13 @@
+---
+title: Design Patterns
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/dns-lookup
+---
+
 # Design Patterns in System Design
 
 To understand how Design Patterns and System Design work together, think of building a city:

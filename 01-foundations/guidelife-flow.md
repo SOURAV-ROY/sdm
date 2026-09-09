@@ -1,3 +1,13 @@
+---
+title: Guidelife Flow
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # 🗺️ System Design Mastery — Complete Guide Life Flow
 
 > A **visual map of the entire curriculum** — understand what to learn, in what order, and why. Whether you're a beginner, a backend engineer, an interview candidate, or a researcher, this page is your starting point.

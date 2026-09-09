@@ -1,3 +1,13 @@
+---
+title: Data Storage Patterns
+related:
+  - databases/ann-hnsw-index
+  - databases/database-management
+  - databases/database-sharding
+  - databases/distributed-databases
+  - databases/faiss-vector-database
+---
+
 # 🗃️ Data Storage Patterns in System Design
 
 > How you store data is as critical as how you process it. The right storage pattern determines your system's scalability, reliability, and performance.

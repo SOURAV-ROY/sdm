@@ -1,6 +1,12 @@
 ---
 prev: false
 next: false
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
 ---
 
 # How I Learned System Design

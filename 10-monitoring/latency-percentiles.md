@@ -1,3 +1,13 @@
+---
+title: Latency Percentiles
+related:
+  - monitoring/elastic-apm
+  - monitoring/error-rate-alerts
+  - monitoring/prometheus-grafana
+  - monitoring/README
+  - monitoring/realtime-dashboards
+---
+
 # Latency Tracking (P50, P95, P99)
 
 In system design, measuring average latency can be deeply misleading. Instead, we use percentiles (like P50, P95, and P99) to accurately understand user experience.

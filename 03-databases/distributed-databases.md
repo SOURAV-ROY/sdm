@@ -1,3 +1,13 @@
+---
+title: Distributed Databases
+related:
+  - databases/ann-hnsw-index
+  - databases/data-storage-patterns
+  - databases/database-management
+  - databases/database-sharding
+  - databases/faiss-vector-database
+---
+
 # Distributed Database Systems
 
 A **Distributed Database System (DDBS)** is a single logical database that is spread physically across multiple computers, nodes, or even distinct geographical data centers. From the user's or application's perspective, it appears and behaves exactly like a single, centralized database.

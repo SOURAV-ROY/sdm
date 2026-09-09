@@ -1,3 +1,13 @@
+---
+title: Protocols Communication
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # 🔌 Protocols & Communication Patterns in System Design
 
 > **Complete guide to HTTP, TCP, UDP, RPC, gRPC, REST, and GraphQL** with practical examples, diagrams, and architecture discussions.

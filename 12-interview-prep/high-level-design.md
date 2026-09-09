@@ -1,3 +1,13 @@
+---
+title: High Level Design
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # High-Level Design (Step 3 Deep Dive)
 
 > **Time Budget: 10–15 minutes** — Sketch the core architecture. Cover the happy path first, then expand.

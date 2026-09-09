@@ -1,3 +1,13 @@
+---
+title: System Design Patterns
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # 🏛️ System Design Interview Patterns
 
 In a system design interview, you are often asked how to handle **failures**, **distributed consistency**, and **infrastructure decoupling**. These architectural patterns provide standardized solutions to these macro-level problems.

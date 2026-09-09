@@ -1,3 +1,11 @@
+---
+title: Load Balancing
+related:
+  - scalability/README
+  - scalability/scalability
+  - scalability/scaling-1-to-1-billion
+---
+
 # ⚖️ Load Balancing: The Traffic Director
 
 > A **load balancer** sits in front of a pool of servers and distributes incoming requests so that no single server becomes a bottleneck. It is the component that makes horizontal scaling actually work.
