@@ -371,6 +371,28 @@ ring.addServer("s4:3004");
 console.log(ring.getServer("user:42")); // may stay s2:3002 or move to s4:3004
 ```
 
+### 📐 The Math of Consistent Hashing
+
+Why does adding one server only remap ~25% of keys instead of re-shuffling everything? The math is straightforward — each server owns a contiguous arc of the ring, and adding a new server carves out a piece of one existing arc.
+
+**Remap ratio when adding one server to a ring of N:**
+
+<MathFormula
+  latex="R_{\text{add}} = \frac{1}{N+1}"
+  tooltip="Fraction of keys that must move when a server is added. With N=3 servers and 1 new server joining, R = 1/(3+1) = 0.25 — exactly the 25% quoted above."
+  display
+/>
+
+**Virtual nodes per server — controls variance:**
+
+<MathFormula
+  latex="\sigma^{2} = \frac{1}{V}"
+  tooltip="With V virtual nodes per physical server, the relative standard deviation of load across servers drops as 1/sqrt(V). V=150 (the code default) gives ~8% relative std-dev."
+  display
+/>
+
+The takeaway: consistent hashing turns a **N → O(N)** remap problem into an **O(1/N)** expected remap, and adding virtual nodes flattens the distribution.
+
 ---
 
 ## Health Checks

@@ -13,6 +13,7 @@ import DifficultyBadge from "./components/DifficultyBadge.vue";
 import MermaidBlock from "./components/MermaidBlock.vue";
 import MermaidToolbar from "./components/MermaidToolbar.vue";
 import TradeOffTable from "./components/TradeOffTable.vue";
+import MathFormula from "./components/MathFormula.vue";
 import { buildMermaidConfig } from "./composables/useMermaidEnhance";
 import { h } from "vue";
 
@@ -48,6 +49,7 @@ export default {
     app.component("MermaidBlock", MermaidBlock);
     app.component("MermaidToolbar", MermaidToolbar);
     app.component("TradeOffTable", TradeOffTable);
+    app.component("MathFormula", MathFormula);
 
     // ── Mermaid enhancements (Tasks 1.2.1, 1.2.3, 1.2.5) ─────────────
     // Apply the brand palette as soon as mermaid is available. We do

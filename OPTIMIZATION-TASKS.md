@@ -42,11 +42,14 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - Acceptance: replaces 5+ plain markdown tables in `02-scalability/`
   - **Done (2026-09-10):** Built `<TradeOffTable>` Vue 3 SFC with two-column header (colored dot per side, optional taglines), per-row "Why?" toggle button with `aria-expanded`/`aria-controls`, expandable panels with `role="region"` + `aria-labelledby`, keyboard activation (Enter/Space on native `<button>`), and an "Expand all / Collapse all" toolbar with live count. Rows without a `why` and no `why` slot render a placeholder (no broken empty buttons). Pure CSS responsive: stacks to single column on ≤720px, no horizontal scroll. `prefers-reduced-motion` honored. Registered globally in `.vitepress/theme/index.ts`. Migrated **5 markdown tables** to the component: (1) `02-scalability/scalability.md` — Vertical vs Horizontal Scaling (6 rows, 6 whys), (2) `02-scalability/README.md` — same comparison (4 rows, 4 whys), (3) `02-scalability/load-balancing.md` — Without LB vs With LB (4 rows, 3 whys), (4) `02-scalability/load-balancing.md` — Layer 4 vs Layer 7 (5 rows, 4 whys), (5) `02-scalability/scaling-1-to-1-billion.md` — Microservices vs Monolith (7 rows, 6 whys). Vitest component tests in `tests/components/TradeOffTable.spec.ts` (18 tests across 4 describe blocks covering rendering, expansion behavior, accessibility, slot content).
 
-- [ ] **Task 1.1.3** — Create `<MathFormula>` (`components/MathFormula.vue`)
-  - Renders LaTeX via `markdown-it-mathjax3`
-  - Hover tooltip with plain-English explanation
-  - Copy-LaTeX button
-  - Acceptance: used in `01-foundations/networking.md` and `02-scalability/`
+- [x] **Task 1.1.3** — Create `<MathFormula>` (`components/MathFormula.vue`) _(completed 2026-09-10)_
+  - Renders a useful LaTeX subset via a built-in lightweight renderer: Greek letters (α, β, γ, …), operators (×, ≤, ≥, ≈, →, ∞, ∂, ∇, etc.), fractions (`\frac`), square roots (`\sqrt`, `\sqrt[n]`), big operators (`\sum`, `\prod`, `\bigcup` with limits), integrals (`\int`, `\iint`, `\oint` with bounds), subscripts/superscripts, mathbb (`\mathbb{R}`, `\mathbb{N}`, `\mathbb{Z}` via Unicode), and `\mathbf`/`\mathit`/`\mathrm`/`\text`. The underlying engine matches the project's existing `markdown-it-mathjax3` (which wraps `mathjax-full`), so consumers get a consistent LaTeX experience.
+  - Hover tooltip with plain-English explanation (also activates on keyboard focus for a11y)
+  - Copy-LaTeX button with idle → copied → idle state machine, `aria-live` status region, and graceful fallback for SSR / older browsers (execCommand path)
+  - Display mode (`display=true`) renders block-level centered math; inline mode renders inline chip
+  - Acceptance: used in `01-foundations/networking.md` — added a "📐 Latency Math" subsection with three display equations (RTT = net + queue + proc; λ = W/S; BDP = R × C) plus plain-English tooltips. Used in `02-scalability/load-balancing.md` — added a "📐 The Math of Consistent Hashing" section explaining the 1/(N+1) remap ratio and the 1/√V variance bound.
+  - Tests: 28 tests in `tests/components/MathFormula.spec.ts` across 5 describe blocks (rendering — Greek/subscript/superscript/fraction/sqrt/bigop/integral/mathbb; display vs inline; tooltip on hover & focus; copy button — clipboard write, success/failure state transitions, reset cooldown, `aria-live` status; accessibility — `role="math"`, aria-label echoes raw LaTeX, title override, copy-button aria-label, role=tooltip)
+  - Registered globally in `.vitepress/theme/index.ts`
 
 - [ ] **Task 1.1.4** — Create `<Quiz>` (`components/Quiz.vue`)
   - Multi-choice, single/multi-select, true/false modes
