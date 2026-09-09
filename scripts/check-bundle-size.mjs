@@ -37,7 +37,7 @@ function kb(bytes) {
 function main() {
   if (!fs.existsSync(DIST_ASSETS)) {
     console.error(
-      `✕ ${DIST_ASSETS} not found — run \`npm run build:local\` first.`,
+      `✕ ${DIST_ASSETS} not found — run \`npm run build:local\` first.`
     );
     process.exit(1);
   }
@@ -65,26 +65,24 @@ function main() {
           largest: files.slice(0, 10),
         },
         null,
-        2,
-      ),
+        2
+      )
     );
     process.exit(overBudget.length ? 1 : 0);
   }
 
   console.log(
-    `\n📦 Bundle report — budget: ${BUDGET_KB} KB per asset | total: ${totalKb} KB\n`,
+    `\n📦 Bundle report — budget: ${BUDGET_KB} KB per asset | total: ${totalKb} KB\n`
   );
 
   const PAD_NAME = Math.min(60, Math.max(...files.map((f) => f.name.length)));
-  console.log(
-    `${"asset".padEnd(PAD_NAME)}  ${"size".padStart(10)}  ${"bar"}`,
-  );
+  console.log(`${"asset".padEnd(PAD_NAME)}  ${"size".padStart(10)}  ${"bar"}`);
   console.log("─".repeat(PAD_NAME + 24));
   for (const f of files.slice(0, 20)) {
     const bar = "█".repeat(Math.min(40, Math.round(f.kb / 10)));
     const flag = f.kb > BUDGET_KB ? "✕" : " ";
     console.log(
-      `${f.name.padEnd(PAD_NAME)}  ${(f.kb + " KB").padStart(10)}  ${flag} ${bar}`,
+      `${f.name.padEnd(PAD_NAME)}  ${(f.kb + " KB").padStart(10)}  ${flag} ${bar}`
     );
   }
   if (files.length > 20) {
@@ -93,7 +91,7 @@ function main() {
 
   if (overBudget.length) {
     console.error(
-      `\n✕ ${overBudget.length} asset(s) exceed the ${BUDGET_KB} KB budget:`,
+      `\n✕ ${overBudget.length} asset(s) exceed the ${BUDGET_KB} KB budget:`
     );
     for (const f of overBudget) {
       console.error(`  • ${f.name} — ${f.kb} KB`);

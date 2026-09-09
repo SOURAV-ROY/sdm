@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+  ref,
+  watch,
+} from "vue";
 import MermaidToolbar from "./MermaidToolbar.vue";
 import {
   diagramToDescription,
@@ -40,7 +47,7 @@ const props = withDefaults(
     collapsible: true,
     defaultCollapsed: false,
     title: "Diagram",
-  },
+  }
 );
 
 // ─── Reactive UI state ───────────────────────────────────────────────────

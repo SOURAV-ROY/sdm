@@ -131,7 +131,7 @@ describe("parseMermaidText — flowchart", () => {
 
   it("captures inline node labels", () => {
     const d = parseMermaidText(
-      "flowchart TD\nA[User] --> B[API Server]\nB --> C[(Postgres)]",
+      "flowchart TD\nA[User] --> B[API Server]\nB --> C[(Postgres)]"
     );
     const user = d.nodes.find((n) => n.id === "A")!;
     expect(user.label).toBe("User");
@@ -148,7 +148,7 @@ describe("parseMermaidText — flowchart", () => {
 
   it("ignores comments", () => {
     const d = parseMermaidText(
-      "flowchart TD\n%% this is a comment\nA --> B\n%% another comment",
+      "flowchart TD\n%% this is a comment\nA --> B\n%% another comment"
     );
     expect(d.nodes).toHaveLength(2);
     expect(d.edges).toHaveLength(1);
@@ -204,7 +204,7 @@ describe("parseMermaidText — other types", () => {
 
   it("detects erDiagram", () => {
     expect(parseMermaidText("erDiagram\nUSER ||--o{ ORDER : places").type).toBe(
-      "er",
+      "er"
     );
   });
 
@@ -213,7 +213,7 @@ describe("parseMermaidText — other types", () => {
   });
 
   it("detects pie", () => {
-    expect(parseMermaidText("pie title Pets\n\"Dogs\" : 10").type).toBe("pie");
+    expect(parseMermaidText('pie title Pets\n"Dogs" : 10').type).toBe("pie");
   });
 });
 
@@ -249,7 +249,7 @@ describe("diagramToDescription", () => {
       edges: [],
     };
     expect(diagramToDescription(d).some((l) => /\b1 node\b/.test(l))).toBe(
-      true,
+      true
     );
   });
 
@@ -277,7 +277,7 @@ describe("diagramToDescription", () => {
       edges: [{ from: "A", to: "B" }],
     };
     expect(
-      diagramToDescription(d).some((l) => /\b1 connection\b/.test(l)),
+      diagramToDescription(d).some((l) => /\b1 connection\b/.test(l))
     ).toBe(true);
   });
 

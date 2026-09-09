@@ -119,7 +119,9 @@ const copyClass = computed(() => {
   padding: 4px 8px;
   border-radius: 6px;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
   min-width: 26px;
   font-family: inherit;
   font-variant-numeric: tabular-nums;

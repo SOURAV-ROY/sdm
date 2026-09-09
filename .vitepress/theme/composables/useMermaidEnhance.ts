@@ -69,7 +69,9 @@ export const DARK_MERMAID_PALETTE: MermaidPalette = Object.freeze({
  * @param opts Customization (palette override, theme, font, etc.)
  */
 export function buildMermaidConfig(
-  opts: MermaidConfigOptions & { theme?: "default" | "dark" | "neutral" | "base" } = {},
+  opts: MermaidConfigOptions & {
+    theme?: "default" | "dark" | "neutral" | "base";
+  } = {}
 ): Record<string, unknown> {
   const isDark = opts.theme === "dark";
   const base = isDark ? DARK_MERMAID_PALETTE : DEFAULT_MERMAID_PALETTE;
@@ -208,7 +210,11 @@ export function parseMermaidText(src: string): MermaidTextDiagram {
   }
 
   for (const line of lines) {
-    if (/^(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie)\b/i.test(line)) {
+    if (
+      /^(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie)\b/i.test(
+        line
+      )
+    ) {
       continue; // skip header
     }
     const em = line.match(edgeRe);
@@ -224,8 +230,12 @@ export function parseMermaidText(src: string): MermaidTextDiagram {
       });
       // If the line also has an inline label like `A[User] --> B[API]`,
       // capture those labels too.
-      const fromLabelMatch = line.match(new RegExp(`${fromId}(\\[[^\\]]+\\]|\\([^)]+\\)|\\{[^}]+\\})`));
-      const toLabelMatch = line.match(new RegExp(`${toId}(\\[[^\\]]+\\]|\\([^)]+\\)|\\{[^}]+\\})`));
+      const fromLabelMatch = line.match(
+        new RegExp(`${fromId}(\\[[^\\]]+\\]|\\([^)]+\\)|\\{[^}]+\\})`)
+      );
+      const toLabelMatch = line.match(
+        new RegExp(`${toId}(\\[[^\\]]+\\]|\\([^)]+\\)|\\{[^}]+\\})`)
+      );
       if (fromLabelMatch) {
         const label = unwrapLabel(fromLabelMatch[1]);
         const shape = shapeOf(fromLabelMatch[1]);
@@ -281,7 +291,7 @@ export function diagramToDescription(d: MermaidTextDiagram): string[] {
           .slice(0, 6)
           .map((n) => n.label)
           .join(", ") +
-        (d.nodes.length > 6 ? ", …" : "."),
+        (d.nodes.length > 6 ? ", …" : ".")
     );
   }
   if (d.edges.length) {
@@ -291,7 +301,7 @@ export function diagramToDescription(d: MermaidTextDiagram): string[] {
           .slice(0, 5)
           .map((e) => `${e.from}${e.label ? ` (${e.label})` : ""} → ${e.to}`)
           .join("; ") +
-        (d.edges.length > 5 ? "; …" : "."),
+        (d.edges.length > 5 ? "; …" : ".")
     );
   }
   return out;
