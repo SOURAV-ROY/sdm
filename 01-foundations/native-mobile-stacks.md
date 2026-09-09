@@ -10,6 +10,8 @@ related:
 
 # Native mobile apps: React Native vs Flutter (Dart) vs Kotlin
 
+<DifficultyBadge level="beginner" />
+
 There is **no universal “best” choice**. The right stack depends on **who builds the app**, **which platforms you ship**, **how much native polish you need**, and **how your team already works**. This page explains each path in plain language so you can compare **process** (how you build and ship) and **tradeoffs** (what you gain and give up).
 
 ---

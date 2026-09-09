@@ -10,6 +10,8 @@ related:
 
 # Network Protocols — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: High** — Every system design involves choosing the right protocol. Know _when_ and _why_ to use each one.
 
 Network protocols define the rules for how data travels between clients and servers. In a FAANG interview, you're not expected to implement them — you're expected to **choose the right one for the job and justify why**.

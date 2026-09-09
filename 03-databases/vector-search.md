@@ -10,6 +10,8 @@ related:
 
 # 🔍 Vector Search Deep Dive
 
+<DifficultyBadge level="intermediate" />
+
 > Understanding how systems find the "closest" match across different search paradigms.
 
 When we talk about "Vector Search", we're usually referring to finding similar items in a high-dimensional space. However, not all vector searches are the same. Modern search architectures use multiple types of search depending on what needs to be found (exact keywords vs. overall meaning).

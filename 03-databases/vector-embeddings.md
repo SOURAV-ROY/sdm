@@ -10,6 +10,8 @@ related:
 
 # 🔢 Vector Embeddings — Complete Guide
 
+<DifficultyBadge level="intermediate" />
+
 > Turning meaning into math — the foundation of modern AI systems.
 
 ---

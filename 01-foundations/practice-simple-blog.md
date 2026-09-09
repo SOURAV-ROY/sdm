@@ -10,6 +10,8 @@ related:
 
 # 🛠️ Practice: Simple Blog Networking Layer
 
+<DifficultyBadge level="beginner" />
+
 > **Goal:** Design the networking layer for a simple blog serving 1 million monthly readers globally, handling both static images and dynamic posts.
 
 ---

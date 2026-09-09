@@ -10,6 +10,8 @@ related:
 
 # Retries with Exponential Backoff
 
+<DifficultyBadge level="advanced" />
+
 In distributed systems, transient failures are incredibly historically common. A database might briefly securely lock up, a network switch might drop a packet, or a microservice might actively restart. These errors organically fix themselves in a few seconds.
 
 The absolute logical response to a failure is to simply "Retry" the request.

@@ -10,6 +10,8 @@ related:
 
 # Back-of-the-Envelope Estimation (Step 2 Deep Dive)
 
+<DifficultyBadge level="advanced" />
+
 > **Time Budget: 5 minutes** — Optional but powerful. Demonstrates engineering maturity.
 
 Back-of-the-envelope estimation is the art of making **fast, structured approximations** to understand the scale a system needs to handle. You don't need exact numbers — you need **the right order of magnitude**.

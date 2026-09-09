@@ -10,6 +10,8 @@ related:
 
 # How to Manage & Study Case Studies
 
+<DifficultyBadge level="advanced" />
+
 Approaching a new system design case study can be overwhelming. To extract the maximum value out of each study and prepare effectively for interviews, you need a structured management approach.
 
 This guide provides a framework for analyzing, managing, and internalizing any system design case study.

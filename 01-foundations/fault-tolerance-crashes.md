@@ -10,6 +10,8 @@ related:
 
 # What Happens When Servers Crash?
 
+<DifficultyBadge level="beginner" />
+
 In a monolithic world, a server crash is a catastrophe. In distributed systems, it's just **Tuesday**.
 
 Designing for failure is the core of modern system design. This guide explains how we detect, isolate, and recover from server crashes at scale.

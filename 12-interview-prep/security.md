@@ -10,6 +10,8 @@ related:
 
 # Security — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: High** — Security is a cross-cutting concern in every system. Know the full request lifecycle: from HTTPS at the wire to JWT validation at the service.
 
 ---

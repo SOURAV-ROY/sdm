@@ -10,6 +10,8 @@ related:
 
 # 🤖 LLMs & AI Agents — Full Deep Dive
 
+<DifficultyBadge level="intermediate" />
+
 > **Large Language Models and AI Agents** are reshaping the way we build intelligent, autonomous systems. This guide explains what they are under the hood, how they work, and how to architect production systems around them — from a **system design perspective**.
 
 ---

@@ -10,6 +10,8 @@ related:
 
 # Wrap-Up (Step 5 Deep Dive)
 
+<DifficultyBadge level="advanced" />
+
 > **Time Budget: 5 minutes** — The final act. Leave a lasting impression by showing system thinking beyond the immediate design.
 
 The Wrap-Up is your closing argument. You've built the system — now you demonstrate that you think like a **senior engineer**: someone who considers failure, operational concerns, future growth, and the limits of what you've built.

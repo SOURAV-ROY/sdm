@@ -10,6 +10,8 @@ related:
 
 # Design Patterns in System Design — Full Reference
 
+<DifficultyBadge level="advanced" />
+
 > **How to use this page.** Think of this as the **index** for the entire `09-design-patterns/` module. It catalogs every pattern you will meet while designing large-scale systems, shows the smallest possible Node.js sketch of each, and links out to the deep-dive pages in this folder for the full treatment.
 
 ---

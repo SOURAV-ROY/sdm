@@ -10,6 +10,8 @@ related:
 
 # gRPC — When & Why to Use It
 
+<DifficultyBadge level="intermediate" />
+
 ## What is gRPC?
 
 **gRPC** (Google Remote Procedure Call) is a high-performance, open-source framework that lets one service **call a function on another service** — even if they run on different machines — **as if it were a local function call**.

@@ -10,6 +10,8 @@ related:
 
 # 🗃️ Data Storage Patterns in System Design
 
+<DifficultyBadge level="intermediate" />
+
 > How you store data is as critical as how you process it. The right storage pattern determines your system's scalability, reliability, and performance.
 
 ---

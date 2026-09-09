@@ -10,6 +10,8 @@ related:
 
 # System Design Interview Crack in FAANG
 
+<DifficultyBadge level="advanced" />
+
 Cracking a System Design interview at a FAANG (Facebook/Meta, Amazon, Apple, Netflix, Google) company or any top-tier tech firm requires more than just technical knowledge. It requires a structured approach to problem-solving, strong communication skills, and the ability to navigate ambiguity.
 
 > 🌟 **Start Here:** Read the **[Insider's Guide to System Design](insiders-guide.md)** for a complete end-to-end framework walkthrough featuring an excellent URL Shortener example with detailed diagrams.

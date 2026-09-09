@@ -10,6 +10,8 @@ related:
 
 # Engineering Coding Standards
 
+<DifficultyBadge level="beginner" />
+
 **Status:** Draft — customize and ratify with your team
 **Scope:** JavaScript/TypeScript, Go, Java, SQL
 **Owner:** _[assign a team/role, e.g., Platform Eng or an Architecture Guild]_

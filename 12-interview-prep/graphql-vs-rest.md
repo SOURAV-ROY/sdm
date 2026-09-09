@@ -10,6 +10,8 @@ related:
 
 # GraphQL vs REST — API Design
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: High** — Interviewers frequently ask when to choose GraphQL over REST. Know the trade-offs cold, and be ready to justify your API design choice with concrete reasons.
 
 GraphQL is a **query language for your API** and a **runtime** for executing those queries. Created by Facebook in 2012 and open-sourced in 2015, it solves the core inefficiencies of REST: over-fetching, under-fetching, and rigid endpoint proliferation.

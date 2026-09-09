@@ -10,6 +10,8 @@ related:
 
 # Case Study: URL Shortener
 
+<DifficultyBadge level="advanced" />
+
 > **Difficulty:** Beginner | **Category:** Read-Heavy | **Similar Systems:** Pastebin
 
 Designing a URL shortening service like TinyURL or Bitly is the most common beginner system design interview question. It teaches the fundamentals of hashing, database indexing, and caching.

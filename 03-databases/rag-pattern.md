@@ -10,6 +10,8 @@ related:
 
 # 🤖 RAG Pattern — Complete Guide
 
+<DifficultyBadge level="intermediate" />
+
 > Retrieval-Augmented Generation: Giving LLMs a reliable memory and ending hallucinations.
 
 > [!NOTE]

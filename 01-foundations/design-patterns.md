@@ -10,6 +10,8 @@ related:
 
 # Design Patterns in System Design
 
+<DifficultyBadge level="beginner" />
+
 To understand how Design Patterns and System Design work together, think of building a city:
 
 - **System Design (The Macro Level):** This is the **city plan**. It decides where the power plant goes, how the highway connects to the suburbs, and how the water supply handles a million residents (scaling, load balancing, microservices, databases).

@@ -1,5 +1,7 @@
 # PhD Research Path in Distributed Systems
 
+<DifficultyBadge level="advanced" />
+
 Transitioning from "System Design" (industry) to "Distributed Systems Research" (academia) is a shift from **building with existing tools** to **inventing the paradigms of tomorrow**.
 
 While a Staff Engineer might ask, _"How do we use Kafka and Cassandra to scale this to 1 million users?"_, a PhD researcher asks, _"How do we design a new consensus protocol that guarantees strict serializability with half the network latency of Raft?"_

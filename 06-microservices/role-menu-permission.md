@@ -10,6 +10,8 @@ related:
 
 # Role Menu Permission Service — Full Architecture
 
+<DifficultyBadge level="intermediate" />
+
 ## What Problem Are We Solving?
 
 In any application with multiple backend services, every team ends up writing the same code over and over:

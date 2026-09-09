@@ -10,6 +10,8 @@ related:
 
 # 🎯 System Design Interview — Master Template
 
+<DifficultyBadge level="advanced" />
+
 > Use this framework for every system design interview. Interviewers expect structure.
 
 > [!TIP]

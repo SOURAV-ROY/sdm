@@ -10,6 +10,8 @@ related:
 
 # Databases — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: Critical** — Choosing the right database is the most frequent decision point in any system design interview.
 
 The database is where your system's "state" lives. In an interview, you must justify your choice based on data structure, consistency needs, and scale.

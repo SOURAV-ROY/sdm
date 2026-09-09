@@ -10,6 +10,8 @@ related:
 
 # Monitoring & Observability — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: High** — "How do you know if your system is healthy?" is asked in every deep-dive round. Know the three pillars and how they work together.
 
 ---

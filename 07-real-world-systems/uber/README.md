@@ -1,5 +1,7 @@
 # 🚗 System Design: Uber / Ride-Sharing
 
+<DifficultyBadge level="intermediate" />
+
 > Location-based, real-time matching at global scale.
 
 ---

@@ -10,6 +10,8 @@ related:
 
 # Error Rate Alerts
 
+<DifficultyBadge level="advanced" />
+
 In system design, an **Error Rate** describes the percentage of failed requests compared to the total number of requests handled by your service. Setting alerts based on raw error counts is a common trap; ten errors might be catastrophic if your system handles only twenty requests, but insignificant if it handles a million.
 
 To create resilient alerting, we trigger alerts based on the **Error Rate (Error Percentage)** across a rolling time window.

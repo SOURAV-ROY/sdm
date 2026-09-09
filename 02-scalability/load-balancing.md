@@ -8,6 +8,8 @@ related:
 
 # ⚖️ Load Balancing: The Traffic Director
 
+<DifficultyBadge level="intermediate" />
+
 > A **load balancer** sits in front of a pool of servers and distributes incoming requests so that no single server becomes a bottleneck. It is the component that makes horizontal scaling actually work.
 
 ---

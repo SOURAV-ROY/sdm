@@ -10,6 +10,8 @@ related:
 
 # Case Study: Video Streaming (Netflix/YouTube)
 
+<DifficultyBadge level="advanced" />
+
 > **Difficulty:** Advanced | **Category:** Data-Intensive & High Bandwidth | **Similar Systems:** Twitch, Hulu
 
 Designing a video streaming platform is unique because the challenge isn't just request volume (QPS)—it's raw network bandwidth and massive storage requirements.

@@ -10,6 +10,8 @@ related:
 
 # Case Study: Chat Application (WhatsApp/Discord)
 
+<DifficultyBadge level="advanced" />
+
 > **Difficulty:** Intermediate | **Category:** Real-Time | **Similar Systems:** Slack, Facebook Messenger
 
 Designing a real-time chat application introduces the complexities of persistent connections, low-latency message delivery, and real-time presence (online/offline status).

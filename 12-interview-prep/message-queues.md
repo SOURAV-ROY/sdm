@@ -10,6 +10,8 @@ related:
 
 # Message Queues & Pub-Sub — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: Very High** — Decoupling services with async messaging is the backbone of every scalable microservice architecture. Know when and why to reach for a queue.
 
 ---

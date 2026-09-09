@@ -10,6 +10,8 @@ related:
 
 # Microservices Architecture — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: Very High** — Understanding how services talk to each other, how clients find them, and how traffic enters the system is fundamental to every large-scale design.
 
 ---

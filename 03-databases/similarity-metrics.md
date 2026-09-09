@@ -10,6 +10,8 @@ related:
 
 # 📐 Similarity Metrics — Complete Guide
 
+<DifficultyBadge level="intermediate" />
+
 > The "ruler" of vector space: Choosing the right way to measure distance.
 
 > [!NOTE]

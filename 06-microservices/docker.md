@@ -10,6 +10,8 @@ related:
 
 # 🐳 Docker — Complete Guide
 
+<DifficultyBadge level="intermediate" />
+
 > A practical, visual, and example-driven guide to mastering Docker from zero to production.
 
 ---

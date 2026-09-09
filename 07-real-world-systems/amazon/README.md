@@ -1,5 +1,7 @@
 # Amazon E-commerce System Design: Scaling to Millions of SKUs
 
+<DifficultyBadge level="intermediate" />
+
 Amazon is the gold standard for global e-commerce. Its architecture is built on a massive web of microservices that handle everything from product search to global logistics.
 
 ---

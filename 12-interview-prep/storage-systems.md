@@ -10,6 +10,8 @@ related:
 
 # Storage Systems — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: High** — Any system that stores media, files, or large data blobs requires you to choose the right storage type. "Design YouTube", "Design Dropbox", "Design S3" all depend on this.
 
 ---

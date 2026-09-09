@@ -1,5 +1,7 @@
 # Google Search System Design: Indexing the Entire Web
 
+<DifficultyBadge level="intermediate" />
+
 Google Search is perhaps the most ambitious engineering feat in history. Its goal is to crawl trillions of web pages, index them, and retrieve the most relevant results in under 200 milliseconds.
 
 ---

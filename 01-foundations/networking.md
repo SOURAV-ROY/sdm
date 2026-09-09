@@ -10,6 +10,8 @@ related:
 
 # 🌐 Networking in System Design
 
+<DifficultyBadge level="beginner" />
+
 Understanding networking is the backbone of distributed systems. Let's break down the core protocols, how services communicate, and see a practical architecture example.
 
 ## 1. The Core Transport Protocols

@@ -10,6 +10,8 @@ related:
 
 # Rate Limiting — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: Very High** — "How would you prevent API abuse?" appears in nearly every FAANG system design or deep-dive round. Know the algorithms and where to enforce them.
 
 Rate limiting controls how many requests a client can make in a given time window, protecting your system from:

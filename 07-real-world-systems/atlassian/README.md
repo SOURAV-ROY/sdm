@@ -1,5 +1,7 @@
 # Atlassian System Design: The Backbone of Software Teams
 
+<DifficultyBadge level="intermediate" />
+
 Atlassian is not a single product — it is a **platform ecosystem** powering software development workflows for millions of teams globally. Its flagship products — **Jira**, **Confluence**, **Bitbucket**, and **Jira Service Management** — all share a common cloud infrastructure, identity system, and data platform.
 
 ---

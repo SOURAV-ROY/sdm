@@ -10,6 +10,8 @@ related:
 
 # Monitoring
 
+<DifficultyBadge level="advanced" />
+
 Monitoring is essential in large-scale system design to gain visibility into the health, performance, and behavior of your applications. This module covers key monitoring strategies, metrics, and tools.
 
 ## Topics Covered

@@ -11,6 +11,8 @@ related:
 
 # How I Learned System Design
 
+<DifficultyBadge level="beginner" />
+
 Based on the popular system design roadmap and article "How I Learned System Design", this documentation breaks down the fundamental components, scalability strategies, and architectural decisions required to build large-scale applications.
 
 ## 1. Start with the Basics

@@ -10,6 +10,8 @@ related:
 
 # Connecting System Design with Design Patterns
 
+<DifficultyBadge level="advanced" />
+
 There is often a gap between writing clean code (using design patterns) and building scalable infrastructure (system design). However, these two disciplines are deeply connected. Design patterns often serve as the "micro-architecture" that eventually inspires "macro-architecture" at the system level.
 
 ## The Conceptual Bridge

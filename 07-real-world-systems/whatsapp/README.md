@@ -1,5 +1,7 @@
 # 💬 System Design: WhatsApp / Chat Application
 
+<DifficultyBadge level="intermediate" />
+
 > Real-time messaging at 2 billion user scale.
 
 ---

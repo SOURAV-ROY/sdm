@@ -10,6 +10,8 @@ related:
 
 # Design Patterns in System Design
 
+<DifficultyBadge level="advanced" />
+
 Design patterns are typical solutions to common problems in software design. Each pattern is like a blueprint that you can customize to solve a particular design problem in your code.
 
 In this module, we explore how low-level design patterns (like those from the Gang of Four) evolve into high-level system architectural patterns as applications scale.
