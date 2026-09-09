@@ -1,5 +1,7 @@
 # TikTok System Design: The Architecture of Infinite Engagement
 
+<DifficultyBadge level="intermediate" />
+
 TikTok's core innovation is its **real-time recommendation engine**. Unlike other platforms where you choose what to watch, TikTok chooses for you, updating your "For You" feed based on every swipe, like, and second of watch time.
 
 ---

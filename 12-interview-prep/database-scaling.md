@@ -1,4 +1,16 @@
+---
+title: Database Scaling
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/databases
+  - interview-prep/deep-dive-detailed-design
+---
+
 # Database Scaling — Core Concepts
+
+<DifficultyBadge level="advanced" />
 
 > **Interview Relevance: Critical** — "How would you scale this to 10× traffic?" is asked in every FAANG interview. Know replication, sharding, and consistent hashing cold.
 

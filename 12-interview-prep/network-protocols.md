@@ -1,4 +1,16 @@
+---
+title: Network Protocols
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # Network Protocols — Core Concepts
+
+<DifficultyBadge level="advanced" />
 
 > **Interview Relevance: High** — Every system design involves choosing the right protocol. Know _when_ and _why_ to use each one.
 

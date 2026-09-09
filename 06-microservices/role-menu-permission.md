@@ -1,4 +1,16 @@
+---
+title: Role Menu Permission
+related:
+  - microservices/distributed-systems
+  - microservices/docker
+  - microservices/grpc
+  - microservices/model-context-protocol
+  - microservices/README
+---
+
 # Role Menu Permission Service — Full Architecture
+
+<DifficultyBadge level="intermediate" />
 
 ## What Problem Are We Solving?
 

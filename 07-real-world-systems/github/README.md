@@ -1,5 +1,7 @@
 # GitHub System Design: Hosting the World's Code
 
+<DifficultyBadge level="intermediate" />
+
 GitHub is more than just "Git hosting." It is a massive collaboration platform that manages petabytes of Git data while providing a high-availability interface for Pull Requests, Issues, and CI/CD.
 
 ---

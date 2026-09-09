@@ -1,4 +1,16 @@
+---
+title: Back Of Envelope Estimation
+related:
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+  - interview-prep/deep-dive-detailed-design
+---
+
 # Back-of-the-Envelope Estimation (Step 2 Deep Dive)
+
+<DifficultyBadge level="advanced" />
 
 > **Time Budget: 5 minutes** — Optional but powerful. Demonstrates engineering maturity.
 

@@ -1,4 +1,16 @@
+---
+title: Full Stack Engineer Interview Prep
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # Full-Stack Engineer Interview — Complete Preparation Guide
+
+<DifficultyBadge level="advanced" />
 
 > **How to use this page.** This is the **end-to-end reference** for anyone targeting a **full-stack engineer** role (frontend + backend + data + mobile + DevOps), from a junior 0–2 yrs to a senior 7+ yrs. It complements the system-design-focused pages in this module — start with [`OVERVIEW`](./README.md) for the 4-step framework, then return here for the **full-stack** stack-specific drills.
 

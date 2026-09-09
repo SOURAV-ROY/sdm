@@ -1,4 +1,16 @@
+---
+title: Elastic Apm
+related:
+  - monitoring/error-rate-alerts
+  - monitoring/latency-percentiles
+  - monitoring/prometheus-grafana
+  - monitoring/README
+  - monitoring/realtime-dashboards
+---
+
 # Application Performance Monitoring (APM): Elastic APM
+
+<DifficultyBadge level="advanced" />
 
 Modern distributed systems are composed of dozens of microservices, queues, and databases. When a user reports slowness, pinpointing the root cause across that complexity requires **Application Performance Monitoring (APM)**. Elastic APM is an open-source APM solution that plugs natively into the **ELK Stack** (Elasticsearch, Logstash, Kibana), giving engineering teams end-to-end transaction tracing, service dependency mapping, and anomaly detection — all in one platform.
 

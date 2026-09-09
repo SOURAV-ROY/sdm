@@ -1,4 +1,16 @@
+---
+title: Realtime Dashboards
+related:
+  - monitoring/elastic-apm
+  - monitoring/error-rate-alerts
+  - monitoring/latency-percentiles
+  - monitoring/prometheus-grafana
+  - monitoring/README
+---
+
 # Real-Time Monitoring Dashboards
+
+<DifficultyBadge level="advanced" />
 
 In system design, collecting raw telemetry data (logs, metrics, and traces) is only half the battle. If an outage occurs at 3:00 AM, engineers need a fast, visual way to understand the health of the entire system at a glance. **Real-time Monitoring Dashboards** act as a standard "single pane of glass" to visualize this data, allowing teams to identify trends, pinpoint bottlenecks, and correlate application errors with infrastructure spikes.
 

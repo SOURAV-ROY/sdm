@@ -1,4 +1,16 @@
+---
+title: Fault Tolerance Crashes
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # What Happens When Servers Crash?
+
+<DifficultyBadge level="beginner" />
 
 In a monolithic world, a server crash is a catastrophe. In distributed systems, it's just **Tuesday**.
 

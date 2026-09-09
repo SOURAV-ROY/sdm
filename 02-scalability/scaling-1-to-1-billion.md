@@ -1,4 +1,14 @@
+---
+title: Scaling 1 To 1 Billion
+related:
+  - scalability/load-balancing
+  - scalability/README
+  - scalability/scalability
+---
+
 # 🚀 Scaling from 1 to 1 Billion Users — The Complete Journey
+
+<DifficultyBadge level="intermediate" />
 
 > A step-by-step architectural evolution of a real-world system, from a single laptop server to a globally distributed platform serving billions of users — with real company examples, detailed diagrams, code, and failure-mode analysis at every stage.
 

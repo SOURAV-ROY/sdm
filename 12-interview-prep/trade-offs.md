@@ -1,4 +1,16 @@
+---
+title: Trade Offs
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # Trade-Offs — Core Concepts
+
+<DifficultyBadge level="advanced" />
 
 > **Interview Relevance: High** — Demonstrating the ability to weigh different options and choose the right one for the specific system requirements is a key signal of seniority.
 

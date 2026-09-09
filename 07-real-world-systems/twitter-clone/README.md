@@ -1,5 +1,7 @@
 # 🐦 System Design: Twitter / X (Social Media Feed)
 
+<DifficultyBadge level="intermediate" />
+
 > One of the most common and complex system design questions.
 
 ---

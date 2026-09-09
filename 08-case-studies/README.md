@@ -1,4 +1,16 @@
+---
+title: README
+related:
+  - case-studies/01-url-shortener
+  - case-studies/02-chat-application
+  - case-studies/03-netflix-video-streaming
+  - case-studies/04-ecommerce-microservices
+  - case-studies/how-to-manage-case-studies
+---
+
 # 🎯 System Design Interview — Master Template
+
+<DifficultyBadge level="advanced" />
 
 > Use this framework for every system design interview. Interviewers expect structure.
 

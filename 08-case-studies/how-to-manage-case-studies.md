@@ -1,4 +1,16 @@
+---
+title: How To Manage Case Studies
+related:
+  - case-studies/01-url-shortener
+  - case-studies/02-chat-application
+  - case-studies/03-netflix-video-streaming
+  - case-studies/04-ecommerce-microservices
+  - case-studies/README
+---
+
 # How to Manage & Study Case Studies
+
+<DifficultyBadge level="advanced" />
 
 Approaching a new system design case study can be overwhelming. To extract the maximum value out of each study and prepare effectively for interviews, you need a structured management approach.
 

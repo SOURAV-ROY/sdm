@@ -1,4 +1,16 @@
+---
+title: CODING STANDARDS
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/design-patterns
+  - foundations/dns-lookup
+---
+
 # Engineering Coding Standards
+
+<DifficultyBadge level="beginner" />
 
 **Status:** Draft — customize and ratify with your team
 **Scope:** JavaScript/TypeScript, Go, Java, SQL

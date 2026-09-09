@@ -1,4 +1,16 @@
+---
+title: Databases
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/deep-dive-detailed-design
+---
+
 # Databases — Core Concepts
+
+<DifficultyBadge level="advanced" />
 
 > **Interview Relevance: Critical** — Choosing the right database is the most frequent decision point in any system design interview.
 

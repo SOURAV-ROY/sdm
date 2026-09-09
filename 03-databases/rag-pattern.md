@@ -1,4 +1,16 @@
+---
+title: Rag Pattern
+related:
+  - databases/ann-hnsw-index
+  - databases/data-storage-patterns
+  - databases/database-management
+  - databases/database-sharding
+  - databases/distributed-databases
+---
+
 # 🤖 RAG Pattern — Complete Guide
+
+<DifficultyBadge level="intermediate" />
 
 > Retrieval-Augmented Generation: Giving LLMs a reliable memory and ending hallucinations.
 

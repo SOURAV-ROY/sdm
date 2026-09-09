@@ -1,4 +1,16 @@
+---
+title: Netflix Video Streaming
+related:
+  - case-studies/01-url-shortener
+  - case-studies/02-chat-application
+  - case-studies/04-ecommerce-microservices
+  - case-studies/how-to-manage-case-studies
+  - case-studies/README
+---
+
 # Case Study: Video Streaming (Netflix/YouTube)
+
+<DifficultyBadge level="advanced" />
 
 > **Difficulty:** Advanced | **Category:** Data-Intensive & High Bandwidth | **Similar Systems:** Twitch, Hulu
 

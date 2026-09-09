@@ -1,4 +1,16 @@
+---
+title: Vector Search
+related:
+  - databases/ann-hnsw-index
+  - databases/data-storage-patterns
+  - databases/database-management
+  - databases/database-sharding
+  - databases/distributed-databases
+---
+
 # 🔍 Vector Search Deep Dive
+
+<DifficultyBadge level="intermediate" />
 
 > Understanding how systems find the "closest" match across different search paradigms.
 

@@ -1,5 +1,7 @@
 # 🎬 Netflix System Design & Architecture
 
+<DifficultyBadge level="intermediate" />
+
 > A deep-dive into how Netflix serves **260M+ subscribers** across **190 countries**, streaming **~15% of global internet traffic** at peak hours.
 
 ---

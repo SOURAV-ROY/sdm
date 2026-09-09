@@ -1,5 +1,7 @@
 # Instagram System Design: Scaling Media and Feeds
 
+<DifficultyBadge level="intermediate" />
+
 Instagram is a massive-scale social media platform focusing on photos and videos. Designing Instagram requires solving two major challenges: **High-volume media storage** and **Efficient feed generation** for billions of users.
 
 ---

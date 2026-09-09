@@ -1,4 +1,16 @@
+---
+title: Clustering Fundamentals
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+  - foundations/dns-lookup
+---
+
 # Clustering Fundamentals: Scaling Through Unity
+
+<DifficultyBadge level="beginner" />
 
 A **Cluster** is a collection of inter-connected servers (nodes) that work together to act as a single, more powerful system. Clustering is the backbone of horizontal scaling and high availability.
 

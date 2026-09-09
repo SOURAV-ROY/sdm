@@ -1,4 +1,16 @@
+---
+title: README
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # 📡 Level 1 — Foundations (Introduction)
+
+<DifficultyBadge level="beginner" />
 
 > **Welcome to System Design Mastery!** 🚀
 >
@@ -25,6 +37,63 @@
 13. [Native Mobile Stacks](#113-native-mobile-stacks)
 14. [Practice Exercise](#practice-exercise)
 15. [Checklist & Deep Dives](#checklist-before-moving-on)
+16. [🧩 Core Concepts at a Glance](#-core-concepts-at-a-glance)
+
+---
+
+## 🧩 Core Concepts at a Glance {#-core-concepts-at-a-glance}
+
+> The seven foundational pillars you must understand before designing any
+> large-scale system. Each card links to its full deep-dive.
+
+<div class="concept-grid">
+
+<ConceptCard title="DNS Lookup" icon="🔍" difficulty="beginner" :tags="['networking', 'infrastructure']">
+Translates human-readable domains (`google.com`) into IP addresses via a
+hierarchical, cached lookup chain. The **first** network hop for nearly
+every user request.
+</ConceptCard>
+
+<ConceptCard title="Load Balancing" icon="⚖️" difficulty="intermediate" :tags="['scaling', 'traffic']">
+Distributes incoming requests across a pool of backend servers using
+strategies like **round-robin**, **least-connections**, or **consistent
+hashing** — and terminates unhealthy nodes automatically.
+</ConceptCard>
+
+<ConceptCard title="CDN & Caching" icon="🌐" difficulty="intermediate" :tags="['performance', 'edge']">
+Replicates static and dynamic content to **edge nodes** close to users,
+shaving round-trip time and shielding origin servers from traffic spikes.
+</ConceptCard>
+
+<ConceptCard title="Proxies" icon="🛡️" difficulty="beginner" :tags="['networking', 'security']">
+**Forward** proxies hide clients; **reverse** proxies hide servers.
+Both enable caching, TLS termination, auth, and request transformation.
+</ConceptCard>
+
+<ConceptCard title="Clustering & HA" icon="🧩" difficulty="advanced" :tags="['reliability', 'scaling']">
+Multiple nodes cooperate to present a **single logical service** with
+no single point of failure — via leader election, quorum, and replica
+rebalancing.
+</ConceptCard>
+
+<ConceptCard title="Fault Tolerance" icon="💥" difficulty="advanced" :tags="['reliability', 'resilience']">
+Designs systems that **degrade gracefully** when components fail —
+using retries with backoff, circuit breakers, bulkheads, and idempotent
+operations.
+</ConceptCard>
+
+<ConceptCard title="AuthN & AuthZ" icon="🔐" difficulty="intermediate" :tags="['security', 'identity']">
+**Authentication** answers *"who are you?"*; **Authorization** answers
+*"what can you do?"* — implemented via sessions, JWT, OAuth 2.0, and
+RBAC/ABAC policies.
+</ConceptCard>
+
+<ConceptCard title="Networking Fundamentals" icon="📡" difficulty="beginner" :tags="['tcp/ip', 'http']">
+The OSI layers, the TCP three-way handshake, TLS handshakes, and how
+HTTP/1.1, HTTP/2, and HTTP/3 differ at the wire level.
+</ConceptCard>
+
+</div>
 
 ---
 

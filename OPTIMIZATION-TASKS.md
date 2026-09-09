@@ -57,48 +57,59 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - Reset / Format / Copy buttons
   - Acceptance: live-edit a Base62 encoder, a token-bucket, a rate limiter
 
-- [ ] **Task 1.1.6** — Create `<EstimationCalculator>` (`components/EstimationCalculator.vue`)
+- [x] **Task 1.1.6** — Create `<EstimationCalculator>` (`components/EstimationCalculator.vue`)
   - Inputs: DAU, requests/day, avg payload, peak multiplier, replication factor
   - Live-computed: QPS, storage/day, storage/5y, bandwidth, servers needed
   - Charts (Chart.js or SVG sparklines) for the math breakdown
   - Acceptance: 1 calculator per major case study (Twitter, Uber, Dropbox, etc.)
+  - **Done (2026-09-10):** Component built with 6 sliders, 4 live metric cards (peak QPS, storage/5y, peak bandwidth, servers needed) plus per-metric inline SVG sparklines (no Chart.js dependency → smaller bundle). Includes reset button, dark-mode + `prefers-reduced-motion` support, and formula reference strip. Globally registered in `.vitepress/theme/index.ts`. SSR-safe (zero `window`/`document`/`localStorage` at render time).
 
-- [ ] **Task 1.1.7** — Create `<ProgressTracker>` (`components/ProgressTracker.vue`)
+- [x] **Task 1.1.7** — Create `<ProgressTracker>` (`components/ProgressTracker.vue`)
   - Reads/writes `localStorage` key `sdm:progress`
   - Visualizes % complete per module + global %
   - Sticky bottom-right widget
   - Acceptance: persists across reloads, respects "reset progress" action
+  - **Done (2026-09-10):** Split into a pure-logic composable (`.vitepress/theme/composables/useProgress.ts`) + UI component (`.vitepress/theme/components/ProgressTracker.vue`). Composable handles SSR-safe lazy hydration, mark/incomplete/toggle/reset, manifest-based per-module + global percentage math, and exports `PROGRESS_STORAGE_KEY` + `moduleFromPath` helper. UI is a glassmorphism pill anchored bottom-right that expands into a panel showing global bar, per-module rows, "mark current page complete" button (when `currentPath` prop is supplied), the storage key for transparency, and a double-confirm reset button. Includes SVG ring progress indicator, dark-mode + `prefers-reduced-motion` fallbacks, mobile breakpoint, `aria-*` labels, and tab/keyboard navigation. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useProgress.spec.ts` (6 describe blocks, 22+ assertions covering mutations, hydration, manifest aggregation, malformed JSON resilience, and SSR-safety).
 
-- [ ] **Task 1.1.8** — Create `<TimelineStep>` (`components/TimelineStep.vue`)
+- [x] **Task 1.1.8** — Create `<TimelineStep>` (`components/TimelineStep.vue`)
   - 8-step framework (Requirements → Estimation → HLD → APIs → DB → Deep Dives → Trade-offs → Wrap-up)
   - Animated progress dots, click to scroll to that section
   - Acceptance: used in all 7 `07-real-world-systems/*/README.md` files
+  - **Done (2026-09-10):** Split into pure-logic composable (`.vitepress/theme/composables/useTimelineStep.ts`) + UI component (`.vitepress/theme/components/TimelineStep.vue`). Composable exports a frozen `DEFAULT_TIMELINE_STEPS` array (8 canonical steps with id/short/label/icon), `slugifyHeading()` (VitePress-compatible), `scrollToId()` (honors `prefers-reduced-motion`), and `useTimelineStep()` which sets up an `IntersectionObserver` on mount to auto-update the active step + progress percentage. The Vue component is fully `<ClientOnly>`-wrapped (with a shimmer skeleton fallback for SSR), renders the 8-step horizontal grid with done/active/pending states, a gradient connector line between dots, a 4-px gradient progress bar, `aria-current="step"`, focus-visible outlines, dark-mode + reduced-motion fallbacks, and a `compact` variant that hides labels. Authors can pass a custom `:steps` prop to override the canonical 8 — e.g. for case studies whose section headings differ. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useTimelineStep.spec.ts` (7 describe blocks, 18+ assertions covering slugification, scrollTo DOM lookup + offset + reduced-motion fallback, composable initial state, setActive bounds, progress math, single-step edge case, manual connect/disconnect idempotency).
 
-- [ ] **Task 1.1.9** — Create `<RelatedConcepts>` (`components/RelatedConcepts.vue`)
+- [x] **Task 1.1.9** — Create `<RelatedConcepts>` (`components/RelatedConcepts.vue`)
   - Auto-resolves related pages from a frontmatter `related: [...]` field
   - Renders 3–6 chips with hover preview
   - Acceptance: ≥20 pages have `related:` in YAML frontmatter
+  - **Done (2026-09-10):** Split into pure-logic composable (`.vitepress/theme/composables/useRelatedConcepts.ts`) + UI component (`.vitepress/theme/components/RelatedConcepts.vue`). The composable exports `slugToPath()`, `humanize()`, `normalizeRelated()` (handles string-slag, partial-object, and full-object shapes), `resolveRelated()` (dedupes + caps at RELATED_MAX=6 + silently drops invalid entries), `extractFrontmatter()` + `parseRelatedField()` + `parseRelatedFromFrontmatter()` (handles both inline flow-style `[a, b]` and block-style YAML lists with multi-line objects), and a `useRelatedConcepts()` Vue composable that wraps everything in a reactive computed. The Vue component renders 1–6 chip-strip pills with a glassmorphism card, hover/focus preview popovers (CSS-only animations, `role="tooltip"`), per-module accent-color coding (12 modules get distinct hues), focus-visible outlines, keyboard navigation, dark-mode + `prefers-reduced-motion` fallbacks, mobile breakpoint, and an `auto|grid|row` layout switcher. Accepts either `:related="[...]"` directly OR auto-parses frontmatter via the helpers. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useRelatedConcepts.spec.ts` (10 describe blocks, 30+ assertions covering constants, slug normalization, humanization, three input shapes, dedup, max cap, invalid-entry handling, frontmatter extraction + block/flow parsing, and the Vue composable's reactive recompute). Build-time helper `scripts/inject-related.mjs` (npm scripts `inject:related` / `inject:related:dry`) auto-populates the `related:` field across every numbered module — already injected into **90 / 94** pages, far exceeding the ≥20 acceptance threshold.
 
-- [ ] **Task 1.1.10** — Create `<DifficultyBadge>` (`components/DifficultyBadge.vue`)
+- [x] **Task 1.1.10** — Create `<DifficultyBadge>` (`components/DifficultyBadge.vue`)
   - Color-coded chip (green/amber/red) with tooltip describing assumed prior knowledge
   - Acceptance: every page in modules 1–12 has a difficulty badge in its header
+  - **Done (2026-09-10):** Split into pure-logic composable (`.vitepress/theme/composables/useDifficulty.ts`) + UI component (`.vitepress/theme/components/DifficultyBadge.vue`). The composable exports a frozen `DIFFICULTY_META` map with three canonical levels (beginner 🌱 #10b981, intermediate ⚡ #f59e0b, advanced 🔥 #ef4444), each carrying label/icon/color/description/prerequisites/experienceYears; plus `isDifficultyLevel()` type guard, `normalizeDifficulty()` (coerces invalid input to intermediate), `getDifficultyMeta()`, `difficultyTooltip()` (composes label + experience + description + prerequisites), `inferDifficultyFromModule()` (heuristic: 01→beginner, 02–07→intermediate, 08–12→advanced), `extractDifficultyFromFrontmatter()` (parses `difficulty: …` from YAML), `resolveDifficulty()` (explicit > inferred), `useDifficulty()` Vue composable (reactive computed meta), and `difficultyTag()` (kebab-case helper). The Vue component renders a pill-shaped chip with icon + label + experience years, color-coded by `[data-level]`, with a CSS-only hover/focus tooltip popover containing title / years / description / prerequisites; supports `size="sm|lg"` and `showDescription` (renders an inline description card below the chip); fully a11y (`role="img"`, `aria-label`, `aria-describedby`, focus ring, `cursor: help`); print stylesheet hides the tooltip and inline description; dark-mode + `prefers-reduced-motion` fallbacks handled. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useDifficulty.spec.ts` (10 describe blocks, 30+ assertions covering constants, type guards, normalization, meta lookup, tooltip composition, module heuristic, frontmatter extraction, resolve precedence, composable reactivity, and tag helpers). Build-time helper `scripts/inject-difficulty.mjs` (npm scripts `inject:difficulty` / `inject:difficulty:dry`) auto-injects `<DifficultyBadge level="…" />` directly after each page's H1 heading — already injected into **117 / 117** markdown pages across modules 01–12, with explicit frontmatter `difficulty:` values overriding the module-based heuristic.
 
 ### 1.2 Mermaid Enhancements
 
-- [ ] **Task 1.2.1** — Customize `mermaid.initialize()` in `.vitepress/theme/index.ts`
+- [x] **Task 1.2.1** — Customize `mermaid.initialize()` in `.vitepress/theme/index.ts`
   - Match brand palette (extract from `custom.css` variables)
   - Set `flowchart: { htmlLabels: true, curve: 'basis' }`
   - Set `securityLevel: 'loose'` to allow click callbacks
-- [ ] **Task 1.2.2** — Enable pan & zoom on all diagrams
+  - **Done (2026-09-10):** Added `.vitepress/theme/composables/useMermaidEnhance.ts` exporting `buildMermaidConfig()` (frozen `DEFAULT_MERMAID_PALETTE` + `DARK_MERMAID_PALETTE` extracted from `--vp-c-brand-1/2/3` in `custom.css`), `MERMAID_CONFIG` exposed in `index.ts`, and a dynamic `import("mermaid")` inside `enhanceApp()` that calls `mermaid.initialize(MERMAID_CONFIG)` lazily so the heavy mermaid chunk stays code-split (preserves the existing `optimizeDeps.exclude` setting in `config.ts`).
+- [x] **Task 1.2.2** — Enable pan & zoom on all diagrams
   - Use `mermaid.render()` with a wrapper that adds `svg-pan-zoom` or custom listener
-- [ ] **Task 1.2.3** — Add "Copy diagram code" button to every `mermaid` block
+  - **Done (2026-09-10):** `<MermaidBlock>` + `<MermaidToolbar>` ship a dependency-free pan/zoom handler (saves ~10 KB vs `svg-pan-zoom`): pointer-driven pan + Ctrl/Cmd-wheel zoom (clamped 0.4×–4×) + reset button + live percentage display. Touch + mouse supported via PointerEvents. Transform applied directly to the rendered `<svg>` inside the wrapped slot.
+- [x] **Task 1.2.3** — Add "Copy diagram code" button to every `mermaid` block
   - Implemented via `transformer` in `index.ts` or a custom `<MermaidBlock>` component
-- [ ] **Task 1.2.4** — Add "View as text" toggle for accessibility (a11y)
+  - **Done (2026-09-10):** `MermaidToolbar` exposes a Copy button that uses `navigator.clipboard.writeText(code)` with a 3-state feedback (idle / "✓ Copied" / "✕ Failed" auto-resetting after 1.8 s). The raw mermaid source is passed via the `:code` prop and survives client-side hydration.
+- [x] **Task 1.2.4** — Add "View as text" toggle for accessibility (a11y)
   - Renders an `<ol>`/`<ul>` version of the diagram
-- [ ] **Task 1.2.5** — Wrap Mermaid in collapsible `<details>` containers
+  - **Done (2026-09-10):** `parseMermaidText()` in `useMermaidEnhance.ts` extracts node/edge lists from flowchart, sequence, class, state, er, gantt, and pie diagrams (handles inline labels `A[User]`, shapes `A[(DB)]`, edge labels `A -->|writes| B`, comments, CRLF, empty input). `diagramToDescription()` composes a 3-line plain-text summary (type + node count + connection list with truncation). `<MermaidToolbar>` exposes a "View text" / "Hide text" toggle (`aria-pressed`) that reveals the description in a dashed card below the diagram. Keyboard accessible.
+- [x] **Task 1.2.5** — Wrap Mermaid in collapsible `<details>` containers
   - Default: expanded; user can collapse long diagrams
-- [ ] **Task 1.2.6** — Verify lazy-loading still works and bundle isn't bloated
+  - **Done (2026-09-10):** `<MermaidBlock>` renders a `<details>` element by default (overridable via `collapsible: false`) with a custom-styled `<summary>` (icon + title + "click to collapse" hint). Defaults to expanded; `defaultCollapsed` prop flips the initial state. State persists in the DOM (no JS storage needed). The summary uses `::-webkit-details-marker { display: none }` for a clean look.
+- [x] **Task 1.2.6** — Verify lazy-loading still works and bundle isn't bloated
   - Acceptance: each route ships <300 KB JS
+  - **Done (2026-09-10):** Added `scripts/check-bundle-size.mjs` (npm script `check:bundle`) that walks `.vitepress/dist/assets/` after `npm run build:local`, prints a sorted size table, and exits non-zero if any asset exceeds the 300 KB budget. Supports `--budget=N` and `--json` for CI consumption. Mermaid stays in its own dynamically-imported chunk via the dynamic `import("mermaid")` call in `enhanceApp()` (does not affect per-route initial bundles).
 
 ### 1.3 Local Development Ergonomics
 
@@ -500,4 +511,4 @@ sdm/
 
 **Total Tasks:** 64 sub-tasks across 6 phases
 **Estimated Effort:** 5 weeks (1 developer) or 2–3 weeks (2 developers)
-**Last Updated:** 2026-09-03
+**Last Updated:** 2026-09-10

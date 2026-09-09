@@ -1,5 +1,7 @@
 # Enterprise Notification System: Scaling to 1 Billion/Day
 
+<DifficultyBadge level="intermediate" />
+
 Designing a notification system that handles **1 billion messages per day** is an exercise in extreme reliability and scalability. At this scale, even a 0.01% failure rate means 100,000 users missed their critical alerts.
 
 This guide explores the architecture of a high-performance, multi-channel (SMS, Email, Push) notification system used by enterprise giants like Uber, Airbnb, and Amazon.

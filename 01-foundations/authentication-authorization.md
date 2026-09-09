@@ -1,4 +1,16 @@
+---
+title: Authentication Authorization
+related:
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+  - foundations/dns-lookup
+---
+
 # 🔐 Authentication and Authorization
+
+<DifficultyBadge level="beginner" />
 
 > **Foundation concept — required reading for every system.**
 >

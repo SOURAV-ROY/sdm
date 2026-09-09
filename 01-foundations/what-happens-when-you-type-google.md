@@ -1,9 +1,17 @@
 ---
 prev: false
 next: false
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
 ---
 
 # What Happens When You Type Google.com in Your Browser?
+
+<DifficultyBadge level="beginner" />
 
 A classic system design and computer science interview question. Based on the ByteByteGo architecture infographic, here is a step-by-step breakdown of the complex processes that happen behind the scenes in milliseconds.
 

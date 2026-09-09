@@ -1,4 +1,16 @@
+---
+title: Docker
+related:
+  - microservices/distributed-systems
+  - microservices/grpc
+  - microservices/model-context-protocol
+  - microservices/README
+  - microservices/role-menu-permission
+---
+
 # 🐳 Docker — Complete Guide
+
+<DifficultyBadge level="intermediate" />
 
 > A practical, visual, and example-driven guide to mastering Docker from zero to production.
 

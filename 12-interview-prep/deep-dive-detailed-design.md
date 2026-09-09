@@ -1,4 +1,16 @@
+---
+title: Deep Dive Detailed Design
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # Deep Dive & Detailed Design (Step 4 Deep Dive)
+
+<DifficultyBadge level="advanced" />
 
 > **Time Budget: 15–20 minutes** — The heart of the interview. This is where senior candidates separate themselves.
 

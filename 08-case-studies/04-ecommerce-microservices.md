@@ -1,4 +1,16 @@
+---
+title: Ecommerce Microservices
+related:
+  - case-studies/01-url-shortener
+  - case-studies/02-chat-application
+  - case-studies/03-netflix-video-streaming
+  - case-studies/how-to-manage-case-studies
+  - case-studies/README
+---
+
 # 🛒 E-Commerce Platform — Microservices Architecture & System Design
+
+<DifficultyBadge level="advanced" />
 
 > **Difficulty:** Advanced | **Category:** Write-Heavy, Event-Driven | **Similar Systems:** Amazon, Daraz, Shopify, Shopee
 

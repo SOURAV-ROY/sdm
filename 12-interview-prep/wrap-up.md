@@ -1,4 +1,16 @@
+---
+title: Wrap Up
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # Wrap-Up (Step 5 Deep Dive)
+
+<DifficultyBadge level="advanced" />
 
 > **Time Budget: 5 minutes** — The final act. Leave a lasting impression by showing system thinking beyond the immediate design.
 

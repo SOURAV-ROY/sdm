@@ -1,5 +1,7 @@
 # Real World Systems
 
+<DifficultyBadge level="intermediate" />
+
 Explore end-to-end system design breakdowns for widely used products and platforms.
 
 These case studies focus on practical architecture choices, trade-offs, and scaling strategies used in production.

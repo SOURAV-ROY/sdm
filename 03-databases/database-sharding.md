@@ -1,4 +1,16 @@
+---
+title: Database Sharding
+related:
+  - databases/ann-hnsw-index
+  - databases/data-storage-patterns
+  - databases/database-management
+  - databases/distributed-databases
+  - databases/faiss-vector-database
+---
+
 # Database Sharding (by User ID)
+
+<DifficultyBadge level="intermediate" />
 
 When an application grows massively (e.g., millions of users), a single database server cannot handle the sheer volume of data and the high number of read/write operations. Even if you upgrade the server to the most expensive hardware available (Vertical Scaling), you will eventually hit a physical limit.
 

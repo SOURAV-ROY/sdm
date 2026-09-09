@@ -1,4 +1,16 @@
+---
+title: Faiss Vector Database
+related:
+  - databases/ann-hnsw-index
+  - databases/data-storage-patterns
+  - databases/database-management
+  - databases/database-sharding
+  - databases/distributed-databases
+---
+
 # ⚡ FAISS (Facebook AI Similarity Search)
+
+<DifficultyBadge level="intermediate" />
 
 > The engine behind billion-scale semantic search.
 

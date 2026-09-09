@@ -1,4 +1,16 @@
+---
+title: Caching
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+  - interview-prep/deep-dive-detailed-design
+---
+
 # Caching — Core Concepts
+
+<DifficultyBadge level="advanced" />
 
 > **Interview Relevance: Very High** — Caching is the #1 tool for scaling reads. Know every layer, every policy, and every trade-off.
 

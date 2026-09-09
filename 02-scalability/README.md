@@ -1,4 +1,14 @@
+---
+title: README
+related:
+  - scalability/load-balancing
+  - scalability/scalability
+  - scalability/scaling-1-to-1-billion
+---
+
 # 📈 Level 2 — Scalability
+
+<DifficultyBadge level="intermediate" />
 
 > Learn how to design systems that grow from 100 users to 100 million.
 

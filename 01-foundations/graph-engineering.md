@@ -1,4 +1,16 @@
+---
+title: Graph Engineering
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # Graph Engineering — The Complete Guide
+
+<DifficultyBadge level="beginner" />
 
 > A deep dive into Graph Engineering: what graphs are in software systems, when and how to use them (graph databases, graph algorithms, knowledge graphs, graph neural networks), with rich code examples and ASCII diagrams for your documentation.
 

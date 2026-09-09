@@ -1,4 +1,16 @@
+---
+title: Insiders Guide
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # System Design Interview: An Insider's Guide
+
+<DifficultyBadge level="advanced" />
 
 > **"A system design interview is an open-ended conversation. There is no single correct answer. The goal is to evaluate your ability to navigate ambiguity, design scalable architectures, and articulate trade-offs."**
 

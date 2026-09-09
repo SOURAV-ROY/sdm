@@ -1,5 +1,7 @@
 # Candy Crush Saga System Design: 1 Billion Users at Scale
 
+<DifficultyBadge level="intermediate" />
+
 Candy Crush Saga by King is one of the highest-grossing mobile games ever made. At its peak, it serves **over 200 million** daily active users (DAU) with a registered base exceeding 1 billion. Designing this at scale requires solving problems in **game state persistence**, **real-time leaderboards**, **lives/boosters**, and **live events**.
 
 ---

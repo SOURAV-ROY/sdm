@@ -1,4 +1,16 @@
+---
+title: Clustering Fundamentals Deep Dive
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+  - foundations/dns-lookup
+---
+
 # Clustering Fundamentals: Scaling Through Unity — Deep Dive
+
+<DifficultyBadge level="beginner" />
 
 > **How to use this page.** This is the long-form reference for [Clustering Fundamentals](./clustering-fundamentals.md). The short page gives you the **60-second summary** (why clusters exist, the three flavours, a Node.js `cluster` snippet). This page gives you the **full mental model**: the algorithms that hold a cluster together, the failure modes, and the code you would actually ship in production — single-process, multi-process on one box, and multi-node with Docker / HAProxy / Kubernetes.
 

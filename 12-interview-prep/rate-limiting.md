@@ -1,4 +1,16 @@
+---
+title: Rate Limiting
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # Rate Limiting — Core Concepts
+
+<DifficultyBadge level="advanced" />
 
 > **Interview Relevance: Very High** — "How would you prevent API abuse?" appears in nearly every FAANG system design or deep-dive round. Know the algorithms and where to enforce them.
 

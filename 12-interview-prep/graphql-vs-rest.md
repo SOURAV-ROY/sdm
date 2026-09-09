@@ -1,4 +1,16 @@
+---
+title: Graphql Vs Rest
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # GraphQL vs REST — API Design
+
+<DifficultyBadge level="advanced" />
 
 > **Interview Relevance: High** — Interviewers frequently ask when to choose GraphQL over REST. Know the trade-offs cold, and be ready to justify your API design choice with concrete reasons.
 

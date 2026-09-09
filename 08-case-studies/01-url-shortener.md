@@ -1,4 +1,16 @@
+---
+title: Url Shortener
+related:
+  - case-studies/02-chat-application
+  - case-studies/03-netflix-video-streaming
+  - case-studies/04-ecommerce-microservices
+  - case-studies/how-to-manage-case-studies
+  - case-studies/README
+---
+
 # Case Study: URL Shortener
+
+<DifficultyBadge level="advanced" />
 
 > **Difficulty:** Beginner | **Category:** Read-Heavy | **Similar Systems:** Pastebin
 
