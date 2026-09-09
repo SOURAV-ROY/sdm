@@ -1,5 +1,6 @@
 import {
   computed,
+  getCurrentInstance,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -176,21 +177,28 @@ export function useTimelineStep(
     }
   }
 
-  onMounted(() => {
-    // Defer to next tick so the page has rendered the headings.
-    requestAnimationFrame(() => connect());
-  });
-
-  onBeforeUnmount(() => disconnect());
-
-  // Reconnect when steps change (e.g. dynamic page navigation).
-  watch(
-    () => steps.map((s) => s.id).join("|"),
-    () => {
-      disconnect();
+  // Only register lifecycle hooks when invoked from inside a component
+  // setup() — calling `useTimelineStep()` from tests/SSR-shared utilities
+  // would otherwise emit `onMounted is called when there is no active
+  // component instance` warnings. `getCurrentInstance()` returns the
+  // active component instance (or null outside setup).
+  if (getCurrentInstance()) {
+    onMounted(() => {
+      // Defer to next tick so the page has rendered the headings.
       requestAnimationFrame(() => connect());
-    }
-  );
+    });
+
+    onBeforeUnmount(() => disconnect());
+
+    // Reconnect when steps change (e.g. dynamic page navigation).
+    watch(
+      () => steps.map((s) => s.id).join("|"),
+      () => {
+        disconnect();
+        requestAnimationFrame(() => connect());
+      }
+    );
+  }
 
   function scrollTo(idx: number) {
     const step = steps[idx];
