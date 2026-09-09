@@ -41,7 +41,8 @@
     "inject:related": "node scripts/inject-related.mjs --write",
     "inject:related:dry": "node scripts/inject-related.mjs",
     "inject:difficulty": "node scripts/inject-difficulty.mjs --write",
-    "inject:difficulty:dry": "node scripts/inject-difficulty.mjs"
+    "inject:difficulty:dry": "node scripts/inject-difficulty.mjs",
+    "check:bundle": "node scripts/check-bundle-size.mjs"
   },
   "devDependencies": {
     "@types/node": "^25.4.0",
