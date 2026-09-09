@@ -64,11 +64,12 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - Acceptance: 1 calculator per major case study (Twitter, Uber, Dropbox, etc.)
   - **Done (2026-09-10):** Component built with 6 sliders, 4 live metric cards (peak QPS, storage/5y, peak bandwidth, servers needed) plus per-metric inline SVG sparklines (no Chart.js dependency → smaller bundle). Includes reset button, dark-mode + `prefers-reduced-motion` support, and formula reference strip. Globally registered in `.vitepress/theme/index.ts`. SSR-safe (zero `window`/`document`/`localStorage` at render time).
 
-- [ ] **Task 1.1.7** — Create `<ProgressTracker>` (`components/ProgressTracker.vue`)
+- [x] **Task 1.1.7** — Create `<ProgressTracker>` (`components/ProgressTracker.vue`)
   - Reads/writes `localStorage` key `sdm:progress`
   - Visualizes % complete per module + global %
   - Sticky bottom-right widget
   - Acceptance: persists across reloads, respects "reset progress" action
+  - **Done (2026-09-10):** Split into a pure-logic composable (`.vitepress/theme/composables/useProgress.ts`) + UI component (`.vitepress/theme/components/ProgressTracker.vue`). Composable handles SSR-safe lazy hydration, mark/incomplete/toggle/reset, manifest-based per-module + global percentage math, and exports `PROGRESS_STORAGE_KEY` + `moduleFromPath` helper. UI is a glassmorphism pill anchored bottom-right that expands into a panel showing global bar, per-module rows, "mark current page complete" button (when `currentPath` prop is supplied), the storage key for transparency, and a double-confirm reset button. Includes SVG ring progress indicator, dark-mode + `prefers-reduced-motion` fallbacks, mobile breakpoint, `aria-*` labels, and tab/keyboard navigation. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useProgress.spec.ts` (6 describe blocks, 22+ assertions covering mutations, hydration, manifest aggregation, malformed JSON resilience, and SSR-safety).
 
 - [ ] **Task 1.1.8** — Create `<TimelineStep>` (`components/TimelineStep.vue`)
   - 8-step framework (Requirements → Estimation → HLD → APIs → DB → Deep Dives → Trade-offs → Wrap-up)
