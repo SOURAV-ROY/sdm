@@ -44,12 +44,18 @@ graph LR
 
 **Benefits at a glance:**
 
-| Problem Without LB        | Solution With LB                         |
-| ------------------------- | ---------------------------------------- |
-| One server gets crushed   | Traffic is spread evenly                 |
-| A dead server kills users | LB detects failure and skips it          |
-| Adding servers is painful | LB pool grows transparently              |
-| Single point of failure   | Active-passive LB pairs remove that risk |
+<TradeOffTable
+  left-title="Without Load Balancer"
+  left-tagline="Single server handles everything"
+  right-title="With Load Balancer"
+  right-tagline="Traffic distributed across a pool"
+  :rows="[
+    { label: 'Load distribution', left: 'One server gets crushed', right: 'Traffic is spread evenly', why: 'Even cheap commodity boxes can serve far more traffic when load is spread across them.' },
+    { label: 'Failure handling', left: 'A dead server kills users', right: 'LB detects failure and skips it', why: 'Health checks let the LB pull bad nodes out of rotation within seconds.' },
+    { label: 'Scaling', left: 'Adding servers is painful', right: 'LB pool grows transparently', why: 'Just point the LB at the new node — no DNS changes, no client updates.' },
+    { label: 'Single point of failure', left: 'Yes — the lone server', right: 'Active-passive LB pairs remove that risk' }
+  ]"
+/>
 
 ---
 
@@ -75,13 +81,19 @@ graph TD
     end
 ```
 
-| Feature                 | Layer 4            | Layer 7                  |
-| ----------------------- | ------------------ | ------------------------ |
-| **Routing basis**       | IP + Port          | URL, headers, cookies    |
-| **Speed**               | Faster             | Slightly slower          |
-| **SSL termination**     | No                 | Yes                      |
-| **Content-based rules** | No                 | Yes                      |
-| **Use case**            | Raw TCP, databases | HTTP APIs, microservices |
+<TradeOffTable
+  left-title="Layer 4 (Transport)"
+  left-tagline="Fast, simple, network-level"
+  right-title="Layer 7 (Application)"
+  right-tagline="Smart, flexible, content-aware"
+  :rows="[
+    { label: 'Routing basis', left: 'IP + Port only', right: 'URL, headers, cookies, body', why: 'L4 reads only packet headers; L7 parses the full HTTP request to make smarter routing decisions.' },
+    { label: 'Speed', left: 'Faster — minimal inspection', right: 'Slightly slower — full request parse', why: 'L7 has to buffer and inspect the request, which costs CPU and adds a few ms of latency.' },
+    { label: 'SSL termination', left: 'No — passes encrypted traffic through', right: 'Yes — decrypts and re-encrypts', why: 'L7 LBs can read headers only after TLS is terminated, so they must own the certificates.' },
+    { label: 'Content-based rules', left: 'No — every request to the same backend gets the same treatment', right: 'Yes — route /api/* to one pool, /static/* to another', why: 'L7 can pattern-match on the URL or headers; L4 only sees where the connection started.' },
+    { label: 'Use case', left: 'Raw TCP, databases, UDP gaming', right: 'HTTP APIs, microservices, A/B testing' }
+  ]"
+/>
 
 ---
 
