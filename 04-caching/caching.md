@@ -1,3 +1,10 @@
+---
+title: Caching
+related:
+  - caching/cdn-optimization
+  - caching/README
+---
+
 # ⚡ Level 4 — Caching: Full Explanation
 
 > **Source files:**

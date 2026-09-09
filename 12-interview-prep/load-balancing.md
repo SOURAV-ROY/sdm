@@ -1,3 +1,13 @@
+---
+title: Load Balancing
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # Load Balancing — Core Concepts
 
 > **Interview Relevance: Very High** — Every scalable system needs a load balancer. Know the layers, algorithms, and trade-offs cold.

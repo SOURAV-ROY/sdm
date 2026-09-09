@@ -1,3 +1,13 @@
+---
+title: README
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # 📡 Level 1 — Foundations (Introduction)
 
 > **Welcome to System Design Mastery!** 🚀

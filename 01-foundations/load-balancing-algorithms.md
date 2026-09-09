@@ -1,3 +1,13 @@
+---
+title: Load Balancing Algorithms
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # ⚖️ Load Balancing Algorithms
 
 Load balancing is the process of distributing network traffic across multiple servers. This ensures no single server bears too much load, which improves responsiveness and availability.

@@ -1,3 +1,13 @@
+---
+title: README
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # System Design Interview Crack in FAANG
 
 Cracking a System Design interview at a FAANG (Facebook/Meta, Amazon, Apple, Netflix, Google) company or any top-tier tech firm requires more than just technical knowledge. It requires a structured approach to problem-solving, strong communication skills, and the ability to navigate ambiguity.

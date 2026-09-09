@@ -1,3 +1,13 @@
+---
+title: Transaction Success Rate
+related:
+  - monitoring/elastic-apm
+  - monitoring/error-rate-alerts
+  - monitoring/latency-percentiles
+  - monitoring/prometheus-grafana
+  - monitoring/README
+---
+
 # Transaction Success Rate
 
 In system design, while individual Service Error Rates tell you if a specific API or microservice is failing, they do not tell the full story from the customer's perspective. The **Transaction Success Rate (TSR)** shifts the focus from "Is the API healthy?" to "Is the user able to complete their overall goal?"

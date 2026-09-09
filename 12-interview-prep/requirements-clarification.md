@@ -1,3 +1,13 @@
+---
+title: Requirements Clarification
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # Requirements Clarification (Step 1 Deep Dive)
 
 > **Time Budget: 5–10 minutes** — The most critical phase. Never skip it.

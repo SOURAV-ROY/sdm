@@ -1,3 +1,13 @@
+---
+title: Consistency Patterns
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/database-scaling
+  - interview-prep/databases
+  - interview-prep/deep-dive-detailed-design
+---
+
 # Consistency & Availability Patterns — Core Concepts
 
 > **Interview Relevance: Critical** — Every design decision in a distributed system involves a consistency trade-off. Know the models, know where each applies, and know how to justify your choice.

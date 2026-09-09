@@ -1,3 +1,13 @@
+---
+title: Microservices
+related:
+  - interview-prep/back-of-envelope-estimation
+  - interview-prep/caching
+  - interview-prep/consistency-patterns
+  - interview-prep/database-scaling
+  - interview-prep/databases
+---
+
 # Microservices Architecture — Core Concepts
 
 > **Interview Relevance: Very High** — Understanding how services talk to each other, how clients find them, and how traffic enters the system is fundamental to every large-scale design.

@@ -37,7 +37,9 @@
     "build:local": "npm run format && vitepress build",
     "preview": "vitepress preview",
     "format": "prettier --write .",
-    "format:check": "prettier --check \"**/*.{md,mdx,js,ts,json}\""
+    "format:check": "prettier --check \"**/*.{md,mdx,js,ts,json}\"",
+    "inject:related": "node scripts/inject-related.mjs --write",
+    "inject:related:dry": "node scripts/inject-related.mjs"
   },
   "devDependencies": {
     "@types/node": "^25.4.0",

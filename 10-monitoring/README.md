@@ -1,3 +1,13 @@
+---
+title: README
+related:
+  - monitoring/elastic-apm
+  - monitoring/error-rate-alerts
+  - monitoring/latency-percentiles
+  - monitoring/prometheus-grafana
+  - monitoring/realtime-dashboards
+---
+
 # Monitoring
 
 Monitoring is essential in large-scale system design to gain visibility into the health, performance, and behavior of your applications. This module covers key monitoring strategies, metrics, and tools.

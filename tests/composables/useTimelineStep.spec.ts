@@ -28,7 +28,7 @@ describe("slugifyHeading", () => {
 
   it("strips punctuation like colons and em-dashes", () => {
     expect(slugifyHeading("Step 2 — Capacity Estimation")).toBe(
-      "step-2--capacity-estimation",
+      "step-2--capacity-estimation"
     );
   });
 
@@ -84,7 +84,16 @@ describe("scrollToId", () => {
     el.id = "target";
     // jsdom returns 0 for getBoundingClientRect; we override.
     el.getBoundingClientRect = () =>
-      ({ top: 200, left: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0 } as DOMRect);
+      ({
+        top: 200,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: 0,
+        height: 0,
+        x: 0,
+        y: 0,
+      }) as DOMRect;
     document.body.appendChild(el);
 
     const scrollSpy = vi.fn();
@@ -107,7 +116,16 @@ describe("scrollToId", () => {
     const el = document.createElement("div");
     el.id = "reduced";
     el.getBoundingClientRect = () =>
-      ({ top: 100, left: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0 } as DOMRect);
+      ({
+        top: 100,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: 0,
+        height: 0,
+        x: 0,
+        y: 0,
+      }) as DOMRect;
     document.body.appendChild(el);
 
     // jsdom doesn't implement matchMedia — stub it.
@@ -197,7 +215,16 @@ describe("useTimelineStep", () => {
     const el = document.createElement("section");
     el.id = "beta";
     el.getBoundingClientRect = () =>
-      ({ top: 50, left: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0 } as DOMRect);
+      ({
+        top: 50,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: 0,
+        height: 0,
+        x: 0,
+        y: 0,
+      }) as DOMRect;
     document.body.appendChild(el);
 
     const scrollSpy = vi.fn();

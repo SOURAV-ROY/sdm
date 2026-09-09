@@ -1,3 +1,13 @@
+---
+title: Networking
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # 🌐 Networking in System Design
 
 Understanding networking is the backbone of distributed systems. Let's break down the core protocols, how services communicate, and see a practical architecture example.

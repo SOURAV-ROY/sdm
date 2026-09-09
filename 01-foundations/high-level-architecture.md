@@ -1,3 +1,13 @@
+---
+title: High Level Architecture
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # High-Level System Architecture
 
 When designing a modern, scalable backend system (like Twitter, Instagram, or a large e-commerce site), traffic flows through several strict layers. Separating the system into these distinct layers allows us to scale each part independently.

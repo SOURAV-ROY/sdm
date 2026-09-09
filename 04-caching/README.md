@@ -1,3 +1,10 @@
+---
+title: README
+related:
+  - caching/caching
+  - caching/cdn-optimization
+---
+
 # ⚡ Level 4 — Caching
 
 > Caching is one of the highest-impact optimizations in system design.

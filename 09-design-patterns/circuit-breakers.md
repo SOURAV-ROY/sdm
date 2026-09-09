@@ -1,3 +1,13 @@
+---
+title: Circuit Breakers
+related:
+  - design-patterns/design-patterns-in-system-design
+  - design-patterns/event-sourcing
+  - design-patterns/exponential-backoff
+  - design-patterns/idempotency-keys
+  - design-patterns/README
+---
+
 # Circuit Breakers (Preventing Cascading Failures)
 
 In a microservices architecture, services constantly call other services over the internal network.

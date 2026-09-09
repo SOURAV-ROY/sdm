@@ -1,3 +1,13 @@
+---
+title: Saga Pattern
+related:
+  - design-patterns/circuit-breakers
+  - design-patterns/design-patterns-in-system-design
+  - design-patterns/event-sourcing
+  - design-patterns/exponential-backoff
+  - design-patterns/idempotency-keys
+---
+
 # Saga Pattern (Distributed Transactions)
 
 In a monolithic application, if an order fails at the last second, the database can easily rollback everything natively using a single SQL Transaction (e.g., `START TRANSACTION; ... ROLLBACK;`).

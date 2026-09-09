@@ -8,6 +8,7 @@ import ConceptCard from "./components/ConceptCard.vue";
 import EstimationCalculator from "./components/EstimationCalculator.vue";
 import ProgressTracker from "./components/ProgressTracker.vue";
 import TimelineStep from "./components/TimelineStep.vue";
+import RelatedConcepts from "./components/RelatedConcepts.vue";
 import { h } from "vue";
 
 export default {
@@ -26,6 +27,7 @@ export default {
     app.component("EstimationCalculator", EstimationCalculator);
     app.component("ProgressTracker", ProgressTracker);
     app.component("TimelineStep", TimelineStep);
+    app.component("RelatedConcepts", RelatedConcepts);
     if (typeof window !== "undefined" && router) {
       router.onAfterRouteChange = () => {
         window.scrollTo(0, 0);

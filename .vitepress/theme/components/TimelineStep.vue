@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { useTimelineStep, DEFAULT_TIMELINE_STEPS, type TimelineStepConfig } from "../composables/useTimelineStep";
+import {
+  useTimelineStep,
+  DEFAULT_TIMELINE_STEPS,
+  type TimelineStepConfig,
+} from "../composables/useTimelineStep";
 
 /**
  * TimelineStep — An interactive 8-step framework navigator. Renders
@@ -44,7 +48,7 @@ withDefaults(
     subtitle: "Jump to any step",
     scrollOffset: 80,
     variant: "horizontal",
-  },
+  }
 );
 
 const timeline = useTimelineStep(DEFAULT_TIMELINE_STEPS);
@@ -81,13 +85,19 @@ function handleClick(idx: number) {
           <button
             type="button"
             class="tl-stepper__dot"
-            :aria-current="timeline.activeIndex.value === idx ? 'step' : undefined"
+            :aria-current="
+              timeline.activeIndex.value === idx ? 'step' : undefined
+            "
             :aria-label="`Jump to step ${idx + 1}: ${step.label}`"
             :title="`${idx + 1}. ${step.label}`"
             @click="handleClick(idx)"
           >
             <span class="tl-stepper__dot-inner">
-              <span v-if="step.icon" class="tl-stepper__icon" aria-hidden="true">
+              <span
+                v-if="step.icon"
+                class="tl-stepper__icon"
+                aria-hidden="true"
+              >
                 {{ step.icon }}
               </span>
               <span v-else class="tl-stepper__num">{{ step.short }}</span>
@@ -341,8 +351,12 @@ function handleClick(idx: number) {
 }
 
 @keyframes tl-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* ─── Dark mode ─── */

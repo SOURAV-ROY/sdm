@@ -1,4 +1,11 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+  type Ref,
+} from "vue";
 
 /**
  * useTimelineStep — A composable that turns a list of section headings
@@ -29,18 +36,22 @@ export interface TimelineStepConfig {
  * may override this when the actual page headings differ (e.g. case
  * studies use a custom 8-step sequence).
  */
-export const DEFAULT_TIMELINE_STEPS: readonly TimelineStepConfig[] = Object.freeze(
-  [
+export const DEFAULT_TIMELINE_STEPS: readonly TimelineStepConfig[] =
+  Object.freeze([
     { id: "requirements", short: "1", label: "Requirements", icon: "📋" },
     { id: "estimation", short: "2", label: "Estimation", icon: "📐" },
-    { id: "high-level-design", short: "3", label: "High-Level Design", icon: "🏗️" },
+    {
+      id: "high-level-design",
+      short: "3",
+      label: "High-Level Design",
+      icon: "🏗️",
+    },
     { id: "apis", short: "4", label: "APIs", icon: "🔌" },
     { id: "data-model", short: "5", label: "Data Model", icon: "🗄️" },
     { id: "deep-dive", short: "6", label: "Deep Dive", icon: "🔬" },
     { id: "trade-offs", short: "7", label: "Trade-offs", icon: "⚖️" },
     { id: "wrap-up", short: "8", label: "Wrap-up", icon: "🎯" },
-  ],
-);
+  ]);
 
 /**
  * Compute the section id for a heading at the given index. We mirror
@@ -60,7 +71,8 @@ export function slugifyHeading(text: string): string {
 
 /** Smooth-scroll to an element by id. SSR-safe (no-op on server). */
 export function scrollToId(id: string, offset = 80): boolean {
-  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  if (typeof window === "undefined" || typeof document === "undefined")
+    return false;
   const el = document.getElementById(id);
   if (!el) return false;
   const top = el.getBoundingClientRect().top + window.scrollY - offset;
@@ -110,7 +122,7 @@ function createObserver(steps: TimelineStepConfig[], active: Ref<number>) {
       if (best === -1) {
         for (let i = offsets.length - 1; i >= 0; i--) {
           const el = document.querySelector(
-            `[data-tl-idx="${i}"][id="${steps[i]?.id}"]`,
+            `[data-tl-idx="${i}"][id="${steps[i]?.id}"]`
           );
           if (!el) continue;
           const rect = el.getBoundingClientRect();
@@ -125,7 +137,7 @@ function createObserver(steps: TimelineStepConfig[], active: Ref<number>) {
     {
       rootMargin: "-80px 0px -55% 0px",
       threshold: [0, 0.25, 0.5, 0.75, 1],
-    },
+    }
   );
 
   for (let i = 0; i < steps.length; i++) {
@@ -146,7 +158,7 @@ function createObserver(steps: TimelineStepConfig[], active: Ref<number>) {
  *              8-step framework is used.
  */
 export function useTimelineStep(
-  steps: readonly TimelineStepConfig[] = DEFAULT_TIMELINE_STEPS,
+  steps: readonly TimelineStepConfig[] = DEFAULT_TIMELINE_STEPS
 ) {
   const activeIndex = ref(0);
   let observer: IntersectionObserver | null = null;
@@ -176,7 +188,7 @@ export function useTimelineStep(
     () => {
       disconnect();
       requestAnimationFrame(() => connect());
-    },
+    }
   );
 
   function scrollTo(idx: number) {

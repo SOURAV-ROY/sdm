@@ -1,3 +1,13 @@
+---
+title: Practice Simple Blog
+related:
+  - foundations/authentication-authorization
+  - foundations/clustering-fundamentals-deep-dive
+  - foundations/clustering-fundamentals
+  - foundations/CODING-STANDARDS
+  - foundations/design-patterns
+---
+
 # 🛠️ Practice: Simple Blog Networking Layer
 
 > **Goal:** Design the networking layer for a simple blog serving 1 million monthly readers globally, handling both static images and dynamic posts.

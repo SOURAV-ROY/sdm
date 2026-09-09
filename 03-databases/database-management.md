@@ -1,3 +1,13 @@
+---
+title: Database Management
+related:
+  - databases/ann-hnsw-index
+  - databases/data-storage-patterns
+  - databases/database-sharding
+  - databases/distributed-databases
+  - databases/faiss-vector-database
+---
+
 # Enterprise Database Management
 
 > Managing a database for a small app is like organizing your personal bookshelf. Managing a database at an **enterprise scale** is like running a massive national library network. You need systems to handle millions of requests, prevent data loss, and ensure everything is lightning-fast.

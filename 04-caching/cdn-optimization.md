@@ -1,3 +1,10 @@
+---
+title: Cdn Optimization
+related:
+  - caching/caching
+  - caching/README
+---
+
 # Scaling & Optimizing CDNs for Media
 
 A Content Delivery Network (CDN) is a geographically distributed group of servers designed to deliver static content (like HTML, CSS files) securely and extremely quickly.

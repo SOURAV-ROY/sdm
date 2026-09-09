@@ -1,3 +1,13 @@
+---
+title: Exponential Backoff
+related:
+  - design-patterns/circuit-breakers
+  - design-patterns/design-patterns-in-system-design
+  - design-patterns/event-sourcing
+  - design-patterns/idempotency-keys
+  - design-patterns/README
+---
+
 # Retries with Exponential Backoff
 
 In distributed systems, transient failures are incredibly historically common. A database might briefly securely lock up, a network switch might drop a packet, or a microservice might actively restart. These errors organically fix themselves in a few seconds.
