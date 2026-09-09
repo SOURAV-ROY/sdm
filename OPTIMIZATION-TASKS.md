@@ -57,11 +57,12 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - Reset / Format / Copy buttons
   - Acceptance: live-edit a Base62 encoder, a token-bucket, a rate limiter
 
-- [ ] **Task 1.1.6** — Create `<EstimationCalculator>` (`components/EstimationCalculator.vue`)
+- [x] **Task 1.1.6** — Create `<EstimationCalculator>` (`components/EstimationCalculator.vue`)
   - Inputs: DAU, requests/day, avg payload, peak multiplier, replication factor
   - Live-computed: QPS, storage/day, storage/5y, bandwidth, servers needed
   - Charts (Chart.js or SVG sparklines) for the math breakdown
   - Acceptance: 1 calculator per major case study (Twitter, Uber, Dropbox, etc.)
+  - **Done (2026-09-10):** Component built with 6 sliders, 4 live metric cards (peak QPS, storage/5y, peak bandwidth, servers needed) plus per-metric inline SVG sparklines (no Chart.js dependency → smaller bundle). Includes reset button, dark-mode + `prefers-reduced-motion` support, and formula reference strip. Globally registered in `.vitepress/theme/index.ts`. SSR-safe (zero `window`/`document`/`localStorage` at render time).
 
 - [ ] **Task 1.1.7** — Create `<ProgressTracker>` (`components/ProgressTracker.vue`)
   - Reads/writes `localStorage` key `sdm:progress`
@@ -500,4 +501,4 @@ sdm/
 
 **Total Tasks:** 64 sub-tasks across 6 phases
 **Estimated Effort:** 5 weeks (1 developer) or 2–3 weeks (2 developers)
-**Last Updated:** 2026-09-03
+**Last Updated:** 2026-09-10

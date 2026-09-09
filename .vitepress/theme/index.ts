@@ -5,6 +5,7 @@ import HomeContent from "./HomeContent.vue";
 import SystemDesignParticles from "./SystemDesignParticles.vue";
 import Roadmap from "./Roadmap.vue";
 import ConceptCard from "./components/ConceptCard.vue";
+import EstimationCalculator from "./components/EstimationCalculator.vue";
 import { h } from "vue";
 
 export default {
@@ -20,6 +21,7 @@ export default {
     // Register interactive components globally so authors can drop them
     // straight into markdown without imports.
     app.component("ConceptCard", ConceptCard);
+    app.component("EstimationCalculator", EstimationCalculator);
     if (typeof window !== "undefined" && router) {
       router.onAfterRouteChange = () => {
         window.scrollTo(0, 0);
