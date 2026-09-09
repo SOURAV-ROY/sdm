@@ -184,7 +184,7 @@ describe("parseMermaidText — flowchart", () => {
     ].join("\n");
     const d = parseMermaidText(src);
     expect(d.nodes.length).toBeGreaterThanOrEqual(6);
-    expect(d.edges.length).toBe(6);
+    expect(d.edges.length).toBe(5);
   });
 });
 

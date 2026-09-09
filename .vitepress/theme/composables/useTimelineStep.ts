@@ -64,7 +64,8 @@ export const DEFAULT_TIMELINE_STEPS: readonly TimelineStepConfig[] =
 export function slugifyHeading(text: string): string {
   return text
     .toLowerCase()
-    .replace(/[^\w\s-]/g, "") // strip punctuation like ":" "—"
+    .replace(/[\u2013\u2014]/g, " ") // en/em dashes → space (joined with surrounding spaces)
+    .replace(/[^\w\s-]/g, "") // strip punctuation like ":" "."
     .trim()
     .replace(/\s+/g, "-");
 }

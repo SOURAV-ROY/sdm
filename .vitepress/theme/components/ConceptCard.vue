@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { useConceptCard } from "../composables/useConceptCard";
 
 /**
  * ConceptCard — A reusable glassmorphism card for displaying a single
@@ -59,29 +59,27 @@ const props = defineProps({
   },
 });
 
-// Normalize tags so authors can pass `tags="a, b, c"` (rare) OR :tags="['a','b']".
-const tagList = computed<string[]>(() => {
-  if (Array.isArray(props.tags)) return props.tags;
-  if (typeof props.tags === "string") {
-    return (props.tags as unknown as string)
-      .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean);
-  }
-  return [];
-});
+// Stable per-instance id used by `aria-labelledby`. We avoid Vue 3's
+// `useId()` to keep zero extra imports; the card is rendered once per
+// mount and the random suffix only needs to be unique within a page.
+const titleId = `concept-card-${Math.random().toString(36).slice(2, 9)}`;
 
-// Stable custom-property string used by the scoped style block.
-// We avoid injecting a `style` attribute to keep SSR output minimal.
-const cssVars = computed(() => {
-  const vars: Record<string, string> = {};
-  if (props.accent) vars["--cc-accent"] = props.accent;
-  return vars;
+// Centralized logic — tag normalization, accent lookup, css-vars.
+const { tagList, cssVars } = useConceptCard({
+  tags: () => props.tags,
+  difficulty: () => props.difficulty,
+  accent: () => props.accent,
 });
 </script>
 
 <template>
-  <div class="concept-card" :data-difficulty="difficulty" :style="cssVars">
+  <div
+    class="concept-card"
+    :data-difficulty="difficulty"
+    :style="cssVars"
+    role="article"
+    :aria-labelledby="titleId"
+  >
     <div class="concept-card__inner">
       <header v-if="icon || title || difficulty" class="concept-card__head">
         <span v-if="icon" class="concept-card__icon" aria-hidden="true">{{
@@ -89,7 +87,9 @@ const cssVars = computed(() => {
         }}</span>
 
         <div class="concept-card__heading">
-          <h3 v-if="title" class="concept-card__title">{{ title }}</h3>
+          <h3 v-if="title" :id="titleId" class="concept-card__title">
+            {{ title }}
+          </h3>
           <span
             v-if="difficulty"
             class="concept-card__diff"

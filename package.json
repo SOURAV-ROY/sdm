@@ -31,21 +31,32 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vitepress dev",
     "build": "vitepress build",
-    "build:local": "npm run format && vitepress build",
+    "build:local": "npm run format && vitepress build && npm run check:bundle",
     "preview": "vitepress preview",
     "format": "prettier --write .",
     "format:check": "prettier --check \"**/*.{md,mdx,js,ts,json}\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage",
+    "test:components": "vitest run tests/components",
+    "test:composables": "vitest run tests/composables",
     "inject:related": "node scripts/inject-related.mjs --write",
     "inject:related:dry": "node scripts/inject-related.mjs",
     "inject:difficulty": "node scripts/inject-difficulty.mjs --write",
     "inject:difficulty:dry": "node scripts/inject-difficulty.mjs",
-    "check:bundle": "node scripts/check-bundle-size.mjs"
+    "check:bundle": "node scripts/check-bundle-size.mjs",
+    "check:all": "npm run format:check && npm run test && npm run check:bundle"
   },
   "devDependencies": {
     "@types/node": "^25.4.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vitest/coverage-v8": "^2.1.8",
+    "@vitest/ui": "^2.1.9",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^15.11.7",
     "markdown-it-mathjax3": "^4.3.2",
     "mermaid": "^10.9.5",
     "prettier": "^3.8.1",
@@ -53,6 +64,7 @@
     "typescript": "^5.9.3",
     "vitepress": "^1.6.4",
     "vitepress-plugin-mermaid": "^2.0.17",
+    "vitest": "^2.1.8",
     "vue": "^3.5.30"
   }
 }

@@ -14,6 +14,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { ref } from "vue";
 import {
   extractFrontmatter,
   humanize,
@@ -323,10 +324,10 @@ describe("useRelatedConcepts composable", () => {
   });
 
   it("recomputes when the source ref changes", () => {
-    const current = ["a/b"];
-    const comp = useRelatedConcepts(() => current);
+    const current = ref<string[]>(["a/b"]);
+    const comp = useRelatedConcepts(() => current.value);
     expect(comp.value).toHaveLength(1);
-    current.push("c/d");
+    current.value = [...current.value, "c/d"];
     expect(comp.value).toHaveLength(2);
     expect(comp.value[1].path).toBe("/c/d");
   });

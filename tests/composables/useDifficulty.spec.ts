@@ -17,6 +17,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { ref } from "vue";
 import {
   DIFFICULTY_LEVELS,
   DIFFICULTY_META,
@@ -201,12 +202,12 @@ describe("resolveDifficulty", () => {
 
 describe("useDifficulty composable", () => {
   it("returns a reactive meta object", () => {
-    let lvl: string = "beginner";
-    const meta = useDifficulty(() => lvl);
+    const lvlRef = ref<string>("beginner");
+    const meta = useDifficulty(() => lvlRef.value);
     expect(meta.value.level).toBe("beginner");
     expect(meta.value.color.toLowerCase()).toBe("#10b981");
 
-    lvl = "advanced";
+    lvlRef.value = "advanced";
     expect(meta.value.level).toBe("advanced");
     expect(meta.value.color.toLowerCase()).toBe("#ef4444");
   });
