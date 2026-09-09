@@ -10,6 +10,8 @@ related:
 
 # High-Level Design (Step 3 Deep Dive)
 
+<DifficultyBadge level="advanced" />
+
 > **Time Budget: 10–15 minutes** — Sketch the core architecture. Cover the happy path first, then expand.
 
 High-Level Design (HLD) is where you transform your scoped requirements and scale estimates into a **working blueprint** of the system. You are not solving every detail — you are proposing a coherent architecture that the interviewer can react to and guide.

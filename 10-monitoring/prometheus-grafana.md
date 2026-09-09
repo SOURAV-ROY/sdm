@@ -10,6 +10,8 @@ related:
 
 # Application Performance Monitoring (APM): Prometheus + Grafana
 
+<DifficultyBadge level="advanced" />
+
 While Elastic APM traces individual requests through your code, **Prometheus + Grafana** is the industry-standard stack for **metrics-based monitoring** — tracking numeric measurements over time across your entire infrastructure, from Kubernetes node CPU utilization down to application-level request rates and error counts. Together they form the backbone of observability for thousands of production systems at companies like Google, GitLab, Uber, and SoundCloud.
 
 ---

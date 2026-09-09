@@ -10,6 +10,8 @@ related:
 
 # Latency Tracking (P50, P95, P99)
 
+<DifficultyBadge level="advanced" />
+
 In system design, measuring average latency can be deeply misleading. Instead, we use percentiles (like P50, P95, and P99) to accurately understand user experience.
 
 ## What Are Percentiles?

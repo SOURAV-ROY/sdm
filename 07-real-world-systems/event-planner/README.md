@@ -1,5 +1,7 @@
 # Event Management & Expense Tracker — Full Architecture
 
+<DifficultyBadge level="intermediate" />
+
 ## Introduction
 
 Planning events like Hindu marriages, birthdays, and other family gatherings requires high coordination, guest engagement, and strict budget management. This system design focuses on a **centralized platform** for both mobile and web users to manage guest lists, send invitations, and track expenses with detailed history and analytics.

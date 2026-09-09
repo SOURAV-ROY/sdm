@@ -1,5 +1,7 @@
 # 📁 System Design: Dropbox / Google Drive
 
+<DifficultyBadge level="intermediate" />
+
 > A cloud storage and file synchronization service supporting offline sync, versioning, and real-time collaboration.
 
 ---

@@ -10,6 +10,8 @@ related:
 
 # Caching — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: Very High** — Caching is the #1 tool for scaling reads. Know every layer, every policy, and every trade-off.
 
 Caching stores copies of data in a faster storage layer so future requests for that data are served faster without hitting the origin (database or API).

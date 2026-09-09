@@ -10,6 +10,8 @@ related:
 
 # 🌐 Distributed Systems — Complete Guide
 
+<DifficultyBadge level="intermediate" />
+
 A distributed system is a collection of independent computers that appear to the user as a single coherent system. They communicate via a network to coordinate their work.
 
 ---

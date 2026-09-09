@@ -1,5 +1,7 @@
 # Dead Letter Queues (DLQ)
 
+<DifficultyBadge level="intermediate" />
+
 In modern system design, heavy tasks (like processing videos, sending bulk emails, or generating vast PDFs) are usually systematically handed off to **Message Queues** (like Apache Kafka, RabbitMQ, or AWS SQS).
 
 A "Worker" server constantly pulls tasks (messages) sequentially from the active queue and reliably executes them. If a task organically fails because of a temporary network issue, the worker typically rigorously puts the message _back_ into the queue to automatically safely retry it later.

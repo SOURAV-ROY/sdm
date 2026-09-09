@@ -1,5 +1,7 @@
 # Airbnb System Design: Global Home-Sharing at Scale
 
+<DifficultyBadge level="intermediate" />
+
 Airbnb connects millions of hosts with travelers in 220+ countries. Its hardest engineering challenges are **real-time availability search** (finding the right home for specific dates), **distributed pricing**, and **double-booking prevention** — all at massive geographic scale.
 
 ---

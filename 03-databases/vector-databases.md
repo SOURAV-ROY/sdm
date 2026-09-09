@@ -10,6 +10,8 @@ related:
 
 # 🧠 Vector Databases — Complete Guide
 
+<DifficultyBadge level="intermediate" />
+
 > Storing and searching meaning, not just data.
 
 > [!NOTE]

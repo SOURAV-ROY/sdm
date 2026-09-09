@@ -7,6 +7,8 @@ related:
 
 # Scaling & Optimizing CDNs for Media
 
+<DifficultyBadge level="intermediate" />
+
 A Content Delivery Network (CDN) is a geographically distributed group of servers designed to deliver static content (like HTML, CSS files) securely and extremely quickly.
 
 However, handling heavy **Media** (High-Resolution Images and 4K Videos) introduces massive scaling challenges. Media files are huge, consume massive bandwidth, and need to be served in thousands of different device screen sizes.

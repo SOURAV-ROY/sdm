@@ -1,5 +1,7 @@
 # YouTube System Design: Scaling Video to Exabytes
 
+<DifficultyBadge level="intermediate" />
+
 YouTube is one of the largest data platforms on Earth. Its primary challenge is not just "storing" video, but **processing** and **delivering** it to billions of users with zero buffering.
 
 ---

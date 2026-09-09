@@ -10,6 +10,8 @@ related:
 
 # 🔧 Level 6 — Microservices Architecture
 
+<DifficultyBadge level="intermediate" />
+
 > Breaking monoliths apart — and the trade-offs that come with it.
 
 Microservices architecture splits a large application into **small, independent services**. Each service owns one business capability, runs in its own process, and can be deployed, scaled, and maintained on its own.

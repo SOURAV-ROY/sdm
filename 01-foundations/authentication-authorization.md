@@ -10,6 +10,8 @@ related:
 
 # 🔐 Authentication and Authorization
 
+<DifficultyBadge level="beginner" />
+
 > **Foundation concept — required reading for every system.**
 >
 > Authentication (AuthN) answers **"Who are you?"** and Authorization (AuthZ) answers **"What can you do?"**. They are two separate concerns that must be implemented together — and getting either one wrong compromises the entire system.

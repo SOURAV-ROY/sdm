@@ -1,5 +1,7 @@
 # High-Scale Personal Income, Expense & Budget Tracking System (100M+ DAU)
 
+<DifficultyBadge level="intermediate" />
+
 Designing a global, enterprise-grade Personal Income, Expense, and Budget Tracking system capable of serving **100 million Daily Active Users (DAU)** requires a highly resilient, low-latency, and event-driven architecture.
 
 The core challenge lies in handling **high write throughput** for financial transactions while simultaneously serving **instant (<100ms) daily, weekly, monthly, and yearly aggregation queries** and **real-time budget threshold alert notifications**.

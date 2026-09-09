@@ -10,6 +10,8 @@ related:
 
 # Practice Problems — Node.js · SQL · GraphQL
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: Critical** — These problems mirror real take-home tests and technical screens. Work through each one without looking at the solution first. Time yourself: aim for 15–20 min per problem.
 
 ---

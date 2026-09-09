@@ -10,6 +10,8 @@ related:
 
 # Transaction Success Rate
 
+<DifficultyBadge level="advanced" />
+
 In system design, while individual Service Error Rates tell you if a specific API or microservice is failing, they do not tell the full story from the customer's perspective. The **Transaction Success Rate (TSR)** shifts the focus from "Is the API healthy?" to "Is the user able to complete their overall goal?"
 
 ## Why Basic Error Rates Are Not Enough

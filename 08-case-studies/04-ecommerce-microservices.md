@@ -10,6 +10,8 @@ related:
 
 # 🛒 E-Commerce Platform — Microservices Architecture & System Design
 
+<DifficultyBadge level="advanced" />
+
 > **Difficulty:** Advanced | **Category:** Write-Heavy, Event-Driven | **Similar Systems:** Amazon, Daraz, Shopify, Shopee
 
 An end-to-end case study of how a production e-commerce platform handles millions of orders — covering domain decomposition, key user flows, distributed transactions, resilience patterns, and deployment infrastructure.

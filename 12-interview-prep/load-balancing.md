@@ -10,6 +10,8 @@ related:
 
 # Load Balancing — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: Very High** — Every scalable system needs a load balancer. Know the layers, algorithms, and trade-offs cold.
 
 A load balancer distributes incoming traffic across multiple backend servers to ensure **no single server becomes a bottleneck**, improve fault tolerance, and enable horizontal scaling.

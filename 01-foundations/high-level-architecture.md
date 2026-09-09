@@ -10,6 +10,8 @@ related:
 
 # High-Level System Architecture
 
+<DifficultyBadge level="beginner" />
+
 When designing a modern, scalable backend system (like Twitter, Instagram, or a large e-commerce site), traffic flows through several strict layers. Separating the system into these distinct layers allows us to scale each part independently.
 
 Here is the explanation of the classic High-Level Design flow you provided.

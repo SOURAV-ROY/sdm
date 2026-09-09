@@ -10,6 +10,8 @@ related:
 
 # Clustering Fundamentals: Scaling Through Unity
 
+<DifficultyBadge level="beginner" />
+
 A **Cluster** is a collection of inter-connected servers (nodes) that work together to act as a single, more powerful system. Clustering is the backbone of horizontal scaling and high availability.
 
 ---

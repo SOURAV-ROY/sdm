@@ -10,6 +10,8 @@ related:
 
 # GraphQL — The Complete Guide
 
+<DifficultyBadge level="beginner" />
+
 > A deep dive into GraphQL: what it is, when & where to use it, how it compares to REST, with real JavaScript examples and diagrams.
 
 ---

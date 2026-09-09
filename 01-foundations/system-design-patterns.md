@@ -10,6 +10,8 @@ related:
 
 # 🏛️ System Design Interview Patterns
 
+<DifficultyBadge level="beginner" />
+
 In a system design interview, you are often asked how to handle **failures**, **distributed consistency**, and **infrastructure decoupling**. These architectural patterns provide standardized solutions to these macro-level problems.
 
 ---

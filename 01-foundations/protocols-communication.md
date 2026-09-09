@@ -10,6 +10,8 @@ related:
 
 # 🔌 Protocols & Communication Patterns in System Design
 
+<DifficultyBadge level="beginner" />
+
 > **Complete guide to HTTP, TCP, UDP, RPC, gRPC, REST, and GraphQL** with practical examples, diagrams, and architecture discussions.
 
 ---

@@ -10,6 +10,8 @@ related:
 
 # Event Sourcing (Building an Impervious Audit Trail)
 
+<DifficultyBadge level="advanced" />
+
 In a traditional application, the database simply stores the **Current State** of an entity.
 If a user changes their shipping address, your application runs an `UPDATE` SQL command. But because you literally overwrote the old database row, the previous address is gone forever. If you need to know _why_ a package was sent to the wrong place last Tuesday, you have absolutely zero historical proof.
 

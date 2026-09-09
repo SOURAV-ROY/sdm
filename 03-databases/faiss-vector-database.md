@@ -10,6 +10,8 @@ related:
 
 # ⚡ FAISS (Facebook AI Similarity Search)
 
+<DifficultyBadge level="intermediate" />
+
 > The engine behind billion-scale semantic search.
 
 > [!NOTE]

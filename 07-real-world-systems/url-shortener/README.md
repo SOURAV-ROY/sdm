@@ -1,5 +1,7 @@
 # 🔗 System Design: URL Shortener (like bit.ly)
 
+<DifficultyBadge level="intermediate" />
+
 > Classic beginner system design. Master this first.
 
 ---

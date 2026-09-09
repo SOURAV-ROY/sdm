@@ -10,6 +10,8 @@ related:
 
 # Idempotency Keys (Preventing Duplicate Charges)
 
+<DifficultyBadge level="advanced" />
+
 In distributed systems, networks are inherently unreliable. A client might send a request to a server, but the network connection drops or times out before the client receives the server's response.
 
 If that original request was a "Charge $50" command, the client doesn't know if the charge actually succeeded or failed. Out of panic, they click the "Pay" button again. This can easily lead to a disastrous **Duplicate Charge**.

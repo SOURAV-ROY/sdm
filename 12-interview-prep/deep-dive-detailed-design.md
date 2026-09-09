@@ -10,6 +10,8 @@ related:
 
 # Deep Dive & Detailed Design (Step 4 Deep Dive)
 
+<DifficultyBadge level="advanced" />
+
 > **Time Budget: 15–20 minutes** — The heart of the interview. This is where senior candidates separate themselves.
 
 The Deep Dive phase is where you zoom into specific components of your High-Level Design, address bottlenecks, justify trade-offs, and show that you understand _why_ systems fail at scale — not just what they look like on a whiteboard.

@@ -7,6 +7,8 @@ related:
 
 # ⚡ Level 4 — Caching: Full Explanation
 
+<DifficultyBadge level="intermediate" />
+
 > **Source files:**
 > [Overview](./README.md) and [CDN Optimization](./cdn-optimization.md)
 

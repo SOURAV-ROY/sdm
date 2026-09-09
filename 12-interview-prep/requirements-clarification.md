@@ -10,6 +10,8 @@ related:
 
 # Requirements Clarification (Step 1 Deep Dive)
 
+<DifficultyBadge level="advanced" />
+
 > **Time Budget: 5–10 minutes** — The most critical phase. Never skip it.
 
 The goal of this phase is to transform a vague, open-ended prompt (e.g., _"Design Twitter"_) into a well-scoped, concrete problem you can actually solve in 45 minutes.

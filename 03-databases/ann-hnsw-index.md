@@ -10,6 +10,8 @@ related:
 
 # 🔍 ANN & HNSW Index — Complete Guide
 
+<DifficultyBadge level="intermediate" />
+
 > Finding the nearest neighbor in a billion-point space — in milliseconds.
 
 > [!NOTE]

@@ -10,6 +10,8 @@ related:
 
 # 📡 Level 1 — Foundations (Introduction)
 
+<DifficultyBadge level="beginner" />
+
 > **Welcome to System Design Mastery!** 🚀
 >
 > This is where every journey in this project begins. Before you design Netflix, Uber, or a billion-user notification system, you need to understand **how the internet and distributed systems actually work** — DNS, HTTP, load balancers, CDNs, proxies, and fault tolerance.

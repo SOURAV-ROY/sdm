@@ -10,6 +10,8 @@ related:
 
 # 🗺️ System Design Mastery — Complete Guide Life Flow
 
+<DifficultyBadge level="beginner" />
+
 > A **visual map of the entire curriculum** — understand what to learn, in what order, and why. Whether you're a beginner, a backend engineer, an interview candidate, or a researcher, this page is your starting point.
 
 ---

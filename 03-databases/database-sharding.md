@@ -10,6 +10,8 @@ related:
 
 # Database Sharding (by User ID)
 
+<DifficultyBadge level="intermediate" />
+
 When an application grows massively (e.g., millions of users), a single database server cannot handle the sheer volume of data and the high number of read/write operations. Even if you upgrade the server to the most expensive hardware available (Vertical Scaling), you will eventually hit a physical limit.
 
 **Database Sharding** is the ultimate horizontal scaling solution for databases. It means taking a massive database and breaking it logically and physically into smaller, more manageable pieces called "shards". Each shard is stored on a completely separate, independent database server machine.

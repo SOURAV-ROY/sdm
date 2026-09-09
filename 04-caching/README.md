@@ -7,6 +7,8 @@ related:
 
 # ⚡ Level 4 — Caching
 
+<DifficultyBadge level="intermediate" />
+
 > Caching is one of the highest-impact optimizations in system design.
 
 ---

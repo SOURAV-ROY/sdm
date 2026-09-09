@@ -10,6 +10,8 @@ related:
 
 # Trade-Offs — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: High** — Demonstrating the ability to weigh different options and choose the right one for the specific system requirements is a key signal of seniority.
 
 ## Master Trade-Off Table

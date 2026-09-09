@@ -1,5 +1,7 @@
 # 📨 Level 5 — Messaging & Event-Driven Architecture
 
+<DifficultyBadge level="intermediate" />
+
 > Decouple your services and handle scale with async messaging.
 
 ---

@@ -10,6 +10,8 @@ related:
 
 # Saga Pattern (Distributed Transactions)
 
+<DifficultyBadge level="advanced" />
+
 In a monolithic application, if an order fails at the last second, the database can easily rollback everything natively using a single SQL Transaction (e.g., `START TRANSACTION; ... ROLLBACK;`).
 
 However, in a **Microservices Architecture**, the system is intentionally spread across multiple separate databases isolated by business domain (e.g., Order DB, Payment DB, Inventory DB). You physically cannot run a single SQL transaction across 3 different servers. If the Payment succeeds but the Inventory Service suddenly crashes, you are left with a massive problem: The user was charged, but no item was reserved.

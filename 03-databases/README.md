@@ -10,6 +10,8 @@ related:
 
 # 🗄️ Level 3 — Databases
 
+<DifficultyBadge level="intermediate" />
+
 > The right database choice can make or break your system.
 
 ---

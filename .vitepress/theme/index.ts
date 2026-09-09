@@ -9,6 +9,7 @@ import EstimationCalculator from "./components/EstimationCalculator.vue";
 import ProgressTracker from "./components/ProgressTracker.vue";
 import TimelineStep from "./components/TimelineStep.vue";
 import RelatedConcepts from "./components/RelatedConcepts.vue";
+import DifficultyBadge from "./components/DifficultyBadge.vue";
 import { h } from "vue";
 
 export default {
@@ -28,6 +29,7 @@ export default {
     app.component("ProgressTracker", ProgressTracker);
     app.component("TimelineStep", TimelineStep);
     app.component("RelatedConcepts", RelatedConcepts);
+    app.component("DifficultyBadge", DifficultyBadge);
     if (typeof window !== "undefined" && router) {
       router.onAfterRouteChange = () => {
         window.scrollTo(0, 0);

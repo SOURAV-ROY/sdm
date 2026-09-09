@@ -10,6 +10,8 @@ related:
 
 # Consistency & Availability Patterns — Core Concepts
 
+<DifficultyBadge level="advanced" />
+
 > **Interview Relevance: Critical** — Every design decision in a distributed system involves a consistency trade-off. Know the models, know where each applies, and know how to justify your choice.
 
 ---

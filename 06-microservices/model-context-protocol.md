@@ -10,6 +10,8 @@ related:
 
 # Model Context Protocol (MCP) — Standardizing AI-Tool Communication
 
+<DifficultyBadge level="intermediate" />
+
 ## What is Model Context Protocol?
 
 The **Model Context Protocol (MCP)** is an open-source, client-server protocol launched by Anthropic that standardizes how AI applications (clients) communicate with external data sources, developer tools, and APIs (servers).

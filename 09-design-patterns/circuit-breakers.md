@@ -10,6 +10,8 @@ related:
 
 # Circuit Breakers (Preventing Cascading Failures)
 
+<DifficultyBadge level="advanced" />
+
 In a microservices architecture, services constantly call other services over the internal network.
 Service A calls Service B, which calls Service C.
 

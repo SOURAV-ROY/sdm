@@ -10,6 +10,8 @@ related:
 
 # Distributed Database Systems
 
+<DifficultyBadge level="intermediate" />
+
 A **Distributed Database System (DDBS)** is a single logical database that is spread physically across multiple computers, nodes, or even distinct geographical data centers. From the user's or application's perspective, it appears and behaves exactly like a single, centralized database.
 
 Unlike a centralized database running on a massive single machine, a distributed database connects multiple, smaller machines together to form a highly resilient, scalable cluster.
