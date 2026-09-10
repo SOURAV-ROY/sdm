@@ -176,13 +176,13 @@ export function parseMermaidText(src: string): MermaidTextDiagram {
   const header = lines[0].toLowerCase();
   if (/^(flowchart|graph)\b/.test(header)) {
     result.type = "flowchart";
-  } else if (/^sequenceDiagram\b/.test(header)) {
+  } else if (/^sequencediagram\b/.test(header)) {
     result.type = "sequence";
-  } else if (/^classDiagram\b/.test(header)) {
+  } else if (/^classdiagram\b/.test(header)) {
     result.type = "class";
-  } else if (/^stateDiagram/.test(header)) {
+  } else if (/^statediagram/.test(header)) {
     result.type = "state";
-  } else if (/^erDiagram\b/.test(header)) {
+  } else if (/^erdiagram\b/.test(header)) {
     result.type = "er";
   } else if (/^gantt\b/.test(header)) {
     result.type = "gantt";
@@ -200,7 +200,21 @@ export function parseMermaidText(src: string): MermaidTextDiagram {
 
   const seen = new Set<string>();
   function ensureNode(id: string, label?: string, shape?: string) {
-    if (seen.has(id)) return;
+    if (seen.has(id)) {
+      // Upgrade an existing node with a richer label/shape if we have one.
+      if (label || shape) {
+        const existing = result.nodes.find((n) => n.id === id);
+        if (existing) {
+          if (label && (existing.label === existing.id || !existing.label)) {
+            existing.label = label;
+          }
+          if (shape && !existing.shape) {
+            existing.shape = shape;
+          }
+        }
+      }
+      return;
+    }
     seen.add(id);
     result.nodes.push({
       id,
@@ -270,7 +284,10 @@ function unwrapLabel(token: string): string {
 /** Detect the shape class from the wrapping punctuation. */
 function shapeOf(token: string): string {
   if (/^\[\[.*\]\]$/.test(token)) return "subroutine";
+  // Cylinder shape `[(label)]` — round with two flat ends.
+  if (/^\[\(.*\)\]$/.test(token)) return "round";
   if (/^\[.*\]$/.test(token)) return "rect";
+  if (/^\(\(.*\)\)$/.test(token)) return "circle";
   if (/^\(.*\)$/.test(token)) return "round";
   if (/^\{.*\}$/.test(token)) return "diamond";
   return "default";

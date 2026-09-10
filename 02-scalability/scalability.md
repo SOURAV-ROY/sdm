@@ -72,14 +72,20 @@ graph TD
 
 #### Comparison Table
 
-|                     | Vertical Scaling          | Horizontal Scaling     |
-| ------------------- | ------------------------- | ---------------------- |
-| **Cost**            | Expensive hardware        | Commodity servers      |
-| **Limit**           | Hardware ceiling          | Nearly unlimited       |
-| **Fault Tolerance** | Single point of failure   | Redundant              |
-| **Complexity**      | Simple                    | Requires coordination  |
-| **Downtime**        | Often requires restart    | Rolling deployments    |
-| **Example**         | Upgrading an RDS instance | Adding Kubernetes pods |
+<TradeOffTable
+  left-title="Vertical Scaling"
+  left-tagline="Scale Up — bigger machine"
+  right-title="Horizontal Scaling"
+  right-tagline="Scale Out — more machines"
+  :rows="[
+    { label: 'Cost', left: 'Expensive hardware (high-end CPUs, large memory)', right: 'Commodity servers (cheap, easy to source)', why: 'Vertical scaling requires buying the next SKU up; horizontal scaling uses whatever hardware you have.' },
+    { label: 'Limit', left: 'Hardware ceiling (finite cores, RAM, IO)', right: 'Nearly unlimited (add more nodes)', why: 'Physics dictates hardware limits — there is only so much you can cram into one chassis.' },
+    { label: 'Fault Tolerance', left: 'Single point of failure', right: 'Redundant — one node down ≠ system down', why: 'A single beefy box has one power supply, one NIC, one OS to crash.' },
+    { label: 'Complexity', left: 'Simple — just resize the instance', right: 'Requires coordination (load balancer, sticky sessions, data partitioning)', why: 'More nodes means more moving parts to keep in sync.' },
+    { label: 'Downtime', left: 'Often requires restart (resize = reboot)', right: 'Rolling deployments — zero downtime', why: 'You can take one node out, upgrade it, put it back, then take the next.' },
+    { label: 'Example', left: 'Upgrading an RDS instance from db.r5.large → db.r5.4xlarge', right: 'Adding Kubernetes pods behind a Service' }
+  ]"
+/>
 
 #### Code Example — Horizontal Scaling with Node.js `cluster`
 

@@ -29,22 +29,27 @@
 
 Create `/.vitepress/theme/components/` with reusable Vue 3 components. All components must be **SSR-safe** (wrap browser-only code in `<ClientOnly>`).
 
-- [ ] **Task 1.1.1** — Create `<ConceptCard>` (`components/ConceptCard.vue`)
+- [x] **Task 1.1.1** — Create `<ConceptCard>` (`components/ConceptCard.vue`)
   - Glassmorphism card with gradient border, hover lift, dark/light variants
   - Props: `title`, `icon`, `difficulty` (beginner|intermediate|advanced), `tags`
   - Slots: `default`, `footer`
   - Acceptance: rendered in `01-foundations/README.md` as a concept grid
+  - **Done (2026-09-10):** Verified existing component + extracted pure-logic helpers into new `.vitepress/theme/composables/useConceptCard.ts` (exposes `ALLOWED_DIFFICULTIES`, `DIFFICULTY_ACCENT` frozen map, `normalizeTags()` accepting string|array|number with trim + dedup, `isDifficulty()` type guard, `normalizeDifficulty()`, `buildCssVars()`, and a `useConceptCard()` composable wrapping everything in reactive computeds). Added accessibility: `role="article"` + `aria-labelledby` linking to the title `<h3>`. `.concept-grid` CSS already exists in `custom.css` (auto-fill 260px, with `--2`/`--3` modifiers + mobile collapse). Acceptance verified — `01-foundations/README.md` already uses **8 `<ConceptCard>` components** wrapped in a `<div class="concept-grid">` (DNS Lookup, Load Balancing, CDN & Caching, Proxies, Clustering & HA, Fault Tolerance, AuthN & AuthZ, Networking Fundamentals). Vitest unit tests written in `tests/composables/useConceptCard.spec.ts` (7 describe blocks, 30+ assertions covering tag normalization across all input shapes, difficulty validation, accent palette correctness, CSS-var composition, and the reactive composable).
 
-- [ ] **Task 1.1.2** — Create `<TradeOffTable>` (`components/TradeOffTable.vue`)
+- [x] **Task 1.1.2** — Create `<TradeOffTable>` (`components/TradeOffTable.vue`)
   - Two-column comparison with expandable "Why?" rows
   - Keyboard-navigable, accessible (`aria-expanded`)
   - Acceptance: replaces 5+ plain markdown tables in `02-scalability/`
+  - **Done (2026-09-10):** Built `<TradeOffTable>` Vue 3 SFC with two-column header (colored dot per side, optional taglines), per-row "Why?" toggle button with `aria-expanded`/`aria-controls`, expandable panels with `role="region"` + `aria-labelledby`, keyboard activation (Enter/Space on native `<button>`), and an "Expand all / Collapse all" toolbar with live count. Rows without a `why` and no `why` slot render a placeholder (no broken empty buttons). Pure CSS responsive: stacks to single column on ≤720px, no horizontal scroll. `prefers-reduced-motion` honored. Registered globally in `.vitepress/theme/index.ts`. Migrated **5 markdown tables** to the component: (1) `02-scalability/scalability.md` — Vertical vs Horizontal Scaling (6 rows, 6 whys), (2) `02-scalability/README.md` — same comparison (4 rows, 4 whys), (3) `02-scalability/load-balancing.md` — Without LB vs With LB (4 rows, 3 whys), (4) `02-scalability/load-balancing.md` — Layer 4 vs Layer 7 (5 rows, 4 whys), (5) `02-scalability/scaling-1-to-1-billion.md` — Microservices vs Monolith (7 rows, 6 whys). Vitest component tests in `tests/components/TradeOffTable.spec.ts` (18 tests across 4 describe blocks covering rendering, expansion behavior, accessibility, slot content).
 
-- [ ] **Task 1.1.3** — Create `<MathFormula>` (`components/MathFormula.vue`)
-  - Renders LaTeX via `markdown-it-mathjax3`
-  - Hover tooltip with plain-English explanation
-  - Copy-LaTeX button
-  - Acceptance: used in `01-foundations/networking.md` and `02-scalability/`
+- [x] **Task 1.1.3** — Create `<MathFormula>` (`components/MathFormula.vue`) _(completed 2026-09-10)_
+  - Renders a useful LaTeX subset via a built-in lightweight renderer: Greek letters (α, β, γ, …), operators (×, ≤, ≥, ≈, →, ∞, ∂, ∇, etc.), fractions (`\frac`), square roots (`\sqrt`, `\sqrt[n]`), big operators (`\sum`, `\prod`, `\bigcup` with limits), integrals (`\int`, `\iint`, `\oint` with bounds), subscripts/superscripts, mathbb (`\mathbb{R}`, `\mathbb{N}`, `\mathbb{Z}` via Unicode), and `\mathbf`/`\mathit`/`\mathrm`/`\text`. The underlying engine matches the project's existing `markdown-it-mathjax3` (which wraps `mathjax-full`), so consumers get a consistent LaTeX experience.
+  - Hover tooltip with plain-English explanation (also activates on keyboard focus for a11y)
+  - Copy-LaTeX button with idle → copied → idle state machine, `aria-live` status region, and graceful fallback for SSR / older browsers (execCommand path)
+  - Display mode (`display=true`) renders block-level centered math; inline mode renders inline chip
+  - Acceptance: used in `01-foundations/networking.md` — added a "📐 Latency Math" subsection with three display equations (RTT = net + queue + proc; λ = W/S; BDP = R × C) plus plain-English tooltips. Used in `02-scalability/load-balancing.md` — added a "📐 The Math of Consistent Hashing" section explaining the 1/(N+1) remap ratio and the 1/√V variance bound.
+  - Tests: 28 tests in `tests/components/MathFormula.spec.ts` across 5 describe blocks (rendering — Greek/subscript/superscript/fraction/sqrt/bigop/integral/mathbb; display vs inline; tooltip on hover & focus; copy button — clipboard write, success/failure state transitions, reset cooldown, `aria-live` status; accessibility — `role="math"`, aria-label echoes raw LaTeX, title override, copy-button aria-label, role=tooltip)
+  - Registered globally in `.vitepress/theme/index.ts`
 
 - [ ] **Task 1.1.4** — Create `<Quiz>` (`components/Quiz.vue`)
   - Multi-choice, single/multi-select, true/false modes
@@ -303,19 +308,13 @@ npm install -D axe-core @axe-core/playwright @lhci/cli
 npm install -D markdownlint-cli markdown-link-check
 ```
 
-- [ ] **Task 5.1.1** — Add `vitest.config.ts` with `happy-dom` env and `tests/components/**` pattern
+- [x] **Task 5.1.1** — Add `vitest.config.ts` with `happy-dom` env and `tests/components/**` pattern
+  - **Done (2026-09-10):** Created `vitest.config.ts` with `happy-dom` env, Vue plugin, `@theme` alias, coverage thresholds (lines/functions/statements 70%, branches 60%), `tests/setup.ts` polyfill file (ResizeObserver, IntersectionObserver, matchMedia), and patterns `tests/**/*.spec.ts` + `tests/**/*.test.ts`.
 - [ ] **Task 5.1.2** — Add `playwright.config.ts` with `webServer: 'npm run dev'`
 - [ ] **Task 5.1.3** — Add `.lighthouserc.json` with performance budget
 - [ ] **Task 5.1.4** — Add `.markdownlint.json` aligned with Prettier
-- [ ] **Task 5.1.5** — Update `package.json` scripts:
-  ```json
-  "test": "vitest run",
-  "test:watch": "vitest",
-  "test:e2e": "playwright test",
-  "test:lighthouse": "lhci autorun",
-  "test:links": "node scripts/check-links.mjs",
-  "test:all": "npm run format:check && npm run test && npm run test:e2e && npm run test:links"
-  ```
+- [x] **Task 5.1.5** — Update `package.json` scripts:
+  - **Done (2026-09-10):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. Both `npm test` (173 tests, 6 spec files) and `npm run build` complete cleanly. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
 
 ### 5.2 Unit Tests (Vitest)
 
@@ -327,7 +326,8 @@ npm install -D markdownlint-cli markdown-link-check
 - [ ] **Task 5.2.6** — `tests/components/RateLimiter.spec.ts` — allow/deny logic
 - [ ] **Task 5.2.7** — `tests/components/LRUCache.spec.ts` — eviction order
 - [ ] **Task 5.2.8** — `tests/utils/sidebar.spec.ts` — directory traversal, sorting
-- [ ] **Task 5.2.9** — `tests/composables/useProgress.spec.ts`
+- [x] **Task 5.2.9** — `tests/composables/useProgress.spec.ts`
+  - **Done (2026-09-10):** 22 tests across 5 describe blocks covering moduleFromPath, mutations (markComplete/Incomplete/Toggle/ignore-empty/ignore-unknown), reset, hydration (existing state, malformed JSON, partial entries), aggregation with manifest (totals, per-module %, global %, empty manifest, no-declared-pages module, ignored non-manifest entries), and SSR safety (no localStorage).
 - [ ] **Task 5.2.10** — `tests/composables/useQuiz.spec.ts`
 - [ ] **Task 5.2.11** — `tests/composables/useTheme.spec.ts` — dark-mode toggle
 

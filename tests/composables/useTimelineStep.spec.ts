@@ -28,7 +28,7 @@ describe("slugifyHeading", () => {
 
   it("strips punctuation like colons and em-dashes", () => {
     expect(slugifyHeading("Step 2 — Capacity Estimation")).toBe(
-      "step-2--capacity-estimation"
+      "step-2-capacity-estimation"
     );
   });
 

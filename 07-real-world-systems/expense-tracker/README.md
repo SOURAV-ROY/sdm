@@ -52,11 +52,17 @@ The core challenge lies in handling **high write throughput** for financial tran
 - **Monthly Active Users (MAU)**: $200,000,000$ (200M)
 - **Transactions per User/Day**: Average 5 transactions per active user.
 - **Total Daily Transactions**:
-  $$\text{Daily Write Volume} = 100\text{M} \times 5 = 500,000,000 \text{ transactions/day}$$
+  ```text
+  Daily Write Volume = 100M × 5 = 500,000,000 transactions/day
+  ```
 - **Average Write Throughput (TPS)**:
-  $$\text{Avg Write TPS} = \frac{500,000,000}{86,400 \text{ seconds}} \approx 5,787 \text{ TPS}$$
+  ```text
+  Avg Write TPS = 500,000,000 / 86,400 seconds ≈ 5,787 TPS
+  ```
 - **Peak Write Throughput (Peak TPS)**:
-  $$\text{Peak Write TPS} = 5,787 \times 4 \text{ (Peak Multiplier)} \approx 23,148 \text{ TPS}$$
+  ```text
+  Peak Write TPS = 5,787 × 4 (Peak Multiplier) ≈ 23,148 TPS
+  ```
 - **Read Query Traffic (Dashboard Views & Budget Checks)**:
   - Average 15 read requests per active user per day (app launches, category browsing, monthly charts).
   - Total Daily Reads: $100\text{M} \times 15 = 1.5 \text{ Billion reads/day}$.
@@ -68,18 +74,26 @@ The core challenge lies in handling **high write throughput** for financial tran
 - **Single Transaction Record Payload**: ~250 Bytes
   - `transaction_id` (UUID - 16B), `user_id` (UUID - 16B), `account_id` (UUID - 16B), `category_id` (INT - 8B), `amount` (DECIMAL - 8B), `currency` (CHAR(3) - 3B), `transaction_time` (TIMESTAMP - 8B), `notes` (VARCHAR - 150B), Index Metadata (~25B).
 - **Daily Raw Data Ingestion**:
-  $$500\text{M transactions} \times 250\text{ bytes} = 125 \text{ GB/day}$$
+  ```text
+  500M transactions × 250 bytes = 125 GB/day
+  ```
 - **Yearly Raw Data Ingestion**:
-  $$125 \text{ GB/day} \times 365 \approx 45.6 \text{ TB/year}$$
+  ```text
+  125 GB/day × 365 ≈ 45.6 TB/year
+  ```
 - **5-Year Storage Footprint** (including DB indexes and 3x Replication Factor):
-  $$\text{Total Storage} = 45.6 \text{ TB/year} \times 5 \text{ years} \times 3 = \mathbf{684 \text{ TB}}$$
+  ```text
+  Total Storage = 45.6 TB/year × 5 years × 3 = 684 TB
+  ```
 
 ### Memory / Cache Estimation
 
 - Cache active user budget limits and current month category consumption counters in Redis.
 - Active state size per user: ~1 KB.
 - Active daily cached working set (100M users):
-  $$100\text{M users} \times 1 \text{ KB} = \mathbf{100 \text{ GB Redis Cluster Memory}}$$
+  ```text
+  100M users × 1 KB = 100 GB Redis Cluster Memory
+  ```
 
 ### Latency Targets
 
@@ -671,11 +685,17 @@ graph LR
 Let $T_i = (u, c, a, t)$ be a transaction where $u$ is `user_id`, $c$ is `category_id`, $a$ is `amount`, and $t$ is timestamp.
 
 1. **Daily Bucket Aggregate**:
-   $$A_{\text{day}}(u, c, \text{YYYY-MM-DD}) = \sum_{t \in \text{Day}} a_i$$
+   ```text
+   A_day(u, c, YYYY-MM-DD) = SUM of a_i for t in Day
+   ```
 2. **Monthly Bucket Aggregate**:
-   $$A_{\text{month}}(u, c, \text{YYYY-MM}) = \sum_{\text{day} \in \text{Month}} A_{\text{day}}(u, c, \text{day})$$
+   ```text
+   A_month(u, c, YYYY-MM) = SUM of A_day(u, c, day) for day in Month
+   ```
 3. **Yearly Bucket Aggregate**:
-   $$A_{\text{year}}(u, c, \text{YYYY}) = \sum_{\text{month} \in \text{Year}} A_{\text{month}}(u, c, \text{month})$$
+   ```text
+   A_year(u, c, YYYY) = SUM of A_month(u, c, month) for month in Year
+   ```
 
 ### B. Daily / Weekly / Monthly / Yearly Period Calculations
 
@@ -759,7 +779,9 @@ For each budget period:
 
 To support **100M active users**, relational databases are sharded by `user_id` using **Consistent Hashing**:
 
-$$\text{Shard ID} = \text{MurmurHash3}(\text{user\_id}) \pmod{N_{\text{shards}}}$$
+```text
+Shard ID = MurmurHash3(user_id) mod N_shards
+```
 
 - **Zero Cross-Shard Transactions**: Because `user_id` is the shard key, all accounts, transactions, and budgets for a given user reside on the exact same physical DB shard.
 - **Replication**: Each shard operates as a Multi-AZ Primary-Replica cluster (1 Primary Write Node, 2 Read Replicas).
