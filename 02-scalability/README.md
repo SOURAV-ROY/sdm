@@ -32,12 +32,18 @@ graph TD
     end
 ```
 
-|                     | Vertical                | Horizontal            |
-| ------------------- | ----------------------- | --------------------- |
-| **Cost**            | Expensive hardware      | Commodity servers     |
-| **Limit**           | Hardware ceiling        | Nearly unlimited      |
-| **Fault Tolerance** | Single point of failure | Redundant             |
-| **Complexity**      | Simple                  | Requires coordination |
+<TradeOffTable
+  left-title="Vertical Scaling"
+  left-tagline="Scale Up — bigger machine"
+  right-title="Horizontal Scaling"
+  right-tagline="Scale Out — more machines"
+  :rows="[
+    { label: 'Cost', left: 'Expensive hardware', right: 'Commodity servers', why: 'Vertical scaling requires buying the next SKU up; horizontal scaling uses cheaper, easier-to-source hardware.' },
+    { label: 'Limit', left: 'Hardware ceiling', right: 'Nearly unlimited', why: 'Physics dictates hardware limits — there is only so much you can cram into one chassis.' },
+    { label: 'Fault Tolerance', left: 'Single point of failure', right: 'Redundant', why: 'A single beefy box has one power supply, one NIC, one OS to crash.' },
+    { label: 'Complexity', left: 'Simple', right: 'Requires coordination', why: 'More nodes means more moving parts to keep in sync — load balancers, sticky sessions, data partitioning.' }
+  ]"
+/>
 
 ### 💻 JS Example: Horizontal Scaling with Node.js Cluster
 

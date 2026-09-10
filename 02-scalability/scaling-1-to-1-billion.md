@@ -779,15 +779,21 @@ async function startWorker() {
 
 ### Microservices vs Monolith Trade-offs
 
-| Dimension                | Monolith                       | Microservices                          |
-| ------------------------ | ------------------------------ | -------------------------------------- |
-| **Deployment**           | One deployable unit            | Independent per service                |
-| **Scaling**              | Must scale everything together | Scale only what needs it               |
-| **Fault isolation**      | One bug can crash everything   | One service down ≠ system down         |
-| **Developer experience** | Simple local dev               | Complex (Docker Compose, service mesh) |
-| **Data consistency**     | Easy (same DB, transactions)   | Hard (distributed transactions, sagas) |
-| **Network overhead**     | Function calls (nanoseconds)   | HTTP/gRPC (milliseconds)               |
-| **Team ownership**       | Shared, risky                  | Clear per-service ownership            |
+<TradeOffTable
+  left-title="Monolith"
+  left-tagline="Single deployable, shared DB"
+  right-title="Microservices"
+  right-tagline="Independent services, distributed data"
+  :rows="[
+    { label: 'Deployment', left: 'One deployable unit', right: 'Independent per service', why: 'Monolith ships the whole app at once; microservices can release one service at a time, lowering blast radius per deploy.' },
+    { label: 'Scaling', left: 'Must scale everything together', right: 'Scale only what needs it', why: 'A monolith scales the entire app even when only one feature is hot; microservices let you scale hot paths independently.' },
+    { label: 'Fault isolation', left: 'One bug can crash everything', right: 'One service down ≠ system down', why: 'A bug in the monolith takes the whole product offline; in microservices a single service crash is contained.' },
+    { label: 'Developer experience', left: 'Simple local dev', right: 'Complex (Docker Compose, service mesh)', why: 'Monoliths are one git checkout and one command to run; microservices need container orchestration even in dev.' },
+    { label: 'Data consistency', left: 'Easy (same DB, transactions)', right: 'Hard (distributed transactions, sagas)', why: 'A monolith can wrap related writes in a single ACID transaction; microservices usually need eventual consistency via sagas.' },
+    { label: 'Network overhead', left: 'Function calls (nanoseconds)', right: 'HTTP/gRPC (milliseconds)', why: 'In-process calls are essentially free; cross-service calls add serialization and network latency.' },
+    { label: 'Team ownership', left: 'Shared, risky', right: 'Clear per-service ownership' }
+  ]"
+/>
 
 > [!TIP]
 > **Don't start with microservices.** Start with a modular monolith (well-organized code with clear boundaries), and extract services only when you have a clear scaling or team-independence need. Martin Fowler's rule: _"Don't start with microservices. Let them emerge from a monolith."_

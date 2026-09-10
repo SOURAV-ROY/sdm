@@ -215,8 +215,8 @@ export function parseRelatedFromFrontmatter(
 /** Extract the raw YAML between the first pair of `---` fences. */
 export function extractFrontmatter(markdown: string): string | null {
   if (!markdown || typeof markdown !== "string") return null;
-  const match = markdown.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/);
-  return match ? match[1] : null;
+  const match = markdown.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/);
+  return match ? match[1].replace(/\r\n?/g, "\n") : null;
 }
 
 /**

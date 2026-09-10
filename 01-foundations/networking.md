@@ -30,6 +30,36 @@ At the fundamental level, when systems talk over a network, they generally use o
 > [!TIP]
 > In most system design interviews and software architectures, unless you're building a real-time streaming or gaming service, your default assumption is **TCP** (often wrapped in HTTP/HTTPS).
 
+### 📐 Latency Math — The Numbers Behind "Fast"
+
+Distributed systems live or die by latency budgets. Two classic calculations show up in almost every capacity-planning discussion.
+
+**Round-trip time (RTT) for a single request:**
+
+<MathFormula
+  latex="t_{\text{req}} = t_{\text{net}} + t_{\text{queue}} + t_{\text{proc}}"
+  tooltip="Total request latency is the sum of three components: network travel time, queue waiting time, and actual processing time."
+  display
+/>
+
+**Throughput of a single connection (Little's Law applied to one socket):**
+
+<MathFormula
+  latex="\lambda = \frac{W}{S}"
+  tooltip="Connection-level throughput (λ) in requests per second = window size in bytes (W) divided by service time per byte (S). Used to cap how fast a single TCP socket can drain data."
+  display
+/>
+
+**Bandwidth-delay product (bytes in flight needed to fully utilize a pipe):**
+
+<MathFormula
+  latex="BDP = R \times C"
+  tooltip="Bytes In-Flight = round-trip time (seconds) × link capacity (bytes/second). If your TCP window is smaller than this, the link sits idle even when both ends are ready."
+  display
+/>
+
+These three formulas cover roughly 80% of the "back-of-the-envelope" math you'll do in a system design interview.
+
 ---
 
 ## 2. Application Layer Communication Styles

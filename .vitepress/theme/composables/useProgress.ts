@@ -184,7 +184,14 @@ export function useProgress(manifest: ModuleManifest = {}) {
   // Persist on every change — but only after hydration, otherwise we'd
   // overwrite a real user's saved state with an empty seed.
   if (hasLocalStorage()) {
-    watch(state, (next) => writeToStorage(next), { deep: true });
+    watch(
+      state,
+      (next) => {
+        if (!hydrated.value) return;
+        writeToStorage(next);
+      },
+      { deep: true, flush: "sync" }
+    );
   }
 
   // ─── Queries ─────────────────────────────────────────────────────────
