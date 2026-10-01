@@ -26,7 +26,7 @@ http_requests_total{service="order-service", method="POST", status="500"} 47 171
     Metric Name                        Labels                              Value  Timestamp (ms)
 ```
 
-Unlike traces (which record individual requests) or logs (which record events as text), metrics are **pre-aggregated numerical data** that can be stored and queried at massive scale with minimal storage overhead.
+Unlike traces (which record individual requests) or logs (which record events as text), metrics are **pre-aggregated numerical data** that can be stored and queried at a massive scale with minimal storage overhead.
 
 ### The Four Prometheus Metric Types
 
@@ -277,7 +277,7 @@ histogram_quantile(
 
 #### Recording Rules: Pre-computing Expensive Queries
 
-For frequently-used, expensive PromQL expressions (like P99 across a large cluster), use **recording rules** to pre-compute and store results as a new metric:
+For frequently used, expensive PromQL expressions (like P99 across a large cluster), use **recording rules** to pre-compute and store results as a new metric:
 
 ```yaml
 # prometheus-rules.yaml
@@ -356,7 +356,7 @@ global:
 route:
   receiver: "slack-default"
   group_by: ["alertname", "service", "namespace"]
-  group_wait: 30s # Wait to batch related alerts
+  group_wait: 30s # Wait for batch-related alerts
   group_interval: 5m # How often to re-send grouped alert
   repeat_interval: 4h # Resend if still firing after 4h
 
@@ -364,7 +364,7 @@ route:
     - match:
         severity: critical
       receiver: pagerduty-oncall
-      continue: true # Also send to default receiver
+      continue: true # Also send it to default receiver
 
     - match_re:
         team: "dba|infra"
@@ -1006,7 +1006,7 @@ graph LR
 
 ---
 
-## Prometheus + Grafana vs Elastic APM: Complementary, Not Competing
+## Prometheus + Grafana vs. Elastic APM: Complementary, Not Competing
 
 These two stacks are designed to work **together**, not replace each other. They answer different questions:
 
