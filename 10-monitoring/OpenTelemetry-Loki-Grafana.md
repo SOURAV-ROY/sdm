@@ -1,3 +1,13 @@
+---
+title: OpenTelemetry Loki Grafana
+related:
+  - monitoring/elastic-apm
+  - monitoring/error-rate-alerts
+  - monitoring/latency-percentiles
+  - monitoring/prometheus-grafana
+  - monitoring/README
+---
+
 # OpenTelemetry, Loki, Prometheus, and Grafana: Complete Guide
 
 <DifficultyBadge level="advanced" />
