@@ -26,7 +26,8 @@ export interface QuizQuestion {
   question: string;
   type?: QuestionType;
   options?: QuizOptionInput[];
-  answer: number | number[] | boolean | string | string[];
+  /** Correct answer(s): option index, ID/text, boolean, or a mixed array of indices and ID/text. */
+  answer: number | boolean | string | Array<number | string>;
   explanation: string;
   hint?: string;
   difficulty?: "beginner" | "intermediate" | "advanced";
