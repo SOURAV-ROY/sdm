@@ -593,6 +593,12 @@ graph TD
 
 ---
 
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="01-foundations-networking" />
+
+---
+
 ## 📖 All Deep Dives in This Module
 
 | Topic                            | Page                                                                                                                     |

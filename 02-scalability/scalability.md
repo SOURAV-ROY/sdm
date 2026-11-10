@@ -673,5 +673,11 @@ graph TD
 
 ---
 
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="01-foundations-scalability" />
+
+---
+
 > [!NOTE]
 > **Next in the series:** [Level 3 — Databases](../03-databases/README.md) covers the database layer in depth — SQL vs NoSQL, indexing, replication strategies, and ACID properties.

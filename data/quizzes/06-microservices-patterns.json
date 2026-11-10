@@ -1,0 +1,40 @@
+{
+  "id": "06-microservices-patterns",
+  "title": "Microservices: Distributed Resilience Patterns",
+  "description": "Analyze circuit breakers, saga transactions, and service discovery.",
+  "questions": [
+    {
+      "id": "ms-1",
+      "question": "What is the primary role of a Circuit Breaker pattern (e.g. Netflix Hystrix / Resilience4j)?",
+      "type": "single",
+      "options": [
+        "To compress HTTP payloads across the internal mesh",
+        "To fail fast when a downstream dependency is unhealthy, preventing cascading failure",
+        "To guarantee atomic cross-database transactions via two-phase commit",
+        "To load balance round-robin traffic across Kubernetes pods"
+      ],
+      "answer": 1,
+      "explanation": "Circuit breakers monitor failure rates; when the threshold is exceeded, they trip to Open, instantly returning fallback responses rather than tying up threads and exhausting server resources."
+    },
+    {
+      "id": "ms-2",
+      "question": "Which are defining characteristics of the Saga Pattern for distributed transactions? (Select all that apply)",
+      "type": "multiple",
+      "options": [
+        "Transactions are broken into local transactions executed sequentially",
+        "Compensating transactions undo previous steps if a subsequent step fails",
+        "Distributed database locks are held across all participating services until the saga finishes",
+        "Can be implemented via Choreography (events) or Orchestration (central coordinator)"
+      ],
+      "answer": [0, 1, 3],
+      "explanation": "Sagas avoid distributed ACID locking by executing local transactions and triggering compensating actions on failure, coordinated via event choreography or an orchestrator."
+    },
+    {
+      "id": "ms-3",
+      "question": "An API Gateway eliminates the need for individual microservices to perform TLS verification or route handling.",
+      "type": "boolean",
+      "answer": true,
+      "explanation": "True. The API Gateway acts as a single entry point handling cross-cutting concerns like TLS termination, authentication, rate limiting, and request routing before forwarding to backend services."
+    }
+  ]
+}

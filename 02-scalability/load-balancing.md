@@ -671,4 +671,10 @@ graph TD
 
 ---
 
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="02-scalability-load-balancing" />
+
+---
+
 ➡️ **Next:** [Level 3 — Databases](../03-databases/README.md)

@@ -260,4 +260,10 @@ Covers: Normalization vs Denormalization, Key-Value / Document / Wide-Column / G
 
 ---
 
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="03-databases-replication-sharding" />
+
+---
+
 ➡️ **Next:** [Level 4 — Caching](../04-caching/README.md)

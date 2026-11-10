@@ -964,5 +964,11 @@ async function getCacheStats() {
 
 ---
 
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="04-caching-strategies" />
+
+---
+
 > [!NOTE]
 > **Next in the series:** [Level 5 — Messaging & Queues](../05-messaging/README.md) covers Kafka, RabbitMQ, message patterns, and how async queues decouple services.

@@ -1,0 +1,40 @@
+{
+  "id": "09-design-patterns-bloom-filters",
+  "title": "Design Patterns: Probabilistic Data Structures",
+  "description": "Assess Bloom Filters, Count-Min Sketches, and trade-offs of probabilistic sets.",
+  "questions": [
+    {
+      "id": "bf-1",
+      "question": "Which statement accurately describes the query guarantees of a standard Bloom Filter?",
+      "type": "single",
+      "options": [
+        "False positives are impossible, but false negatives may occur",
+        "False negatives are impossible, but false positives may occur",
+        "Both false positives and false negatives are equally possible",
+        "Exact membership is guaranteed up to 1 million unique elements"
+      ],
+      "answer": 1,
+      "explanation": "Bloom filters guarantee zero false negatives: if a query returns 'Not Present', the item is 100% definitely not in the set. However, hash collisions can yield false positives."
+    },
+    {
+      "id": "bf-2",
+      "question": "Which systems use Bloom Filters to prevent expensive disk seeks on missing keys? (Select all that apply)",
+      "type": "multiple",
+      "options": [
+        "Apache Cassandra / RocksDB SSTable lookups",
+        "Google Bigtable row key indexes",
+        "Redis cluster slot reallocation",
+        "Web browsers checking malicious URL blocklists locally"
+      ],
+      "answer": [0, 1, 3],
+      "explanation": "LSM-tree datastores (Cassandra, RocksDB, Bigtable) check in-memory Bloom filters before issuing expensive disk I/O on SSTables. Chrome also uses them for fast malicious URL checks."
+    },
+    {
+      "id": "bf-3",
+      "question": "In a standard standard Bloom filter, individual items can be easily deleted by simply flipping their hash bits back to 0.",
+      "type": "boolean",
+      "answer": false,
+      "explanation": "False. Setting a bit back to 0 would corrupt other elements that hashed to the same bit. Deletion requires a Counting Bloom Filter or Cuckoo Filter."
+    }
+  ]
+}

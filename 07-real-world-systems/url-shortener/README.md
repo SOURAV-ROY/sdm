@@ -302,3 +302,48 @@ Cache: Redis (hot URLs) with 99%+ cache hit ratio
 DB: MySQL (sharded by short_code range if needed)
 Redirect: HTTP 302 for analytics, 301 for performance
 ```
+
+---
+
+## 🧠 Knowledge Check
+
+<Quiz
+  quiz-id="url-shortener-quiz"
+  title="Real-World System: URL Shortener"
+  description="Test your grasp of Base62 encoding, 301 vs 302 redirects, and caching."
+  :questions="[
+    {
+      id: 'us-1',
+      question: 'Why is HTTP 302 (Found) preferred over HTTP 301 (Moved Permanently) for a URL shortener when analytics matter?',
+      type: 'single',
+      options: [
+        '302 redirects use less network bandwidth than 301',
+        'Browsers cache 301 permanently, bypassing the server and preventing click analytics tracking',
+        'Search engine crawlers fail to index 301 redirects',
+        'HTTP 302 automatically encrypts long URLs using TLS'
+      ],
+      answer: 1,
+      explanation: 'Browsers cache 301 redirects locally on the client machine; subsequent clicks will go directly to the target URL without contacting your shortener server, eliminating click metrics.'
+    },
+    {
+      id: 'us-2',
+      question: 'Which techniques prevent short-code collisions when generating IDs across distributed database clusters? (Select all that apply)',
+      type: 'multiple',
+      options: [
+        'Twitter Snowflake distributed 64-bit ID generator',
+        'Redis INCR counter (atomic sequence)',
+        'Local random UUID v4 with no central coordination',
+        'Ticket Server / Range Allocator (e.g. allocating ID ranges 1M-2M per node)'
+      ],
+      answer: [0, 1, 3],
+      explanation: 'Snowflake IDs, central atomic counters (Redis INCR), and dedicated range allocators guarantee global uniqueness. Pure random UUID v4 can create collisions and generates unacceptably long strings.'
+    },
+    {
+      id: 'us-3',
+      question: 'Base62 encoding uses alphanumeric characters [0-9, a-z, A-Z] to create compact, URL-safe strings.',
+      type: 'boolean',
+      answer: true,
+      explanation: 'True. Base62 avoids special URL characters like + and / (found in Base64), making it completely safe for query parameters and clean path segments.'
+    }
+  ]"
+/>

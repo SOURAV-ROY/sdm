@@ -1,0 +1,36 @@
+{
+  "id": "02-scalability-load-balancing",
+  "title": "Scalability: Load Balancing & Consistent Hashing",
+  "description": "Evaluate Layer 4 vs Layer 7 routing, hash rings, and traffic distribution.",
+  "questions": [
+    {
+      "id": "lb-1",
+      "question": "When a new node is added to a Consistent Hashing ring with N existing nodes, what fraction of keys are remapped on average?",
+      "type": "single",
+      "options": ["1 / N", "1 / (N + 1)", "N / (N + 1)", "All keys (100%)"],
+      "answer": 1,
+      "explanation": "In consistent hashing, adding a node only remaps K / (N + 1) keys on average from its clockwise neighbor, compared to traditional modulo hashing which remaps almost all keys.",
+      "hint": "Check the consistent hashing formula 1/(N+1)"
+    },
+    {
+      "id": "lb-2",
+      "question": "Which features are unique to Layer 7 (Application) load balancers compared to Layer 4? (Select all that apply)",
+      "type": "multiple",
+      "options": [
+        "Path-based URL routing (/api vs /static)",
+        "TCP SYN-flood packet filtering",
+        "TLS/SSL termination with header inspection (e.g. Authorization header)",
+        "IP and port-only forwarding without decrypting packet payload"
+      ],
+      "answer": [0, 2],
+      "explanation": "Layer 7 balancers understand application protocols like HTTP/HTTPS, enabling path/header routing and SSL termination. IP/port forwarding is Layer 4."
+    },
+    {
+      "id": "lb-3",
+      "question": "Virtual nodes (v-nodes) in consistent hashing help prevent non-uniform key distribution (hotspots).",
+      "type": "boolean",
+      "answer": true,
+      "explanation": "True. Virtual nodes map each physical machine to multiple distinct points on the hash ring, smoothing variance down to O(1 / sqrt(V))."
+    }
+  ]
+}

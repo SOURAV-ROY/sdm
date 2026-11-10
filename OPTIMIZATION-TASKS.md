@@ -12,14 +12,14 @@
 
 | Phase | Focus                             | Tasks | Progress    | Priority    |
 | ----- | --------------------------------- | ----- | ----------- | ----------- |
-| 1     | Quick Wins (Components + Mermaid) | 1–10  | 13/16 (81%) | 🟡 High     |
+| 1     | Quick Wins (Components + Mermaid) | 1–10  | 14/16 (88%) | 🟢 Near End |
 | 2     | Animations & Interactivity        | 11–22 | 0/24 (0%)   | 🟡 Next     |
 | 3     | Learning Effectiveness            | 23–35 | 0/21 (0%)   | 🟢 High     |
 | 4     | Architecture & Performance        | 36–46 | 2/25 (8%)   | 🔵 Medium   |
-| 5     | Testing Infrastructure            | 47–57 | 18/31 (58%) | 🟣 Critical |
+| 5     | Testing Infrastructure            | 47–57 | 20/31 (65%) | 🟣 Critical |
 | 6     | Documentation & DX                | 58–64 | 0/10 (0%)   | ⚪ Ongoing  |
 
-> **Current Test Status:** 16 test suites · **382 tests passing** · **92.9% line coverage** · 0 bundle budget violations (<300 KB/route).
+> **Current Test Status:** 18 test suites · **421 tests passing** · **93.8% line coverage** · 0 bundle budget violations (<300 KB/route).
 
 ---
 
@@ -53,11 +53,12 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - Tests: 28 tests in `tests/components/MathFormula.spec.ts` across 5 describe blocks (rendering — Greek/subscript/superscript/fraction/sqrt/bigop/integral/mathbb; display vs inline; tooltip on hover & focus; copy button — clipboard write, success/failure state transitions, reset cooldown, `aria-live` status; accessibility — `role="math"`, aria-label echoes raw LaTeX, title override, copy-button aria-label, role=tooltip)
   - Registered globally in `.vitepress/theme/index.ts`
 
-- [ ] **Task 1.1.4** — Create `<Quiz>` (`components/Quiz.vue`)
+- [x] **Task 1.1.4** — Create `<Quiz>` (`components/Quiz.vue`)
   - Multi-choice, single/multi-select, true/false modes
   - Tracks score to `localStorage` via `useQuiz` composable
   - Shuffles options, shows explanation on submit
   - Acceptance: at least 10 quizzes across modules by end of Phase 1
+  - **Done (2026-11-10):** Created pure-logic composable (`.vitepress/theme/composables/useQuiz.ts`) + UI component (`.vitepress/theme/components/Quiz.vue`). Supports single-choice (radio), multi-select (checkbox), and boolean (true/false) modes with option shuffling (Fisher-Yates) while preserving original option identity. Shows immediate/submitted explanations per question, score summary card (pass/fail based on customizable threshold), and persists completion records to `localStorage` key `sdm:quiz:records` with previous best score indicator. Created 10 comprehensive curriculum quizzes in `data/quizzes/` (`01-foundations-networking`, `01-foundations-scalability`, `02-scalability-load-balancing`, `03-databases-replication-sharding`, `04-caching-strategies`, `05-messaging-kafka-queues`, `06-microservices-patterns`, `07-real-world-rate-limiter`, `09-design-patterns-bloom-filters`, `12-interview-prep-framework`) with alias resolver `data/quizzes/index.ts`. Embedded quizzes across 14 markdown pages spanning 8 major modules. Fully SSR-safe and tested with 39 unit tests in `tests/composables/useQuiz.spec.ts` (28 tests) and `tests/components/Quiz.spec.ts` (11 tests). Registered globally in `.vitepress/theme/index.ts`.
 
 - [ ] **Task 1.1.5** — Create `<CodePlayground>` (`components/CodePlayground.vue`)
   - Editable `<textarea>` + "Run" button + output panel (using `eval`-free, Node-style pseudo-runner)
@@ -120,20 +121,21 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
 
 ### 1.3 Shipped Components & Composables Matrix
 
-The following 10 custom components and 6 composables have been built, styled, and verified with dedicated unit tests:
+The following 11 custom components and 7 composables have been built, styled, and verified with dedicated unit tests:
 
-| Component                | Composable              | Unit Test Spec                                          | Test Count | Key Features & Acceptance                                                                                           |
-| ------------------------ | ----------------------- | ------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------- |
-| `<ConceptCard>`          | `useConceptCard.ts`     | `ConceptCard.spec.ts`, `useConceptCard.spec.ts`         | 46 tests   | Glassmorphism card, gradient border, difficulty accents, tag normalization. Injected in `01-foundations/README.md`. |
-| `<TradeOffTable>`        | —                       | `TradeOffTable.spec.ts`                                 | 18 tests   | Two-column architecture comparison with expandable "Why?" rows, accessible keyboard controls, responsive collapse.  |
-| `<MathFormula>`          | —                       | `MathFormula.spec.ts`                                   | 28 tests   | In-browser LaTeX math engine, hover/focus plain-English tooltips, copy-LaTeX button, mathjax3 compatibility.        |
-| `<EstimationCalculator>` | —                       | `EstimationCalculator.spec.ts`                          | 22 tests   | Real-time back-of-envelope estimation sliders, SVG sparklines, zero runtime chart dependencies.                     |
-| `<ProgressTracker>`      | `useProgress.ts`        | `ProgressTracker.spec.ts`, `useProgress.spec.ts`        | 38 tests   | `localStorage` persistence, per-module and global %, floating bottom-right ring badge with expandable details.      |
-| `<TimelineStep>`         | `useTimelineStep.ts`    | `TimelineStep.spec.ts`, `useTimelineStep.spec.ts`       | 44 tests   | 8-step interview framework, `IntersectionObserver` scroll-spy, animated step dots with gradient connector.          |
-| `<RelatedConcepts>`      | `useRelatedConcepts.ts` | `RelatedConcepts.spec.ts`, `useRelatedConcepts.spec.ts` | 64 tests   | Auto-resolves YAML frontmatter `related:` links, module accent badges, hover preview cards. Injected in 90+ pages.  |
-| `<DifficultyBadge>`      | `useDifficulty.ts`      | `DifficultyBadge.spec.ts`, `useDifficulty.spec.ts`      | 55 tests   | Beginner 🌱, Intermediate ⚡, Advanced 🔥 chips with heuristic module inference. Injected in all 117 pages.         |
-| `<MermaidBlock>`         | `useMermaidEnhance.ts`  | `MermaidBlock.spec.ts`, `useMermaidEnhance.spec.ts`     | 48 tests   | Pointer pan & Ctrl+wheel zoom (0.4×–4×), collapsible `<details>`, accessible text fallback view.                    |
-| `<MermaidToolbar>`       | —                       | `MermaidToolbar.spec.ts`                                | 19 tests   | Copy raw Mermaid diagram code, reset zoom button, accessible text toggle.                                           |
+| Component                | Composable              | Unit Test Spec                                          | Test Count | Key Features & Acceptance                                                                                                          |
+| ------------------------ | ----------------------- | ------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `<ConceptCard>`          | `useConceptCard.ts`     | `ConceptCard.spec.ts`, `useConceptCard.spec.ts`         | 46 tests   | Glassmorphism card, gradient border, difficulty accents, tag normalization. Injected in `01-foundations/README.md`.                |
+| `<TradeOffTable>`        | —                       | `TradeOffTable.spec.ts`                                 | 18 tests   | Two-column architecture comparison with expandable "Why?" rows, accessible keyboard controls, responsive collapse.                 |
+| `<MathFormula>`          | —                       | `MathFormula.spec.ts`                                   | 28 tests   | In-browser LaTeX math engine, hover/focus plain-English tooltips, copy-LaTeX button, mathjax3 compatibility.                       |
+| `<EstimationCalculator>` | —                       | `EstimationCalculator.spec.ts`                          | 22 tests   | Real-time back-of-envelope estimation sliders, SVG sparklines, zero runtime chart dependencies.                                    |
+| `<Quiz>`                 | `useQuiz.ts`            | `Quiz.spec.ts`, `useQuiz.spec.ts`                       | 39 tests   | Single, multi-select, and true/false quiz modes with option shuffle, explanations, localStorage score history. 10 quizzes catalog. |
+| `<ProgressTracker>`      | `useProgress.ts`        | `ProgressTracker.spec.ts`, `useProgress.spec.ts`        | 38 tests   | `localStorage` persistence, per-module and global %, floating bottom-right ring badge with expandable details.                     |
+| `<TimelineStep>`         | `useTimelineStep.ts`    | `TimelineStep.spec.ts`, `useTimelineStep.spec.ts`       | 44 tests   | 8-step interview framework, `IntersectionObserver` scroll-spy, animated step dots with gradient connector.                         |
+| `<RelatedConcepts>`      | `useRelatedConcepts.ts` | `RelatedConcepts.spec.ts`, `useRelatedConcepts.spec.ts` | 64 tests   | Auto-resolves YAML frontmatter `related:` links, module accent badges, hover preview cards. Injected in 90+ pages.                 |
+| `<DifficultyBadge>`      | `useDifficulty.ts`      | `DifficultyBadge.spec.ts`, `useDifficulty.spec.ts`      | 55 tests   | Beginner 🌱, Intermediate ⚡, Advanced 🔥 chips with heuristic module inference. Injected in all 117 pages.                        |
+| `<MermaidBlock>`         | `useMermaidEnhance.ts`  | `MermaidBlock.spec.ts`, `useMermaidEnhance.spec.ts`     | 48 tests   | Pointer pan & Ctrl+wheel zoom (0.4×–4×), collapsible `<details>`, accessible text fallback view.                                   |
+| `<MermaidToolbar>`       | —                       | `MermaidToolbar.spec.ts`                                | 19 tests   | Copy raw Mermaid diagram code, reset zoom button, accessible text toggle.                                                          |
 
 ### 1.4 Local Development Ergonomics
 
@@ -334,11 +336,11 @@ npm install -D markdownlint-cli markdown-link-check
 - [ ] **Task 5.1.3** — Add `.lighthouserc.json` with performance budget
 - [ ] **Task 5.1.4** — Add `.markdownlint.json` aligned with Prettier
 - [x] **Task 5.1.5** — Update `package.json` scripts:
-  - **Done (2026-09-10, updated 2026-11-09):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. Both `npm test` (**382 tests across 16 spec files**) and `npm run build` complete cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
+  - **Done (2026-09-10, updated 2026-11-10):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. Both `npm test` (**421 tests across 18 spec files**) and `npm run build` complete cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
 
 ### 5.2 Unit Tests (Vitest)
 
-- [ ] **Task 5.2.1** — `tests/components/Quiz.spec.ts` — answer selection, score, localStorage
+- [x] **Task 5.2.1** — `tests/components/Quiz.spec.ts` (11 tests) — answer selection, score, localStorage, catalog loading, a11y
 - [x] **Task 5.2.2** — `tests/components/ProgressTracker.spec.ts` (16 tests) — persistence, reset, mobile/desktop viewports, status emission
 - [x] **Task 5.2.3** — `tests/components/EstimationCalculator.spec.ts` (22 tests) — math correctness (golden cases), sliders, SVG sparklines, unit formatting
 - [x] **Task 5.2.4** — `tests/components/ConceptCard.spec.ts` (19 tests) — slots, props, accessibility attributes, difficulty theme styling
@@ -359,12 +361,12 @@ npm install -D markdownlint-cli markdown-link-check
 - [ ] **Task 5.2.19** — `tests/components/RateLimiter.spec.ts` — allow/deny logic
 - [ ] **Task 5.2.20** — `tests/components/LRUCache.spec.ts` — eviction order
 - [ ] **Task 5.2.21** — `tests/utils/sidebar.spec.ts` — directory traversal, sorting
-- [ ] **Task 5.2.22** — `tests/composables/useQuiz.spec.ts`
+- [x] **Task 5.2.22** — `tests/composables/useQuiz.spec.ts` (28 tests) — question normalization, validation, option shuffling, score math, localStorage persistence
 - [ ] **Task 5.2.23** — `tests/composables/useTheme.spec.ts` — dark-mode toggle
 
 **Acceptance:** ≥80% line coverage on `components/` and `composables/`.
 
-- **Status:** **Exceeded (92.9% line coverage, 87.7% branch coverage across all active components and composables).**
+- **Status:** **Exceeded (93.8% line coverage, 87.8% branch coverage, 421 unit tests passing across 18 test files).**
 
 ### 5.3 E2E Tests (Playwright)
 
@@ -418,13 +420,13 @@ npm install -D markdownlint-cli markdown-link-check
 
 ## 🏆 High-ROI Next 5 Milestones — What to Build Next
 
-Having completed the core component library, Mermaid enhancements, bundle size monitoring, and the 382-test unit testing suite, the highest ROI next steps are:
+Having completed the core component library, Mermaid enhancements, bundle size monitoring, the `<Quiz>` system with 10 quizzes, and the 421-test unit testing suite, the highest ROI next steps are:
 
-1. ✅ **Interactive Quiz Component & Schema (`<Quiz.vue>` + `data/quizzes/*.json`)** — Active recall mechanism with localStorage score tracking, shuffled options, and post-chapter retention checks.
-2. 🎭 **Playwright E2E & A11y Suite (`playwright.config.ts` + `e2e/`)** — Automated browser smoke tests covering route navigation, search (Cmd+K), dark-mode toggle, and axe-core accessibility checks.
-3. 🎮 **Consistent Hashing Ring Visualizer (`components/viz/ConsistentHashRing.vue`)** — Flagship interactive canvas/SVG simulation for `02-scalability/load-balancing.md` showing dynamic node addition and key redistribution.
-4. 💻 **Interactive Code Playground (`components/CodePlayground.vue`)** — In-browser sandboxed runner for rate-limiting algorithms, Base62 encoders, and token-bucket implementations.
-5. 🛡️ **CI Content Quality Gates (`scripts/check-links.mjs` + GitHub Action)** — Zero broken internal links and automated diagram syntax validation on PRs.
+1. 🎭 **Playwright E2E & A11y Suite (`playwright.config.ts` + `e2e/`)** — Automated browser smoke tests covering route navigation, search (Cmd+K), dark-mode toggle, quiz interaction, and axe-core accessibility checks.
+2. 🎮 **Consistent Hashing Ring Visualizer (`components/viz/ConsistentHashRing.vue`)** — Flagship interactive canvas/SVG simulation for `02-scalability/load-balancing.md` showing dynamic node addition and key redistribution.
+3. 💻 **Interactive Code Playground (`components/CodePlayground.vue`)** — In-browser sandboxed runner for rate-limiting algorithms, Base62 encoders, and token-bucket implementations.
+4. 🛡️ **CI Content Quality Gates (`scripts/check-links.mjs` + GitHub Action)** — Zero broken internal links and automated diagram syntax validation on PRs.
+5. 📊 **Rate Limiter Interactive Simulator (`components/viz/RateLimiter.vue`)** — Token bucket / sliding window simulator with interactive sliders and live request throughput visualizer.
 
 ---
 
@@ -542,7 +544,7 @@ sdm/
 
 ---
 
-**Total Tasks:** 76 tracked sub-tasks across 6 phases (33 completed, 43 upcoming)
-**Test Suite:** 382 unit tests passing across 16 test files (92.9% line coverage)
-**Estimated Effort Remaining:** 3–4 weeks (1 developer)
-**Last Updated:** 2026-11-09
+**Total Tasks:** 76 tracked sub-tasks across 6 phases (36 completed, 40 upcoming)
+**Test Suite:** 421 unit tests passing across 18 test files (93.8% line coverage)
+**Estimated Effort Remaining:** 3 weeks (1 developer)
+**Last Updated:** 2026-11-10

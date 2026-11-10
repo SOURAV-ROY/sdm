@@ -351,3 +351,48 @@ async function startNotificationConsumer() {
 | Notifications | Kafka + Push services   |
 
 **Key insight:** Twitter's hardest problem is the fan-out. The hybrid model for celebrity accounts is the critical design decision.
+
+---
+
+## 🧠 Knowledge Check
+
+<Quiz
+  quiz-id="twitter-clone-quiz"
+  title="Real-World System: Social Feed & Fan-Out"
+  description="Test your understanding of Push vs Pull feed generation and celebrity fan-out."
+  :questions="[
+    {
+      id: 'tw-1',
+      question: 'Why does a pure Fan-out-on-Write (Push model) break down for celebrity users with 50M+ followers?',
+      type: 'single',
+      options: [
+        'Celebrity tweets require complex encryption that slows down the network',
+        'Writing a tweet requires inserting 50M records into 50M follower timelines, causing severe write amplification and backpressure',
+        'Redis Sorted Sets cannot store more than 1,000 tweets per user',
+        'Kafka partition limits cap consumer groups to 1,000 workers'
+      ],
+      answer: 1,
+      explanation: 'A user with 50M followers causes a single tweet to trigger 50M individual write operations across follower timeline caches (write amplification), exhausting worker capacity.'
+    },
+    {
+      id: 'tw-2',
+      question: 'Which solutions are used in Twitter’s hybrid feed architecture? (Select all that apply)',
+      type: 'multiple',
+      options: [
+        'Fan-out on write (Push) for standard users with typical follower counts',
+        'Fan-out on read (Pull/Merge) for celebrity accounts with millions of followers',
+        'Storing precomputed timeline IDs in Redis Sorted Sets ordered by tweet timestamp',
+        'Deleting all follower timelines daily at midnight'
+      ],
+      answer: [0, 1, 2],
+      explanation: 'Hybrid fan-out pushes tweets from regular users to follower timeline caches, while celebrity tweets are fetched and merged at query time (read) to avoid massive write amplification.'
+    },
+    {
+      id: 'tw-3',
+      question: 'Redis Sorted Sets (ZSET) with tweet timestamps as scores allow efficient timeline pagination via ZREVRANGEBYSCORE.',
+      type: 'boolean',
+      answer: true,
+      explanation: 'True. ZSETs sort tweet IDs by timestamp score, making timeline scrolling and cursor-based pagination lightning-fast in O(log N + M).'
+    }
+  ]"
+/>

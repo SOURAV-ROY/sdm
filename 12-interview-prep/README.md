@@ -126,3 +126,9 @@ Each problem includes a **diagram**, a full **solution with comments**, and a **
 - **Think Out Loud:** A silent candidate is impossible to evaluate. Even if you're stuck, explain your thought process.
 - **Keep it Simple initially:** Start with a naive, functional design, then iterate and optimize it for scale.
 - **Draw Clean Diagrams:** Use boxes and arrows clearly. Label your components.
+
+---
+
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="12-interview-prep-framework" />
