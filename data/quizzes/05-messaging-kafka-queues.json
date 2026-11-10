@@ -1,0 +1,40 @@
+{
+  "id": "05-messaging-kafka-queues",
+  "title": "Messaging: Queues & Event Streaming",
+  "description": "Understand message queues vs log-based event streams, partitions, and delivery semantics.",
+  "questions": [
+    {
+      "id": "mq-1",
+      "question": "How does Apache Kafka preserve strict message ordering across concurrent consumers?",
+      "type": "single",
+      "options": [
+        "By enforcing global FIFO ordering across the entire cluster",
+        "By guaranteeing ordering strictly within an individual partition",
+        "By synchronizing client wall-clock timestamps with NTP",
+        "By locking consumer groups during message acknowledgment"
+      ],
+      "answer": 1,
+      "explanation": "Kafka guarantees total ordering within a single partition, but not across different partitions of the same topic. Messages with the same partition key always route to the same partition."
+    },
+    {
+      "id": "mq-2",
+      "question": "Which factors are true regarding Dead Letter Queues (DLQs)? (Select all that apply)",
+      "type": "multiple",
+      "options": [
+        "They capture poison-pill messages after exhausting retry limits",
+        "They prevent failing messages from blocking the entire consumer partition pipeline",
+        "They automatically correct malformed JSON payloads without human intervention",
+        "They allow offline inspection, alerting, and manual replay of failed transactions"
+      ],
+      "answer": [0, 1, 3],
+      "explanation": "DLQs prevent poison-pill messages from indefinitely halting message consumption, enabling alerting, inspection, and post-mortem replays."
+    },
+    {
+      "id": "mq-3",
+      "question": "In a distributed queue, 'at-least-once' delivery guarantees that messages are never processed more than once by downstream workers.",
+      "type": "boolean",
+      "answer": false,
+      "explanation": "False. 'At-least-once' delivery guarantees no messages are lost, but network retries can deliver duplicates; downstream consumers must be idempotent to avoid duplicate side effects."
+    }
+  ]
+}

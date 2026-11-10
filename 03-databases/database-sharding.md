@@ -140,3 +140,9 @@ app.listen(8080, () => console.log("Sharded Database API running..."));
 
 1. **No "Cross-Shard" Joins**: You cannot run a SQL `JOIN` command between a user living on Shard 0 and a user living on Shard 2. If you need to combine their data, your Application Server has to make two separate queries across the network and manually stitch them together in Javascript/Python framework.
 2. **Celebrity Problem (Hotspots)**: If a highly active celebrity (who happens to live on Shard 1) gets millions of likes in 10 minutes, Shard 1 will burn under extreme load while Shard 0 and 2 are doing nothing. This requires advanced caching layers (Redis) placed in front of the database to absorb the heat.
+
+---
+
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="03-databases-replication-sharding" />

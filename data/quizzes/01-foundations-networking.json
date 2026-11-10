@@ -1,0 +1,36 @@
+{
+  "id": "01-foundations-networking",
+  "title": "Foundations: Networking & DNS",
+  "description": "Test your grasp on DNS record types, TCP vs UDP semantics, and latency math.",
+  "questions": [
+    {
+      "id": "fn-1",
+      "question": "Which DNS record type maps an alias domain name to its canonical hostname?",
+      "type": "single",
+      "options": ["A Record", "CNAME Record", "AAAA Record", "MX Record"],
+      "answer": 1,
+      "explanation": "A CNAME (Canonical Name) record aliases one domain name to another domain name, whereas an A record directly maps to an IPv4 address.",
+      "hint": "Think 'Canonical Name'"
+    },
+    {
+      "id": "fn-2",
+      "question": "Which of the following characteristics describe UDP? (Select all that apply)",
+      "type": "multiple",
+      "options": [
+        "Connectionless protocol",
+        "Guaranteed packet ordering",
+        "Low transmission overhead (8-byte header)",
+        "Built-in congestion control"
+      ],
+      "answer": [0, 2],
+      "explanation": "UDP is connectionless with a minimal 8-byte header, making it fast and lightweight. Packet ordering and congestion control are features of TCP, not UDP."
+    },
+    {
+      "id": "fn-3",
+      "question": "Anycast DNS allows multiple global servers to share the exact same IP address.",
+      "type": "boolean",
+      "answer": true,
+      "explanation": "True. With Anycast routing (BGP), routers send client DNS queries to the topologically nearest server advertising that identical IP address."
+    }
+  ]
+}

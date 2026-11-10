@@ -1,0 +1,40 @@
+{
+  "id": "04-caching-strategies",
+  "title": "Caching: Strategies & Stampede Prevention",
+  "description": "Assess Cache-Aside, Write-Through, Write-Back, and cache invalidation challenges.",
+  "questions": [
+    {
+      "id": "cs-1",
+      "question": "In the Cache-Aside (Lazy Loading) pattern, what happens when a cache miss occurs?",
+      "type": "single",
+      "options": [
+        "The cache automatically queries the database directly on behalf of the client",
+        "The application queries the database, writes the result to the cache, and returns it",
+        "The application writes directly to disk and invalidates secondary replicas",
+        "The cache queues an asynchronous background replenishment worker"
+      ],
+      "answer": 1,
+      "explanation": "In Cache-Aside, the application code coordinates both datastores: it checks the cache, on miss fetches from DB, and populates the cache for future requests."
+    },
+    {
+      "id": "cs-2",
+      "question": "Which mechanisms help mitigate Cache Stampede (Thundering Herd)? (Select all that apply)",
+      "type": "multiple",
+      "options": [
+        "Adding random jitter to cache TTL values",
+        "Mutual exclusion locking (e.g. Redis distributed lock) during cache misses",
+        "Setting all cache TTLs to expire at midnight simultaneously",
+        "Probabilistic early recomputation (XFetch algorithm)"
+      ],
+      "answer": [0, 1, 3],
+      "explanation": "Cache stampedes happen when popular keys expire simultaneously. Adding jitter, using mutex locks on refresh, and early probabilistic refresh prevent hundreds of workers from hitting the database together."
+    },
+    {
+      "id": "cs-3",
+      "question": "Write-Back (Write-Behind) caching improves write performance at the risk of data loss if the cache node crashes before flushing to the database.",
+      "type": "boolean",
+      "answer": true,
+      "explanation": "True. In Write-Back, the application acknowledges writes as soon as they hit the in-memory cache, asynchronously flushing to the database later."
+    }
+  ]
+}

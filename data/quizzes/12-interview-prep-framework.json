@@ -1,0 +1,40 @@
+{
+  "id": "12-interview-prep-framework",
+  "title": "Interview Prep: 8-Step System Design Framework",
+  "description": "Master the canonical 8-step framework, trade-off communication, and estimation.",
+  "questions": [
+    {
+      "id": "ip-1",
+      "question": "What is the recommended first step in a 45-minute system design interview?",
+      "type": "single",
+      "options": [
+        "Jump immediately into drawing the database tables and schemas",
+        "Clarify functional and non-functional requirements and establish scope boundaries",
+        "Calculate hardware procurement costs for cloud vendors",
+        "Select specific technologies (e.g. MongoDB vs PostgreSQL) before understanding requirements"
+      ],
+      "answer": 1,
+      "explanation": "Never jump into architecture blindly. Step 1 is always clarifying functional requirements (core user actions), non-functional requirements (latency, availability, scale), and out-of-scope boundaries."
+    },
+    {
+      "id": "ip-2",
+      "question": "Which of the following are essential components of Step 2: Back-of-the-Envelope Estimation? (Select all that apply)",
+      "type": "multiple",
+      "options": [
+        "Calculating Read and Write QPS (Queries Per Second) and Peak Multipliers",
+        "Estimating 5-year storage capacity requirements considering payload sizes",
+        "Determining network bandwidth demands (ingress vs egress)",
+        "Benchmarking exact Linux kernel TCP socket buffers"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "Back-of-the-envelope estimation sizes the system: QPS, 5-year disk storage, and network bandwidth. Kernel buffer tuning is low-level implementation, not sizing."
+    },
+    {
+      "id": "ip-3",
+      "question": "In a system design interview, there is always one mathematically 'perfect' architecture with zero trade-offs.",
+      "type": "boolean",
+      "answer": false,
+      "explanation": "False. Every architectural decision involves fundamental trade-offs (consistency vs availability, throughput vs latency, cost vs simplicity). Highlighting these trade-offs demonstrates senior engineering maturity."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "01-foundations-scalability",
+  "title": "Foundations: Scalability Principles",
+  "description": "Examine vertical vs horizontal scaling, state management, and shared-nothing architecture.",
+  "questions": [
+    {
+      "id": "fs-1",
+      "question": "What is the primary constraint when scaling vertically (scale-up)?",
+      "type": "single",
+      "options": [
+        "Network partition intolerance",
+        "Hardware limits and exponential cost curve",
+        "Distributed consensus overhead",
+        "Data serialization complexity"
+      ],
+      "answer": 1,
+      "explanation": "Vertical scaling hits a hard physical ceiling (max CPU/RAM per machine) and costs scale exponentially at high tiers, whereas horizontal scaling uses commodity nodes.",
+      "hint": "Physical motherboard and CPU limits"
+    },
+    {
+      "id": "fs-2",
+      "question": "Which techniques allow application web tiers to remain stateless? (Select all that apply)",
+      "type": "multiple",
+      "options": [
+        "Externalizing sessions to Redis or Memcached",
+        "Storing session objects in local server process memory",
+        "Using cryptographically signed JWTs in client cookies/headers",
+        "Enabling sticky sessions at the load balancer"
+      ],
+      "answer": [0, 2],
+      "explanation": "Stateless servers do not keep client state in local memory; they externalize session state to a shared datastore (Redis) or use self-contained tokens (JWTs)."
+    },
+    {
+      "id": "fs-3",
+      "question": "A system that scales horizontally automatically achieves high availability without redundancy.",
+      "type": "boolean",
+      "answer": false,
+      "explanation": "False. Horizontal scalability handles load capacity; high availability requires deliberate redundancy, automatic failover mechanisms, and eliminating single points of failure."
+    }
+  ]
+}
