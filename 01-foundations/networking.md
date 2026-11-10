@@ -219,3 +219,9 @@ app.listen(PORT, () => {
 1. **Single Entry Point:** The client only needs to know one single domain (`api.yourcompany.com`).
 2. **Network Security:** The Gateway sits in the public subnet, while the microservices and databases sit in a **private subnet** hidden from the public internet.
 3. **Decoupled Internal Network:** You can change where the `User Service` lives securely in your internal network (e.g., migrating servers) without ever updating the client applications.
+
+---
+
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="01-foundations-networking" />

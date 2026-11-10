@@ -23,3 +23,9 @@ In this module, we explore how low-level design patterns (like those from the Ga
 - Observer Pattern vs. Pub/Sub Systems
 - Scalability through Decoupling
 - Real-world Examples in JavaScript
+
+---
+
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="09-design-patterns-bloom-filters" />

@@ -634,4 +634,10 @@ graph TD
 
 ---
 
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="05-messaging-kafka-queues" />
+
+---
+
 ➡️ **Next:** [Level 6 — Microservices](../06-microservices/README.md)

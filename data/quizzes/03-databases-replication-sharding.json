@@ -1,0 +1,40 @@
+{
+  "id": "03-databases-replication-sharding",
+  "title": "Databases: Replication & Sharding",
+  "description": "Deep-dive into database scaling, replication lag, split-brain, and partition keys.",
+  "questions": [
+    {
+      "id": "db-1",
+      "question": "What is the primary risk of asynchronous replication between primary and replica database instances?",
+      "type": "single",
+      "options": [
+        "Primary write throughput drops to zero",
+        "Data loss occurs if the primary crashes before WAL logs replicate",
+        "Read replicas cannot serve query traffic",
+        "Two-phase commit fails to resolve"
+      ],
+      "answer": 1,
+      "explanation": "Because writes return immediately after committing to the primary's local log, an un-replicated write will be lost if the primary fails before transmitting the log."
+    },
+    {
+      "id": "db-2",
+      "question": "Which of the following are valid criteria for selecting a high-quality database shard key? (Select all that apply)",
+      "type": "multiple",
+      "options": [
+        "High cardinality (many unique values)",
+        "Even distribution across time without monotonic write concentration",
+        "A field with low cardinality (such as status enum: active/inactive)",
+        "Aligns with common query access patterns to minimize scatter-gather"
+      ],
+      "answer": [0, 1, 3],
+      "explanation": "Good shard keys have high cardinality, avoid hotspotting on timestamps (monotonic keys), and minimize cross-shard scatter-gather queries."
+    },
+    {
+      "id": "db-3",
+      "question": "In a distributed database, a split-brain condition occurs when a network partition causes multiple nodes to believe they are the authoritative primary.",
+      "type": "boolean",
+      "answer": true,
+      "explanation": "True. Split-brain happens when isolated network partitions elect distinct leaders simultaneously, risking conflicting writes and data corruption unless quorum consensus (e.g. Raft) is enforced."
+    }
+  ]
+}

@@ -385,3 +385,9 @@ Distributed RL:         Local approx + periodic Redis sync — scale across GW n
 
 > [!TIP]
 > Mentioning **different rate limit tiers** (anonymous vs. authenticated vs. paid API key) and **returning proper HTTP headers** (X-RateLimit-Remaining, Retry-After) shows real production experience.
+
+---
+
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="07-real-world-rate-limiter" />

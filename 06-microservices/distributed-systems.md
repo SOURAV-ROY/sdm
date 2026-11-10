@@ -922,4 +922,10 @@ graph TD
 
 ---
 
+## 🧠 Knowledge Check
+
+<Quiz quiz-id="06-microservices-patterns" />
+
+---
+
 _Generated with ❤️ — Distributed Systems Complete Guide_
