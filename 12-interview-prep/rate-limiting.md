@@ -159,6 +159,8 @@ flowchart TD
 Best for: Most production rate limiters (Cloudflare, Nginx use this)
 ```
 
+<CodePlayground preset="rate-limiter" />
+
 ---
 
 ### Algorithm 4 — Token Bucket ⭐ Most Commonly Used
@@ -209,6 +211,8 @@ else
     return 0  -- reject
 end
 ```
+
+<CodePlayground preset="token-bucket" />
 
 ---
 

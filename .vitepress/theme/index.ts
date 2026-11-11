@@ -15,6 +15,7 @@ import MermaidToolbar from "./components/MermaidToolbar.vue";
 import TradeOffTable from "./components/TradeOffTable.vue";
 import MathFormula from "./components/MathFormula.vue";
 import Quiz from "./components/Quiz.vue";
+import CodePlayground from "./components/CodePlayground.vue";
 import { buildMermaidConfig } from "./composables/useMermaidEnhance";
 import { h } from "vue";
 
@@ -52,6 +53,7 @@ export default {
     app.component("TradeOffTable", TradeOffTable);
     app.component("MathFormula", MathFormula);
     app.component("Quiz", Quiz);
+    app.component("CodePlayground", CodePlayground);
 
     // ── Mermaid enhancements (Tasks 1.2.1, 1.2.3, 1.2.5) ─────────────
     // Apply the brand palette as soon as mermaid is available. We do
