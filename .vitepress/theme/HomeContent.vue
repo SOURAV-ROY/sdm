@@ -3,10 +3,10 @@
     <!-- ═══════════════════════════════════════════
          STATS BAR
     ═══════════════════════════════════════════ -->
-    <section class="stats-bar">
+    <section class="stats-bar" ref="statsBarRef">
       <div class="stats-inner">
-        <div class="stat-item" v-for="s in stats" :key="s.label">
-          <span class="stat-num">{{ s.value }}</span>
+        <div class="stat-item" v-for="(s, i) in stats" :key="s.label">
+          <span class="stat-num">{{ displayValues[i] }}</span>
           <span class="stat-label">{{ s.label }}</span>
         </div>
       </div>
@@ -144,12 +144,77 @@
 </template>
 
 <script setup>
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import {
+  animateCounter,
+  parseStatNumber,
+} from "./composables/useScrollAnimation";
+import { isReducedMotion } from "./composables/useReducedMotion";
+
 const stats = [
   { value: "12+", label: "Modules" },
   { value: "50+", label: "Case Studies" },
   { value: "200+", label: "Architecture Patterns" },
   { value: "1000+", label: "Engineers Learning" },
 ];
+
+const statsBarRef = ref(null);
+const displayValues = ref(stats.map((s) => s.value));
+let cancelFns = [];
+let observer = null;
+
+onMounted(() => {
+  if (isReducedMotion() || typeof IntersectionObserver === "undefined") {
+    return;
+  }
+
+  const parsed = stats.map((s) => parseStatNumber(s.value));
+  displayValues.value = parsed.map((p) => `${p.prefix}0${p.suffix}`);
+
+  if (statsBarRef.value) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            observer?.unobserve(entry.target);
+            cancelFns = parsed.map((p, i) =>
+              animateCounter({
+                from: 0,
+                to: p.target,
+                duration: 1200,
+                onUpdate: (val) => {
+                  displayValues.value[i] = `${p.prefix}${val}${p.suffix}`;
+                },
+              })
+            );
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(statsBarRef.value);
+  } else {
+    cancelFns = parsed.map((p, i) =>
+      animateCounter({
+        from: 0,
+        to: p.target,
+        duration: 1200,
+        onUpdate: (val) => {
+          displayValues.value[i] = `${p.prefix}${val}${p.suffix}`;
+        },
+      })
+    );
+  }
+});
+
+onBeforeUnmount(() => {
+  if (observer) {
+    observer.disconnect();
+    observer = null;
+  }
+  cancelFns.forEach((fn) => fn());
+  cancelFns = [];
+});
 
 const startSteps = [
   {

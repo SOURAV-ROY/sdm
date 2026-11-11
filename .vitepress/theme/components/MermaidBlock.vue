@@ -13,6 +13,7 @@ import {
   parseMermaidText,
   type MermaidTextDiagram,
 } from "../composables/useMermaidEnhance";
+import { initProgressiveMermaid } from "../composables/useScrollAnimation";
 
 /**
  * MermaidBlock — A wrapper component that enhances a Mermaid SVG with:
@@ -142,6 +143,8 @@ function onPointerUp(e: PointerEvent) {
   applyTransform();
 }
 
+let cleanupProgressive: (() => void) | null = null;
+
 // ─── Mount: hook up zoom/pan on the existing SVG inside the slot ────────
 onMounted(async () => {
   await nextTick();
@@ -157,9 +160,11 @@ onMounted(async () => {
   svg.addEventListener("pointerup", onPointerUp);
   svg.addEventListener("pointercancel", onPointerUp);
   applyTransform();
+  cleanupProgressive = initProgressiveMermaid(svg);
 });
 
 onBeforeUnmount(() => {
+  cleanupProgressive?.();
   if (!svgRef.value) return;
   svgRef.value.removeEventListener("wheel", onWheel);
   svgRef.value.removeEventListener("pointerdown", onPointerDown);
