@@ -18,6 +18,9 @@ import Quiz from "./components/Quiz.vue";
 import CodePlayground from "./components/CodePlayground.vue";
 import ReadingProgressBar from "./components/ReadingProgressBar.vue";
 import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
+import LoadBalancer from "./components/viz/LoadBalancer.vue";
+import RateLimiter from "./components/viz/RateLimiter.vue";
+import CacheSim from "./components/viz/CacheSim.vue";
 import {
   initHeadingFadeIn,
   initSidebarStagger,
@@ -65,6 +68,9 @@ export default {
     app.component("CodePlayground", CodePlayground);
     app.component("ReadingProgressBar", ReadingProgressBar);
     app.component("ConsistentHashRing", ConsistentHashRing);
+    app.component("LoadBalancer", LoadBalancer);
+    app.component("RateLimiter", RateLimiter);
+    app.component("CacheSim", CacheSim);
 
     // ── Mermaid enhancements (Tasks 1.2.1, 1.2.3, 1.2.5) ─────────────
     // Apply the brand palette as soon as mermaid is available. We do

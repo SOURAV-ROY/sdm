@@ -59,6 +59,10 @@ flowchart TD
 
 ## The 5 Rate Limiting Algorithms
 
+<ClientOnly>
+  <RateLimiter />
+</ClientOnly>
+
 ### Algorithm 1 — Fixed Window Counter
 
 Divide time into fixed windows. Count requests per window. Reject when over the limit.

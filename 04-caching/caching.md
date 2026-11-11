@@ -335,6 +335,10 @@ graph LR
 > - `allkeys-lfu` — LFU across all keys (better for very skewed access patterns)
 > - `noeviction` — Return errors when full (use when data loss is unacceptable)
 
+<ClientOnly>
+  <CacheSim />
+</ClientOnly>
+
 #### 💻 JS Example: LRU Cache Implementation
 
 ```javascript

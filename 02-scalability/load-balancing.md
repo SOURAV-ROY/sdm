@@ -290,6 +290,10 @@ console.log(lb.next("192.168.1.10")); // Same as first call ✅
 
 **⚠️ Downside:** Adding or removing a server re-maps most clients. Use **Consistent Hashing** to fix this.
 
+<ClientOnly>
+  <LoadBalancer />
+</ClientOnly>
+
 ---
 
 ### 5. Consistent Hashing
