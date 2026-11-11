@@ -141,11 +141,21 @@ The following 12 custom components and 7 composables have been built, styled, an
 
 ### 1.4 Local Development Ergonomics
 
-- [ ] **Task 1.3.1** — Add `.vscode/launch.json` for debugging Vue components
-- [ ] **Task 1.3.2** — Add `.vscode/settings.json` with Mermaid + MDX recommendations
-- [ ] **Task 1.3.3** — Add `npm run lint:md` script (markdownlint)
-- [ ] **Task 1.3.4** — Add `npm run check:links` script (custom link checker)
-- [ ] **Task 1.3.5** — Document new components in `.vitepress/theme/COMPONENTS.md`
+- [x] **Task 1.3.1** — Add `.vscode/launch.json` for debugging Vue components
+  - Debugging targets for Vitest test files, component suites, VitePress dev server, and Chrome/Edge browser attach with source maps.
+  - **Done (2026-11-11):** Created `.vscode/launch.json` with 6 configurations: "Vitest: Debug Current Test File", "Vitest: Debug Vue Component Tests", "Vitest: Debug All Tests", "VitePress: Debug in Chrome", "VitePress: Debug in Edge", and "VitePress: Dev Server".
+- [x] **Task 1.3.2** — Add `.vscode/settings.json` with Mermaid + MDX recommendations
+  - File associations for `.mmd`, `.mermaid`, `.mdx`, and `.md`; editor formatting, word wrap, and search/watcher exclusions.
+  - **Done (2026-11-11):** Updated `.vscode/settings.json` with syntax mappings, Prettier default formatter for Markdown/MDX, Volar for Vue, and created `.vscode/extensions.json` recommending `bierner.markdown-mermaid`, `bpruitt-goddard.mermaid-markdown-syntax-highlighting`, `unifiedjs.vscode-mdx`, `vue.volar`, `DavidAnson.vscode-markdownlint`, `esbenp.prettier-vscode`, and `vitest.explorer`.
+- [x] **Task 1.3.3** — Add `npm run lint:md` script (markdownlint)
+  - Enforce markdown consistency, heading structure, and syntax integrity across docs.
+  - **Done (2026-11-11):** Installed `markdownlint-cli`, configured `.markdownlint.json` (tailored for VitePress docs and custom Vue components) and `.markdownlintignore`, added `lint:md` and `lint:md:fix` npm scripts to `package.json`. Verified clean run across 124 markdown files.
+- [x] **Task 1.3.4** — Add `npm run check:links` script (custom link checker)
+  - Fast, zero-dependency Node.js script to validate internal links, root-relative paths, anchors, and frontmatter `related:` entries.
+  - **Done (2026-11-11):** Created `scripts/check-links.mjs` (npm script `check:links`) supporting anchor slugification (standard and GitHub-style leading hyphens for emojis), relative & root-relative resolution, and frontmatter verification. Verified 901 links across 124 markdown files with 0 broken links. Added comprehensive unit test suite in `tests/scripts/check-links.spec.ts` (20 tests).
+- [x] **Task 1.3.5** — Document new components in `.vitepress/theme/COMPONENTS.md`
+  - Complete authoring reference covering all custom components, composables, props, slots, events, and markdown usage examples.
+  - **Done (2026-11-11):** Created `.vitepress/theme/COMPONENTS.md` documenting all 12 custom components (`<ConceptCard>`, `<TradeOffTable>`, `<MathFormula>`, `<EstimationCalculator>`, `<Quiz>`, `<CodePlayground>`, `<ProgressTracker>`, `<TimelineStep>`, `<RelatedConcepts>`, `<DifficultyBadge>`, `<MermaidBlock>`, `<MermaidToolbar>`), architectural principles (SSR safety, zero bloat, WAI-ARIA, prefers-reduced-motion), and local development tooling instructions.
 
 **✅ Phase 1 Done When:** All 10 components built, ≥1 example each, no SSR warnings, Lighthouse ≥90.
 

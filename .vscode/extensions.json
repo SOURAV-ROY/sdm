@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "bierner.markdown-mermaid",
+    "bpruitt-goddard.mermaid-markdown-syntax-highlighting",
+    "unifiedjs.vscode-mdx",
+    "Vue.volar",
+    "DavidAnson.vscode-markdownlint",
+    "esbenp.prettier-vscode",
+    "vitest.explorer"
+  ]
+}
