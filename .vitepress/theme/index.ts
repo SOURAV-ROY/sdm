@@ -16,6 +16,13 @@ import TradeOffTable from "./components/TradeOffTable.vue";
 import MathFormula from "./components/MathFormula.vue";
 import Quiz from "./components/Quiz.vue";
 import CodePlayground from "./components/CodePlayground.vue";
+import ReadingProgressBar from "./components/ReadingProgressBar.vue";
+import {
+  initHeadingFadeIn,
+  initSidebarStagger,
+  initParallaxHero,
+  initSmoothTOCScroll,
+} from "./composables/useScrollAnimation";
 import { buildMermaidConfig } from "./composables/useMermaidEnhance";
 import { h } from "vue";
 
@@ -34,6 +41,7 @@ export default {
   extends: DefaultTheme,
   Layout() {
     return h(DefaultTheme.Layout, null, {
+      "layout-top": () => h(ReadingProgressBar),
       "layout-bottom": () => h(SystemDesignParticles),
       "home-features-after": () => h(HomeContent),
     });
@@ -41,7 +49,7 @@ export default {
   enhanceApp({ app, router }) {
     app.component("Roadmap", Roadmap);
     // Register interactive components globally so authors can drop them
-    // straight into markdown without imports.
+    // straight into Markdown without imports.
     app.component("ConceptCard", ConceptCard);
     app.component("EstimationCalculator", EstimationCalculator);
     app.component("ProgressTracker", ProgressTracker);
@@ -54,6 +62,7 @@ export default {
     app.component("MathFormula", MathFormula);
     app.component("Quiz", Quiz);
     app.component("CodePlayground", CodePlayground);
+    app.component("ReadingProgressBar", ReadingProgressBar);
 
     // ── Mermaid enhancements (Tasks 1.2.1, 1.2.3, 1.2.5) ─────────────
     // Apply the brand palette as soon as mermaid is available. We do
@@ -72,6 +81,22 @@ export default {
           console.warn("[mermaid] initialize() failed:", err);
         }
       });
+
+      // ── Scroll & Animation enhancements (Tasks 2.1.1 - 2.1.8) ───────
+      initSmoothTOCScroll();
+      initParallaxHero();
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+          initHeadingFadeIn();
+          initSidebarStagger();
+        });
+      } else {
+        setTimeout(() => {
+          initHeadingFadeIn();
+          initSidebarStagger();
+        }, 60);
+      }
     }
 
     if (typeof window !== "undefined" && router) {
@@ -81,6 +106,11 @@ export default {
         document.body.style.overflowX = "";
         document.documentElement.style.overflow = "";
         document.documentElement.style.overflowX = "";
+
+        setTimeout(() => {
+          initHeadingFadeIn();
+          initSidebarStagger();
+        }, 60);
       };
     }
   },
