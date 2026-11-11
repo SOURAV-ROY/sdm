@@ -30,7 +30,7 @@
 - [System Design Cheat Sheet](#-system-design-cheat-sheet)
 - [How to Think Like a System Architect](#-how-to-think-like-a-system-architect)
 - [Learning Paths by Role](#-learning-paths-by-role)
-- [Technical Stack](#-technical-stack)
+- [Technical Stack & Architecture](#-technical-stack-architecture)
 - [Getting Started & Development](#-getting-started--development)
 - [Build & Deployment](#-build--deployment)
 - [Contributing](#-contributing)

@@ -3,7 +3,6 @@ node_modules/
 jspm_packages/
 bower_components/
 .idea/
-.vscode/
 .qodo/
 .puku/
 .puku-cli/
