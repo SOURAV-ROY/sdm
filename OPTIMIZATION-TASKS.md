@@ -13,13 +13,13 @@
 | Phase | Focus                             | Tasks | Progress    | Priority    |
 | ----- | --------------------------------- | ----- | ----------- | ----------- |
 | 1     | Quick Wins (Components + Mermaid) | 1–10  | 15/16 (94%) | 🟢 Complete |
-| 2     | Animations & Interactivity        | 11–22 | 8/24 (33%)  | 🟡 Active   |
+| 2     | Animations & Interactivity        | 11–22 | 12/24 (50%) | 🟡 Active   |
 | 3     | Learning Effectiveness            | 23–35 | 0/21 (0%)   | 🟢 High     |
 | 4     | Architecture & Performance        | 36–46 | 2/25 (8%)   | 🔵 Medium   |
 | 5     | Testing Infrastructure            | 47–57 | 21/32 (66%) | 🟣 Critical |
 | 6     | Documentation & DX                | 58–64 | 0/10 (0%)   | ⚪ Ongoing  |
 
-> **Current Test Status:** 23 test suites · **491 tests passing** · **92.6% statement coverage** · 0 bundle budget violations (<300 KB/route).
+> **Current Test Status:** 31 test suites · **556 tests passing** · **92.2% statement coverage** · 0 bundle budget violations (<300 KB/route).
 
 ---
 
@@ -192,21 +192,25 @@ Install `@vueuse/motion` (lightweight) or use native `IntersectionObserver`.
 
 Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
-- [ ] **Task 2.2.1** — **Consistent Hashing Ring** (`components/viz/ConsistentHashRing.vue`)
+- [x] **Task 2.2.1** — **Consistent Hashing Ring** (`components/viz/ConsistentHashRing.vue`)
   - SVG/Canvas ring with draggable nodes
   - Add/remove nodes, see key redistribution
   - Virtual nodes (v-nodes) toggle
   - Acceptance: matches the canonical example in `02-scalability/`
-- [ ] **Task 2.2.2** — **Load Balancer Visualizer** (`components/viz/LoadBalancer.vue`)
+  - **Done:** Implemented `<ConsistentHashRing>` (`components/viz/ConsistentHashRing.vue`) + `useConsistentHash.ts` composable. Features full SVG ring with pointer/mouse dragging for physical nodes, 1x/3x/5x virtual nodes toggle, dynamic add/remove server actions up to 8 nodes, custom key addition, live key redistribution banner with $1/(N+1)$ remap math, and server load percentage meter. Embedded live into `02-scalability/load-balancing.md` matching canonical servers (Server 1, 2, 3) and keys (Key A, B, C, D). Tested with 15 composable tests + 8 component tests (100% pass, 0 broken links, bundle within 300 KB budget).
+- [x] **Task 2.2.2** — **Load Balancer Visualizer** (`components/viz/LoadBalancer.vue`)
   - Pick algorithm: round-robin | least-connections | IP-hash | weighted
   - Animated request distribution
-- [ ] **Task 2.2.3** — **Rate Limiter Demo** (`components/viz/RateLimiter.vue`)
+  - **Done:** Implemented `<LoadBalancer>` (`components/viz/LoadBalancer.vue`) + `useLoadBalancer.ts` composable. Supports Round Robin, Weighted Round Robin (with live weight sliders), Least Connections, and IP Hash (with client IP selector). Features animated client-to-LB-to-server particle flow, server load gauges, active connections tracker, single/burst/auto-traffic dispatches, and live event log. Embedded live into `02-scalability/load-balancing.md`. Verified with 8 composable tests + 5 component tests.
+- [x] **Task 2.2.3** — **Rate Limiter Demo** (`components/viz/RateLimiter.vue`)
   - Token bucket / leaky bucket / fixed window / sliding window
   - Sliders: capacity, refill rate, burst
   - Live "allowed/denied" callouts
-- [ ] **Task 2.2.4** — **LRU/LFU Cache Simulator** (`components/viz/CacheSim.vue`)
+  - **Done:** Implemented `<RateLimiter>` (`components/viz/RateLimiter.vue`) + `useRateLimiter.ts` composable. Supports Token Bucket, Leaky Bucket, Fixed Window, and Sliding Window algorithms with parameter sliders (capacity, refill/leak rate, burst size), visual bucket/funnel/window diagrams, live 200 OK / 429 Too Many Requests status badges, pass rate meter, and step history log. Embedded live into `12-interview-prep/rate-limiting.md`. Verified with 12 composable tests + 5 component tests.
+- [x] **Task 2.2.4** — **LRU/LFU Cache Simulator** (`components/viz/CacheSim.vue`)
   - Step-through get/set, shows eviction visually
   - Size slider, hit-rate meter
+  - **Done:** Implemented `<CacheSim>` (`components/viz/CacheSim.vue`) + `useCacheSim.ts` composable (`CacheSimulator` class). Supports LRU, LFU, and FIFO cache policies, capacity slider (2–6 slots), step-through PUT/GET controls, canonical demo sequence matching `04-caching/caching.md` (`a`, `b`, `c`, `get(a)`, `put(d)` evicting `b`), active visual memory slots with MRU/next-victim badges, eviction banner, and real-time hit-rate meter. Embedded live into `04-caching/caching.md`. Verified with 7 composable tests + 5 component tests.
 - [ ] **Task 2.2.5** — **Database Replication Timeline** (`components/viz/Replication.vue`)
   - Sync vs async, leader-follower, multi-leader
   - "Failover" button to watch promotion
