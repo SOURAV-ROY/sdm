@@ -13,13 +13,13 @@
 | Phase | Focus                             | Tasks | Progress    | Priority    |
 | ----- | --------------------------------- | ----- | ----------- | ----------- |
 | 1     | Quick Wins (Components + Mermaid) | 1–10  | 15/16 (94%) | 🟢 Complete |
-| 2     | Animations & Interactivity        | 11–22 | 0/24 (0%)   | 🟡 Next     |
+| 2     | Animations & Interactivity        | 11–22 | 8/24 (33%)  | 🟡 Active   |
 | 3     | Learning Effectiveness            | 23–35 | 0/21 (0%)   | 🟢 High     |
 | 4     | Architecture & Performance        | 36–46 | 2/25 (8%)   | 🔵 Medium   |
 | 5     | Testing Infrastructure            | 47–57 | 21/32 (66%) | 🟣 Critical |
 | 6     | Documentation & DX                | 58–64 | 0/10 (0%)   | ⚪ Ongoing  |
 
-> **Current Test Status:** 19 test suites · **447 tests passing** · **93.8% line coverage** · 0 bundle budget violations (<300 KB/route).
+> **Current Test Status:** 23 test suites · **491 tests passing** · **92.6% statement coverage** · 0 bundle budget violations (<300 KB/route).
 
 ---
 
@@ -169,17 +169,24 @@ The following 12 custom components and 7 composables have been built, styled, an
 
 Install `@vueuse/motion` (lightweight) or use native `IntersectionObserver`.
 
-- [ ] **Task 2.1.1** — Add fade-in on scroll for all `h2`, `h3` headings
+- [x] **Task 2.1.1** — Add fade-in on scroll for all `h2`, `h3` headings
   - Threshold 0.2, once-only, 400ms ease-out
-- [ ] **Task 2.1.2** — Staggered reveal for sidebar items (CSS variable `--i` index)
-- [ ] **Task 2.1.3** — Parallax hero on `/` (index page) — 0.4× scroll speed
-- [ ] **Task 2.1.4** — Number counter animation on homepage stats ("12 modules", "120+ topics", etc.)
+  - Implemented in `initHeadingFadeIn()` (`useScrollAnimation.ts`) observing `.vp-doc h2, .vp-doc h3` with 400ms transition and unobserving once visible.
+- [x] **Task 2.1.2** — Staggered reveal for sidebar items (CSS variable `--i` index)
+  - Implemented via `initSidebarStagger()` (`useScrollAnimation.ts`) setting CSS variable `--i`, paired with keyframe animation in `custom.css` (`calc(var(--i) * 25ms)` delay).
+- [x] **Task 2.1.3** — Parallax hero on `/` (index page) — 0.4× scroll speed
+  - Implemented in `initParallaxHero()` (`useScrollAnimation.ts`) using passive scroll listeners and rAF to translate hero elements at 0.4× scroll speed.
+- [x] **Task 2.1.4** — Number counter animation on homepage stats ("12 modules", "120+ topics", etc.)
   - Use `requestAnimationFrame` easing (easeOutCubic)
-- [ ] **Task 2.1.5** — Progressive Mermaid build — each node lights up sequentially
-  - Implemented via Mermaid callbacks (`afterRender`) + `setTimeout` chain
-- [ ] **Task 2.1.6** — Smooth-scroll for in-page TOC anchors (offset-aware)
-- [ ] **Task 2.1.7** — Reading-progress bar at top of every page (auto-color from module)
-- [ ] **Task 2.1.8** — Respect `prefers-reduced-motion` — disable all animations
+  - Implemented in `HomeContent.vue` + `animateCounter` (`useScrollAnimation.ts`) using `parseStatNumber` and `easeOutCubic`.
+- [x] **Task 2.1.5** — Progressive Mermaid build — each node lights up sequentially
+  - Implemented in `MermaidBlock.vue` + `initProgressiveMermaid` (`useScrollAnimation.ts`) using `IntersectionObserver` and a 70ms setTimeout sequence per node.
+- [x] **Task 2.1.6** — Smooth-scroll for in-page TOC anchors (offset-aware)
+  - Implemented in `initSmoothTOCScroll()` (`useScrollAnimation.ts`) + `scroll-margin-top: calc(var(--vp-nav-height, 64px) + 24px)` in `custom.css`.
+- [x] **Task 2.1.7** — Reading-progress bar at top of every page (auto-color from module)
+  - Implemented in `<ReadingProgressBar>` (`components/ReadingProgressBar.vue`) mounted in `Layout()` top slot, auto-detecting module route and applying canonical colors.
+- [x] **Task 2.1.8** — Respect `prefers-reduced-motion` — disable all animations
+  - Implemented in `useReducedMotion.ts` (`isReducedMotion()`, `useReducedMotion()`) and guarded across all animation composables and `@media (prefers-reduced-motion: reduce)` in `custom.css`.
 
 ### 2.2 Interactive System Diagrams (the _wow_ factor)
 
