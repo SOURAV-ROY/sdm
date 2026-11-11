@@ -13,13 +13,13 @@
 | Phase | Focus                             | Tasks | Progress    | Priority    |
 | ----- | --------------------------------- | ----- | ----------- | ----------- |
 | 1     | Quick Wins (Components + Mermaid) | 1–10  | 15/16 (94%) | 🟢 Complete |
-| 2     | Animations & Interactivity        | 11–22 | 8/24 (33%)  | 🟡 Active   |
+| 2     | Animations & Interactivity        | 11–22 | 9/24 (38%)  | 🟡 Active   |
 | 3     | Learning Effectiveness            | 23–35 | 0/21 (0%)   | 🟢 High     |
 | 4     | Architecture & Performance        | 36–46 | 2/25 (8%)   | 🔵 Medium   |
 | 5     | Testing Infrastructure            | 47–57 | 21/32 (66%) | 🟣 Critical |
 | 6     | Documentation & DX                | 58–64 | 0/10 (0%)   | ⚪ Ongoing  |
 
-> **Current Test Status:** 23 test suites · **491 tests passing** · **92.6% statement coverage** · 0 bundle budget violations (<300 KB/route).
+> **Current Test Status:** 25 test suites · **514 tests passing** · **93.1% statement coverage** · 0 bundle budget violations (<300 KB/route).
 
 ---
 
@@ -192,11 +192,12 @@ Install `@vueuse/motion` (lightweight) or use native `IntersectionObserver`.
 
 Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
-- [ ] **Task 2.2.1** — **Consistent Hashing Ring** (`components/viz/ConsistentHashRing.vue`)
+- [x] **Task 2.2.1** — **Consistent Hashing Ring** (`components/viz/ConsistentHashRing.vue`)
   - SVG/Canvas ring with draggable nodes
   - Add/remove nodes, see key redistribution
   - Virtual nodes (v-nodes) toggle
   - Acceptance: matches the canonical example in `02-scalability/`
+  - **Done:** Implemented `<ConsistentHashRing>` (`components/viz/ConsistentHashRing.vue`) + `useConsistentHash.ts` composable. Features full SVG ring with pointer/mouse dragging for physical nodes, 1x/3x/5x virtual nodes toggle, dynamic add/remove server actions up to 8 nodes, custom key addition, live key redistribution banner with $1/(N+1)$ remap math, and server load percentage meter. Embedded live into `02-scalability/load-balancing.md` matching canonical servers (Server 1, 2, 3) and keys (Key A, B, C, D). Tested with 15 composable tests + 8 component tests (100% pass, 0 broken links, bundle within 300 KB budget).
 - [ ] **Task 2.2.2** — **Load Balancer Visualizer** (`components/viz/LoadBalancer.vue`)
   - Pick algorithm: round-robin | least-connections | IP-hash | weighted
   - Animated request distribution

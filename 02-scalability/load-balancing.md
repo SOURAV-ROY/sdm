@@ -309,6 +309,10 @@ graph TD
     note["Each key routes to the\nnext server clockwise on the ring"]
 ```
 
+<ClientOnly>
+  <ConsistentHashRing />
+</ClientOnly>
+
 ```javascript
 const crypto = require("crypto");
 
