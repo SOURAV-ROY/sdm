@@ -125,6 +125,8 @@ Characters: [0-9, a-z, A-Z] = 62 characters
 7-char code: 62^7 = 3.5 trillion unique URLs
 ```
 
+<CodePlayground preset="base62" />
+
 ### Option C: Snowflake ID (Distributed)
 
 ```text

@@ -1,3 +1,46 @@
 {
-  "liveServer.settings.port": 5536
+  "liveServer.settings.port": 5536,
+  "files.associations": {
+    "*.md": "markdown",
+    "*.mdx": "markdown",
+    "*.mmd": "mermaid",
+    "*.mermaid": "mermaid"
+  },
+  "editor.quickSuggestions": {
+    "other": "on",
+    "comments": "off",
+    "strings": "on"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.wordWrap": "on",
+    "editor.quickSuggestions": {
+      "other": "on",
+      "comments": "off",
+      "strings": "on"
+    }
+  },
+  "[mdx]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.wordWrap": "on"
+  },
+  "[vue]": {
+    "editor.defaultFormatter": "Vue.volar"
+  },
+  "mermaid.theme": "default",
+  "markdown-mermaid.theme": "default",
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.vitepress/dist": true,
+    "**/.vitepress/cache": true,
+    "**/coverage": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/.vitepress/dist/**": true,
+    "**/.vitepress/cache/**": true,
+    "**/coverage/**": true
+  }
 }

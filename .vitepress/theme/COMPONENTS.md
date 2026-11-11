@@ -1,0 +1,464 @@
+# VitePress Interactive Component Catalog
+
+> **System Design Mastery** custom Vue 3 components, composables, and authoring guidelines.
+
+All components listed here are **globally registered** in [`.vitepress/theme/index.ts`](./index.ts). Content authors can drop them directly into any Markdown (`.md`) file across the repository without `import` statements or setup scripts.
+
+---
+
+## 📋 Architectural Principles
+
+1. **SSR Safety**: All components guard browser-only APIs (`window`, `document`, `localStorage`, `IntersectionObserver`, `navigator.clipboard`) behind `typeof window !== 'undefined'`, Vue lifecycle hooks (`onMounted`), or `<ClientOnly>`. Server-side rendering during `vitepress build` produces zero hydration mismatches.
+2. **Zero Bloat**: Interactive components rely on lightweight composables, pure CSS animations, and native Web APIs instead of heavy third-party runtimes.
+3. **Accessibility (WAI-ARIA)**: Components ship with semantic roles (`role="region"`, `role="toolbar"`, `role="radiogroup"`), keyboard navigation (Tab, Enter, Space, arrow keys), `aria-expanded`, `aria-controls`, and `aria-live` feedback.
+4. **Motion Preferences**: All animations adhere to the user's operating system preferences via `@media (prefers-reduced-motion: reduce)`.
+5. **Mobile & Responsive**: Components collapse fluidly on smaller viewports with touch gesture support.
+
+---
+
+## 🗂️ Component Matrix
+
+| Component                                         | Composable                                                     | Unit Test Spec                 | Primary Role                                                                      |
+| :------------------------------------------------ | :------------------------------------------------------------- | :----------------------------- | :-------------------------------------------------------------------------------- |
+| [`<ConceptCard>`](#conceptcard)                   | [`useConceptCard.ts`](./composables/useConceptCard.ts)         | `ConceptCard.spec.ts`          | Glassmorphic card for key concepts, architecture pillars, and design patterns     |
+| [`<TradeOffTable>`](#tradeofftable)               | —                                                              | `TradeOffTable.spec.ts`        | Two-column decision comparison with expandable "Why?" reasoning                   |
+| [`<MathFormula>`](#mathformula)                   | —                                                              | `MathFormula.spec.ts`          | Zero-dependency inline/block LaTeX renderer with plain-English tooltips & copy    |
+| [`<EstimationCalculator>`](#estimationcalculator) | —                                                              | `EstimationCalculator.spec.ts` | Interactive capacity planning calculator for QPS, bandwidth, and storage          |
+| [`<Quiz>`](#quiz)                                 | [`useQuiz.ts`](./composables/useQuiz.ts)                       | `Quiz.spec.ts`                 | Single/multi/boolean questions with score history and explanations                |
+| [`<CodePlayground>`](#codeplayground)             | —                                                              | `CodePlayground.spec.ts`       | In-browser JavaScript sandbox with console logging and algorithms presets         |
+| [`<ProgressTracker>`](#progresstracker)           | [`useProgress.ts`](./composables/useProgress.ts)               | `ProgressTracker.spec.ts`      | Floating bottom-right progress ring and module completion drawer                  |
+| [`<TimelineStep>`](#timelinestep)                 | [`useTimelineStep.ts`](./composables/useTimelineStep.ts)       | `TimelineStep.spec.ts`         | 8-step interview framework stepper with scroll-spy navigation                     |
+| [`<RelatedConcepts>`](#relatedconcepts)           | [`useRelatedConcepts.ts`](./composables/useRelatedConcepts.ts) | `RelatedConcepts.spec.ts`      | Cross-module navigation chip strip with hover preview cards                       |
+| [`<DifficultyBadge>`](#difficultybadge)           | [`useDifficulty.ts`](./composables/useDifficulty.ts)           | `DifficultyBadge.spec.ts`      | Color-coded chips (`beginner`, `intermediate`, `advanced`) with tooltips          |
+| [`<MermaidBlock>`](#mermaidblock)                 | [`useMermaidEnhance.ts`](./composables/useMermaidEnhance.ts)   | `MermaidBlock.spec.ts`         | Pan & zoom, raw code copying, and accessible plain-text view for Mermaid diagrams |
+| [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                              | `MermaidToolbar.spec.ts`       | Action bar hosting zoom percentage, copy trigger, and text fallback switch        |
+
+---
+
+## 🛠️ Component Reference
+
+### `<ConceptCard>`
+
+A glassmorphism card designed to highlight foundational concepts, architecture patterns, and key principles. Supports custom icons, difficulty pills, and tag chips.
+
+#### Props
+
+| Prop         | Type                                         | Default      | Description                                                                |
+| :----------- | :------------------------------------------- | :----------- | :------------------------------------------------------------------------- |
+| `title`      | `string`                                     | _(Required)_ | The heading displayed on the card.                                         |
+| `icon`       | `string`                                     | `""`         | Emoji or glyph displayed next to or above the title (e.g. `"🔍"`, `"⚡"`). |
+| `difficulty` | `"beginner" \| "intermediate" \| "advanced"` | `"beginner"` | Drives the difficulty badge styling in the header.                         |
+| `tags`       | `string[]`                                   | `[]`         | Array of keyword tags displayed as chips below the content.                |
+| `accent`     | `string`                                     | `""`         | Optional CSS color string (hex, rgb, hsl) to tint the card border.         |
+
+#### Slots
+
+- `default`: Body content of the card (supports Markdown paragraphs, lists, bold text).
+
+#### Example
+
+```html
+<ConceptCard
+  title="Consistent Hashing"
+  icon="🔄"
+  difficulty="intermediate"
+  :tags="['distributed-systems', 'caching', 'load-balancing']"
+>
+  Consistent hashing minimizes key remapping when nodes are added or removed,
+  using a hash ring topology and virtual nodes for uniform distribution.
+</ConceptCard>
+```
+
+---
+
+### `<TradeOffTable>`
+
+An interactive two-column comparison table for system design decisions. Each row lets readers expand a "Why?" panel to read in-depth trade-off justifications.
+
+#### Props
+
+| Prop         | Type            | Default      | Description                                               |
+| :----------- | :-------------- | :----------- | :-------------------------------------------------------- |
+| `leftTitle`  | `string`        | _(Required)_ | Heading for the left comparison column (e.g. `"SQL"`).    |
+| `rightTitle` | `string`        | _(Required)_ | Heading for the right comparison column (e.g. `"NoSQL"`). |
+| `rows`       | `TradeOffRow[]` | _(Required)_ | Array of row objects: `{ label, left, right, why? }`.     |
+
+#### Slots
+
+- `#why="{ row }"`: Optional scoped slot to render custom HTML, Markdown, or code blocks inside the expanded reasoning row.
+
+#### Example
+
+```html
+<TradeOffTable
+  left-title="REST API"
+  right-title="gRPC"
+  :rows="[
+    {
+      label: 'Transport Protocol',
+      left: 'HTTP/1.1 or HTTP/2',
+      right: 'HTTP/2 mandatory',
+      why: 'gRPC requires HTTP/2 for multiplexing and bidirectional streaming.'
+    },
+    {
+      label: 'Payload Format',
+      left: 'JSON (text-based, human-readable)',
+      right: 'Protocol Buffers (binary, compact)',
+      why: 'Protobuf serialization is 5-10x faster and requires 30-50% less network bandwidth than JSON.'
+    },
+    {
+      label: 'Browser Support',
+      left: 'Universal native support',
+      right: 'Requires gRPC-Web proxy',
+      why: 'Browsers cannot directly control HTTP/2 framing required by raw gRPC.'
+    }
+  ]"
+/>
+```
+
+---
+
+### `<MathFormula>`
+
+An in-browser LaTeX formula renderer that produces clean mathematical typography without loading heavy external math runtimes. Includes accessible tooltips and a one-click LaTeX source copy button.
+
+#### Props
+
+| Prop      | Type      | Default      | Description                                                                     |
+| :-------- | :-------- | :----------- | :------------------------------------------------------------------------------ |
+| `latex`   | `string`  | _(Required)_ | LaTeX source string (fractions, roots, superscripts, Greek letters).            |
+| `tooltip` | `string`  | `""`         | Plain-English explanation shown on hover and keyboard focus.                    |
+| `display` | `boolean` | `false`      | When `true`, renders as a centered, larger display equation rather than inline. |
+
+#### Supported Notation
+
+- **Greek:** `\alpha`, `\beta`, `\gamma`, `\lambda`, `\theta`, `\pi`, `\sigma`, `\omega`
+- **Operators:** `\times`, `\div`, `\cdot`, `\pm`, `\le`, `\ge`, `\approx`, `\infty`
+- **Structures:** `\frac{a}{b}`, `\sqrt{x}`, `\sqrt[n]{x}`, `\sum_{i=1}^{n}`, `\int_{a}^{b}`
+- **Sub/Super:** `x_i`, `x^{2}`, `O(n \log n)`
+
+#### Example
+
+```html
+<!-- Inline formula -->
+The system guarantees throughput bounded by
+<MathFormula latex="O(\log N)" tooltip="Logarithmic time complexity" /> per
+lookup.
+
+<!-- Display formula with tooltip -->
+<MathFormula
+  latex="\text{QPS} = \frac{\text{DAU} \times \text{Requests/User}}{86400}"
+  display
+  tooltip="Average Queries Per Second calculated uniformly across seconds in a day."
+/>
+```
+
+---
+
+### `<EstimationCalculator>`
+
+A live capacity planning tool for back-of-the-envelope calculations. Users tweak sliders for daily active users, requests, payload sizes, and server capacity to see derived QPS, bandwidth, and storage requirements in real time.
+
+#### Props
+
+| Prop                       | Type     | Default      | Description                                              |
+| :------------------------- | :------- | :----------- | :------------------------------------------------------- |
+| `initialDau`               | `number` | `50,000,000` | Starting Daily Active Users.                             |
+| `initialRequestsPerUser`   | `number` | `20`         | Average requests per user per day.                       |
+| `initialPayloadKb`         | `number` | `5`          | Average payload size in KB.                              |
+| `initialPeakMultiplier`    | `number` | `3`          | Multiplier for peak traffic estimation.                  |
+| `initialReplicationFactor` | `number` | `3`          | Storage replication factor (e.g. 3 copies).              |
+| `serverCapacityQps`        | `number` | `1,000`      | Target QPS serviced comfortably by 1 application server. |
+
+#### Example
+
+```html
+<!-- Standard capacity calculator -->
+<EstimationCalculator />
+
+<!-- Preconfigured for high-throughput messaging system -->
+<EstimationCalculator
+  :initial-dau="200000000"
+  :initial-requests-per-user="50"
+  :initial-payload-kb="2"
+  :initial-peak-multiplier="4"
+  :server-capacity-qps="2500"
+/>
+```
+
+---
+
+### `<Quiz>`
+
+An interactive, self-scoring quiz widget. Supports single-choice, multiple-choice, and true/false questions. Features option randomization, explanations, and `localStorage` score persistence.
+
+#### Props
+
+| Prop           | Type             | Default     | Description                                                          |
+| :------------- | :--------------- | :---------- | :------------------------------------------------------------------- |
+| `quizId`       | `string`         | `""`        | Unique identifier used to persist user scores in `localStorage`.     |
+| `title`        | `string`         | `""`        | Optional title override.                                             |
+| `description`  | `string`         | `""`        | Optional description displayed below the title.                      |
+| `questions`    | `QuizQuestion[]` | `undefined` | Inline question list. If omitted, loads from the predefined catalog. |
+| `shuffle`      | `boolean`        | `true`      | Randomizes the presentation order of options on start/reset.         |
+| `passingScore` | `number`         | `70`        | Passing threshold percentage (0–100).                                |
+
+#### Usage Methods
+
+##### 1. Predefined Catalog Quiz
+
+```html
+<Quiz quiz-id="01-foundations-networking" />
+```
+
+##### 2. Custom Inline Questions
+
+```html
+<Quiz
+  quiz-id="cap-theorem-check"
+  title="CAP Theorem Knowledge Check"
+  :questions="[
+    {
+      id: 'cap-1',
+      question: 'During a network partition, what does the CAP theorem state an architect must choose between?',
+      options: [
+        'Consistency and Availability',
+        'Latency and Throughput',
+        'Durability and Scalability',
+        'Read performance and Write performance'
+      ],
+      answer: 0,
+      explanation: 'In the presence of a network partition (P), a distributed system must sacrifice either Consistency (C) or Availability (A).'
+    }
+  ]"
+/>
+```
+
+---
+
+### `<CodePlayground>`
+
+An in-browser JavaScript sandbox allowing readers to test and execute system design algorithms directly without using `eval()`. Includes presets for common interview patterns.
+
+#### Props
+
+| Prop           | Type                                           | Default   | Description                                                |
+| :------------- | :--------------------------------------------- | :-------- | :--------------------------------------------------------- |
+| `preset`       | `"base62" \| "token-bucket" \| "rate-limiter"` | `""`      | Built-in algorithm template to load.                       |
+| `code`         | `string`                                       | `""`      | Custom initial JavaScript code. Overrides preset if given. |
+| `title`        | `string`                                       | `""`      | Title shown on the editor header.                          |
+| `description`  | `string`                                       | `""`      | Explanatory note rendered below the title.                 |
+| `editorHeight` | `string`                                       | `"240px"` | Height of the code editor input area.                      |
+
+#### Example
+
+```html
+<!-- Load Base62 encoding preset -->
+<CodePlayground preset="base62" />
+
+<!-- Custom algorithm playground -->
+<CodePlayground
+  title="Token Bucket Algorithm"
+  code="class TokenBucket {
+  constructor(capacity, refillRate) {
+    this.capacity = capacity;
+    this.tokens = capacity;
+    this.refillRate = refillRate; // tokens per second
+    this.lastRefill = Date.now();
+  }
+
+  allowRequest(tokens = 1) {
+    const now = Date.now();
+    const elapsed = (now - this.lastRefill) / 1000;
+    this.tokens = Math.min(this.capacity, this.tokens + elapsed * this.refillRate);
+    this.lastRefill = now;
+
+    if (this.tokens >= tokens) {
+      this.tokens -= tokens;
+      return true;
+    }
+    return false;
+  }
+}
+
+const bucket = new TokenBucket(5, 1);
+console.log('Request 1 allowed:', bucket.allowRequest());
+console.log('Request 2 allowed:', bucket.allowRequest());
+"
+/>
+```
+
+---
+
+### `<ProgressTracker>`
+
+Visualizes reading completion across the 12 core modules. Displays a floating circular badge in the bottom-right corner and opens a drawer showing granular module progress.
+
+#### Props
+
+| Prop          | Type             | Default | Description                                     |
+| :------------ | :--------------- | :------ | :---------------------------------------------- |
+| `manifest`    | `ModuleManifest` | `{}`    | Optional mapping of module names to page paths. |
+| `currentPath` | `string`         | `""`    | Path of the currently viewed page.              |
+| `showWidget`  | `boolean`        | `true`  | Toggles visibility of the floating widget.      |
+
+#### Example
+
+```html
+<ClientOnly>
+  <ProgressTracker />
+</ClientOnly>
+```
+
+---
+
+### `<TimelineStep>`
+
+An interactive framework stepper designed for the 8-Step System Design Interview Framework. Integrates with `IntersectionObserver` to highlight the current section as the reader scrolls, and allows jump-to-section navigation on click.
+
+#### Props
+
+| Prop           | Type                        | Default                     | Description                                                         |
+| :------------- | :-------------------------- | :-------------------------- | :------------------------------------------------------------------ |
+| `steps`        | `TimelineStepConfig[]`      | `DEFAULT_TIMELINE_STEPS`    | Ordered array of step definitions (`id`, `label`, `short`, `icon`). |
+| `title`        | `string`                    | `"System Design Framework"` | Title rendered above the stepper.                                   |
+| `subtitle`     | `string`                    | `"Jump to any step"`        | Subtitle or hint text.                                              |
+| `scrollOffset` | `number`                    | `80`                        | Offset in pixels for sticky header clearance.                       |
+| `variant`      | `"horizontal" \| "compact"` | `"horizontal"`              | Visual layout style.                                                |
+
+#### Example
+
+```html
+<TimelineStep />
+```
+
+---
+
+### `<RelatedConcepts>`
+
+A chip strip showing links to related topics across modules. It resolves relative slugs (e.g. `'scalability/caching'`) and displays hover preview popovers with brief topic summaries.
+
+#### Props
+
+| Prop      | Type                        | Default              | Description                                                            |
+| :-------- | :-------------------------- | :------------------- | :--------------------------------------------------------------------- |
+| `related` | `unknown`                   | `[]`                 | Array of slug strings or `{ slug, title, icon, description }` objects. |
+| `title`   | `string`                    | `"Related concepts"` | Section heading. Pass `""` to hide.                                    |
+| `max`     | `number`                    | `6`                  | Maximum number of chips to display (clamped 1–6).                      |
+| `layout`  | `"auto" \| "grid" \| "row"` | `"auto"`             | Display layout style.                                                  |
+
+#### Example
+
+```html
+<RelatedConcepts
+  :related="[
+    'scalability/load-balancing',
+    'databases/database-sharding',
+    'caching/redis'
+  ]"
+/>
+```
+
+> **Tip:** You can also populate related concepts directly via frontmatter:
+>
+> ```yaml
+> ---
+> title: Distributed Caching
+> related:
+>   - scalability/load-balancing
+>   - databases/redis
+> ---
+> ```
+
+---
+
+### `<DifficultyBadge>`
+
+A compact badge indicating the prerequisite depth and complexity of an article.
+
+#### Props
+
+| Prop              | Type                                         | Default          | Description                                                      |
+| :---------------- | :------------------------------------------- | :--------------- | :--------------------------------------------------------------- |
+| `level`           | `"beginner" \| "intermediate" \| "advanced"` | `"intermediate"` | Difficulty level.                                                |
+| `showDescription` | `boolean`                                    | `false`          | When `true`, displays an explanatory description below the chip. |
+| `size`            | `"sm" \| "lg"`                               | `"sm"`           | Size variant (`sm` for headings/lists, `lg` for hero banners).   |
+
+#### Example
+
+```html
+<DifficultyBadge level="beginner" />
+<DifficultyBadge level="intermediate" />
+<DifficultyBadge level="advanced" size="lg" :show-description="true" />
+```
+
+---
+
+### `<MermaidBlock>`
+
+Enhances rendered Mermaid diagrams with pan & zoom controls, raw diagram code copying, and an accessible plain-text fallback summary. In standard Markdown, Mermaid diagrams are automatically wrapped, but this component is also available for direct programmatic use.
+
+#### Props
+
+| Prop               | Type      | Default      | Description                                   |
+| :----------------- | :-------- | :----------- | :-------------------------------------------- |
+| `code`             | `string`  | _(Required)_ | The raw Mermaid diagram source string.        |
+| `collapsible`      | `boolean` | `true`       | Wraps the diagram in a `<details>` container. |
+| `defaultCollapsed` | `boolean` | `false`      | When `true`, starts in collapsed state.       |
+| `title`            | `string`  | `"Diagram"`  | Title shown on the `<summary>` element.       |
+
+#### Example
+
+```html
+<MermaidBlock
+  code="graph TD
+    Client -->|HTTPS| CDN[Cloudflare CDN]
+    CDN -->|Cache Miss| ALB[Application Load Balancer]
+    ALB --> Web1[Web Server 1]
+    ALB --> Web2[Web Server 2]"
+/>
+```
+
+---
+
+### `<MermaidToolbar>`
+
+A floating control bar used by `<MermaidBlock>` to host pan/zoom actions, diagram code copying with 3-state clipboard feedback, and an accessible text description toggle.
+
+#### Props
+
+| Prop        | Type                            | Default  | Description                                                       |
+| :---------- | :------------------------------ | :------- | :---------------------------------------------------------------- |
+| `zoomLevel` | `number`                        | `1`      | Current zoom scale factor (clamped between 0.4× and 4×).          |
+| `copyState` | `"idle" \| "copied" \| "error"` | `"idle"` | Clipboard feedback state.                                         |
+| `showText`  | `boolean`                       | `false`  | Whether the plain-text diagram description is currently revealed. |
+
+#### Events
+
+| Event          | Payload | Description                                                          |
+| :------------- | :------ | :------------------------------------------------------------------- |
+| `@zoom-in`     | `void`  | Triggered when the "+" zoom button is clicked.                       |
+| `@zoom-out`    | `void`  | Triggered when the "−" zoom button is clicked.                       |
+| `@reset`       | `void`  | Triggered when the zoom percentage pill is clicked to reset to 100%. |
+| `@copy`        | `void`  | Triggered when the Copy button is clicked.                           |
+| `@toggle-text` | `void`  | Triggered when the "View text" button is toggled.                    |
+
+---
+
+## 💻 Local Development & Tooling
+
+To ensure smooth authoring and verification of documentation:
+
+### Available NPM Scripts
+
+- **`npm run lint:md`**: Validates all markdown documents with `markdownlint-cli` according to [`.markdownlint.json`](../../.markdownlint.json).
+- **`npm run check:links`**: Runs the custom link checker ([`scripts/check-links.mjs`](../../scripts/check-links.mjs)) across all 120+ pages to verify internal links, anchors, and frontmatter.
+- **`npm run test:components`**: Runs Vitest component unit tests under `tests/components/`.
+- **`npm run test:composables`**: Runs Vitest composable unit tests under `tests/composables/`.
+- **`npm run check:all`**: Comprehensive pre-push suite running format check, markdown lint, link verification, unit tests, and bundle budget assertion.
+
+### VS Code Integration
+
+- [`.vscode/launch.json`](../../.vscode/launch.json): Pre-configured debugging targets for Vitest test files and VitePress in Chrome/Edge.
+- [`.vscode/settings.json`](../../.vscode/settings.json): File associations for Mermaid (`.mmd`, `.mermaid`) and MDX (`.mdx`), format on save, and search optimizations.
+- [`.vscode/extensions.json`](../../.vscode/extensions.json): Recommended extensions for Markdownlint, Prettier, Volar, and Mermaid highlighting.
