@@ -34,6 +34,9 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                              | `MermaidToolbar.spec.ts`       | Action bar hosting zoom percentage, copy trigger, and text fallback switch        |
 | [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                         | `CAP.spec.ts`                  | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split  |
 | [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                       | `Raft.spec.ts`                 | Distributed consensus step-through, term counters, leader elections & quorum logs |
+| [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                         | `CDN.spec.ts`                  | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency   |
+| [`<Sharding>`](#sharding)                         | [`useSharding.ts`](./composables/useSharding.ts)               | `Sharding.spec.ts`             | 1024 hash-slot partitioning, scale-up/scale-down rebalancing, hotspot skew tester |
+| [`<BloomFilter>`](#bloomfilter)                   | [`useBloomFilter.ts`](./composables/useBloomFilter.ts)         | `BloomFilter.spec.ts`          | Bit array simulator, FP probability meter, and Count-Min Sketch frequency compare |
 
 ---
 
@@ -466,6 +469,42 @@ An interactive 5-node distributed consensus simulator modeling the Raft protocol
 ```html
 <ClientOnly>
   <Raft />
+</ClientOnly>
+```
+
+---
+
+### `<CDN>`
+
+An interactive SVG World Map visualizer modeling CDN Anycast Edge Routing. Features global Edge PoP location routing via the Haversine geodesic formula, Cache Hit vs Cache Miss latency comparison, and live TTFB savings benchmarks.
+
+```html
+<ClientOnly>
+  <CDN />
+</ClientOnly>
+```
+
+---
+
+### `<Sharding>`
+
+An interactive database sharding and rebalancing simulator demonstrating 1,024 hash-slot distribution. Features online scale-up/scale-down rebalancing migration diffing, deterministic key routing via FNV-1a hashing, and hotspot/celebrity traffic skew simulation.
+
+```html
+<ClientOnly>
+  <Sharding />
+</ClientOnly>
+```
+
+---
+
+### `<BloomFilter>`
+
+A probabilistic data structures workbench implementing both a Kirsch-Mitzenmacher double-hashing Bloom Filter with a 32-bit array and a multi-row Count-Min Sketch for stream frequency estimation. Includes theoretical false-positive probability gauges and side-by-side comparison tables.
+
+```html
+<ClientOnly>
+  <BloomFilter />
 </ClientOnly>
 ```
 

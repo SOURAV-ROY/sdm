@@ -27,6 +27,10 @@ If you upload a 10MB raw image from an iPhone to S3 and serve it directly throug
 2. **Format Conversion**: Automatically converting old `.jpg` or `.png` images into highly optimized modern formats like `.webp` or `.avif` on-the-fly, if the user's specific web browser supports them.
 3. **Adaptive Bitrate Streaming (Video)**: For video, the CDN streams the video in tiny 3-second chunks (using HLS or DASH protocols). If the user's internet speed drops, the CDN seamlessly drops the video quality to 480p to prevent buffering, and bumps it back to 1080p when their internet recovers.
 
+<ClientOnly>
+  <CDN />
+</ClientOnly>
+
 ---
 
 ## 2. High-Level Architecture Diagram (Media CDN)

@@ -25,6 +25,9 @@ import Replication from "./components/viz/Replication.vue";
 import MQ from "./components/viz/MQ.vue";
 import CAP from "./components/viz/CAP.vue";
 import Raft from "./components/viz/Raft.vue";
+import CDN from "./components/viz/CDN.vue";
+import Sharding from "./components/viz/Sharding.vue";
+import BloomFilter from "./components/viz/BloomFilter.vue";
 import {
   initHeadingFadeIn,
   initSidebarStagger,
@@ -79,6 +82,9 @@ export default {
     app.component("MQ", MQ);
     app.component("CAP", CAP);
     app.component("Raft", Raft);
+    app.component("CDN", CDN);
+    app.component("Sharding", Sharding);
+    app.component("BloomFilter", BloomFilter);
 
     // ── Mermaid enhancements (Tasks 1.2.1, 1.2.3, 1.2.5) ─────────────
     // Apply the brand palette as soon as mermaid is available. We do

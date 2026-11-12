@@ -13,7 +13,7 @@
 | Phase | Focus                             | Tasks | Progress    | Priority    |
 | ----- | --------------------------------- | ----- | ----------- | ----------- |
 | 1     | Quick Wins (Components + Mermaid) | 1–10  | 15/16 (94%) | 🟢 Complete |
-| 2     | Animations & Interactivity        | 11–22 | 16/24 (67%) | 🟡 Active   |
+| 2     | Animations & Interactivity        | 11–22 | 20/24 (83%) | 🟡 Active   |
 | 3     | Learning Effectiveness            | 23–35 | 0/21 (0%)   | 🟢 High     |
 | 4     | Architecture & Performance        | 36–46 | 2/25 (8%)   | 🔵 Medium   |
 | 5     | Testing Infrastructure            | 47–57 | 21/32 (66%) | 🟣 Critical |
@@ -225,13 +225,17 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 - [x] **Task 2.2.8** — **Paxos/Raft Step-Through** (`components/viz/Raft.vue`)
   - Play/pause/step buttons, role highlights, term numbers
   - **Done:** Implemented `<Raft>` (`components/viz/Raft.vue`) + `useRaft.ts` composable (`RaftClusterEngine` class). Simulates a 5-node cluster with full Raft consensus protocol mechanics: leader heartbeats (`AppendEntries`), client command replication across quorum ($\lfloor N/2 \rfloor + 1 = 3$), committed log tape tracking, leader crash injection triggering election timeout and candidate term increment with vote-granting consensus, 3-vs-2 network partition isolating minority from committing entries, discrete timeline stepping, play/pause loop, and in-depth educational consensus invariant checks. Embedded live into `06-microservices/distributed-systems.md`. Verified with 10 composable tests + 7 component tests.
-- [ ] **Task 2.2.9** — **CDN Edge Routing** (`components/viz/CDN.vue`)
+- [x] **Task 2.2.9** — **CDN Edge Routing** (`components/viz/CDN.vue`)
   - Pick a region, see nearest PoP, latency overlay
-- [ ] **Task 2.2.10** — **Sharding/Re-balancing** (`components/viz/Sharding.vue`)
+  - **Done:** Implemented `<CDN>` (`components/viz/CDN.vue`) + `useCDN.ts` composable. Features an interactive SVG World Map with global Edge PoPs (Ashburn, San Jose, London, Frankfurt, Tokyo, Singapore, Sydney, São Paulo), geodesic Haversine distance calculations, Anycast nearest-PoP resolution, and a 3-way delivery latency comparison (Cache HIT ~12ms, Cache MISS ~95ms, Direct Origin ~240ms) with animated request transmission paths. Embedded live into `04-caching/cdn-optimization.md`. Verified with 8 composable tests + 5 component tests.
+- [x] **Task 2.2.10** — **Sharding/Re-balancing** (`components/viz/Sharding.vue`)
   - Add shards, see hash-slot rebalance
-- [ ] **Task 2.2.11** — **Bloom Filter Simulator** (`components/viz/BloomFilter.vue`)
+  - **Done:** Implemented `<Sharding>` (`components/viz/Sharding.vue`) + `useSharding.ts` composable. Features 1,024 hash-slot partitioning across a dynamic fleet of 2–6 shards, online scale-up/scale-down rebalance migration calculation without downtime, deterministic key-to-shard routing via 32-bit FNV-1a hashing, and a hotspot/celebrity traffic skew simulator. Embedded live into `03-databases/database-sharding.md`. Verified with 6 composable tests + 6 component tests.
+- [x] **Task 2.2.11** — **Bloom Filter Simulator** (`components/viz/BloomFilter.vue`)
   - Add bits, query items, show false-positive probability
-- [ ] **Task 2.2.12** — **Bloom vs Count-Min Sketch** side-by-side comparison
+  - **Done:** Implemented `<BloomFilter>` (`components/viz/BloomFilter.vue`) + `useBloomFilter.ts` composable (`BloomFilterModel` class). Features a 32-bit array with Kirsch-Mitzenmacher double-hashing ($k=3$), live theoretical false-positive probability calculation $p \approx (1 - e^{-kn/m})^k$, fast zero-false-negative edge rejection verdict, and interactive query testing. Embedded live into `04-caching/caching.md`. Verified with 8 composable tests + 5 component tests.
+- [x] **Task 2.2.12** — **Bloom vs Count-Min Sketch** side-by-side comparison
+  - Integrated into `<BloomFilter>` (`components/viz/BloomFilter.vue`) with dedicated Count-Min Sketch mode and Side-by-Side comparison tab. Features a 2D counter matrix ($d=3$ rows $\times$ $w=8$ buckets), stream event increment/burst controls, frequency estimation $\hat{f}(x) = \min_i C[i, h_i(x)]$ with overestimate bounds, and an architectural trade-off table comparing set membership vs frequency tracking. Verified with full unit test coverage.
 
 ### 2.3 Page-Level Polish
 
