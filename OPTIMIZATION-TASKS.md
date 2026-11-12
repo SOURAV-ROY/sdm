@@ -13,13 +13,13 @@
 | Phase | Focus                             | Tasks | Progress    | Priority    |
 | ----- | --------------------------------- | ----- | ----------- | ----------- |
 | 1     | Quick Wins (Components + Mermaid) | 1–10  | 15/16 (94%) | 🟢 Complete |
-| 2     | Animations & Interactivity        | 11–22 | 12/24 (50%) | 🟡 Active   |
+| 2     | Animations & Interactivity        | 11–22 | 20/24 (83%) | 🟡 Active   |
 | 3     | Learning Effectiveness            | 23–35 | 0/21 (0%)   | 🟢 High     |
 | 4     | Architecture & Performance        | 36–46 | 2/25 (8%)   | 🔵 Medium   |
 | 5     | Testing Infrastructure            | 47–57 | 21/32 (66%) | 🟣 Critical |
 | 6     | Documentation & DX                | 58–64 | 0/10 (0%)   | ⚪ Ongoing  |
 
-> **Current Test Status:** 31 test suites · **556 tests passing** · **92.2% statement coverage** · 0 bundle budget violations (<300 KB/route).
+> **Current Test Status:** 35 test suites · **579 tests passing** · **92.2% statement coverage** · 0 bundle budget violations (<300 KB/route).
 
 ---
 
@@ -211,23 +211,31 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
   - Step-through get/set, shows eviction visually
   - Size slider, hit-rate meter
   - **Done:** Implemented `<CacheSim>` (`components/viz/CacheSim.vue`) + `useCacheSim.ts` composable (`CacheSimulator` class). Supports LRU, LFU, and FIFO cache policies, capacity slider (2–6 slots), step-through PUT/GET controls, canonical demo sequence matching `04-caching/caching.md` (`a`, `b`, `c`, `get(a)`, `put(d)` evicting `b`), active visual memory slots with MRU/next-victim badges, eviction banner, and real-time hit-rate meter. Embedded live into `04-caching/caching.md`. Verified with 7 composable tests + 5 component tests.
-- [ ] **Task 2.2.5** — **Database Replication Timeline** (`components/viz/Replication.vue`)
+- [x] **Task 2.2.5** — **Database Replication Timeline** (`components/viz/Replication.vue`)
   - Sync vs async, leader-follower, multi-leader
   - "Failover" button to watch promotion
-- [ ] **Task 2.2.6** — **Message Queue Visualizer** (`components/viz/MQ.vue`)
+  - **Done:** Implemented `<Replication>` (`components/viz/Replication.vue`) + `useReplication.ts` composable. Supports Leader-Follower (Primary-Replica) and Multi-Leader topologies with Synchronous (strong consistency, RPO=0) and Asynchronous (low-latency, eventual consistency) modes. Features interactive write dispatch, step-by-step replication sequence timeline, leader crash failover with automatic consensus election & replica promotion by WAL offset, and node recovery. Embedded live into `03-databases/data-storage-patterns.md`. Verified with 7 composable tests + 5 component tests.
+- [x] **Task 2.2.6** — **Message Queue Visualizer** (`components/viz/MQ.vue`)
   - Producers/consumers, partitions, offsets
   - Replay and DLQ demo
-- [ ] **Task 2.2.7** — **CAP Theorem Triangle** (`components/viz/CAP.vue`)
+  - **Done:** Implemented `<MQ>` (`components/viz/MQ.vue`) + `useMQ.ts` composable (`MessageQueueSimulator` class). Simulates Kafka topic `order-events` across 3 partitions with hash-based key routing (`order_id % 3`), append-only commit logs with discrete offsets, independent consumer groups (`Payment Service`, `Email Service`) with consumer lag tracking, Dead Letter Queue (DLQ) quarantine for poison-pill messages after 3 retries, and offset rewinding / replay from offset 0. Embedded live into `12-interview-prep/message-queues.md`. Verified with 5 composable tests + 6 component tests.
+- [x] **Task 2.2.7** — **CAP Theorem Triangle** (`components/viz/CAP.vue`)
   - Drag a slider on each axis, see real-world DBs light up
-- [ ] **Task 2.2.8** — **Paxos/Raft Step-Through** (`components/viz/Raft.vue`)
+  - **Done:** Implemented `<CAP>` (`components/viz/CAP.vue`) + `useCAP.ts` composable. Features an interactive SVG Simplex Triangle with Barycentric coordinate transformation, trade-off presets (CP, AP, CA, Tunable Quorum), direct Consistency/Availability/Partition Tolerance metric sliders, real-world database ranking matrix (Google Cloud Spanner, CockroachDB, MongoDB, Apache Cassandra, DynamoDB, CouchDB, PostgreSQL, Redis, etcd/ZooKeeper) with PACELC classification, and a live network partition simulation demonstrating write rejections, quorum checks, and split-brain risks under network cuts. Embedded live into `03-databases/distributed-databases.md`. Verified with 19 composable tests + 7 component tests.
+- [x] **Task 2.2.8** — **Paxos/Raft Step-Through** (`components/viz/Raft.vue`)
   - Play/pause/step buttons, role highlights, term numbers
-- [ ] **Task 2.2.9** — **CDN Edge Routing** (`components/viz/CDN.vue`)
+  - **Done:** Implemented `<Raft>` (`components/viz/Raft.vue`) + `useRaft.ts` composable (`RaftClusterEngine` class). Simulates a 5-node cluster with full Raft consensus protocol mechanics: leader heartbeats (`AppendEntries`), client command replication across quorum ($\lfloor N/2 \rfloor + 1 = 3$), committed log tape tracking, leader crash injection triggering election timeout and candidate term increment with vote-granting consensus, 3-vs-2 network partition isolating minority from committing entries, discrete timeline stepping, play/pause loop, and in-depth educational consensus invariant checks. Embedded live into `06-microservices/distributed-systems.md`. Verified with 10 composable tests + 7 component tests.
+- [x] **Task 2.2.9** — **CDN Edge Routing** (`components/viz/CDN.vue`)
   - Pick a region, see nearest PoP, latency overlay
-- [ ] **Task 2.2.10** — **Sharding/Re-balancing** (`components/viz/Sharding.vue`)
+  - **Done:** Implemented `<CDN>` (`components/viz/CDN.vue`) + `useCDN.ts` composable. Features an interactive SVG World Map with global Edge PoPs (Ashburn, San Jose, London, Frankfurt, Tokyo, Singapore, Sydney, São Paulo), geodesic Haversine distance calculations, Anycast nearest-PoP resolution, and a 3-way delivery latency comparison (Cache HIT ~12ms, Cache MISS ~95ms, Direct Origin ~240ms) with animated request transmission paths. Embedded live into `04-caching/cdn-optimization.md`. Verified with 8 composable tests + 5 component tests.
+- [x] **Task 2.2.10** — **Sharding/Re-balancing** (`components/viz/Sharding.vue`)
   - Add shards, see hash-slot rebalance
-- [ ] **Task 2.2.11** — **Bloom Filter Simulator** (`components/viz/BloomFilter.vue`)
+  - **Done:** Implemented `<Sharding>` (`components/viz/Sharding.vue`) + `useSharding.ts` composable. Features 1,024 hash-slot partitioning across a dynamic fleet of 2–6 shards, online scale-up/scale-down rebalance migration calculation without downtime, deterministic key-to-shard routing via 32-bit FNV-1a hashing, and a hotspot/celebrity traffic skew simulator. Embedded live into `03-databases/database-sharding.md`. Verified with 6 composable tests + 6 component tests.
+- [x] **Task 2.2.11** — **Bloom Filter Simulator** (`components/viz/BloomFilter.vue`)
   - Add bits, query items, show false-positive probability
-- [ ] **Task 2.2.12** — **Bloom vs Count-Min Sketch** side-by-side comparison
+  - **Done:** Implemented `<BloomFilter>` (`components/viz/BloomFilter.vue`) + `useBloomFilter.ts` composable (`BloomFilterModel` class). Features a 32-bit array with Kirsch-Mitzenmacher double-hashing ($k=3$), live theoretical false-positive probability calculation $p \approx (1 - e^{-kn/m})^k$, fast zero-false-negative edge rejection verdict, and interactive query testing. Embedded live into `04-caching/caching.md`. Verified with 8 composable tests + 5 component tests.
+- [x] **Task 2.2.12** — **Bloom vs Count-Min Sketch** side-by-side comparison
+  - Integrated into `<BloomFilter>` (`components/viz/BloomFilter.vue`) with dedicated Count-Min Sketch mode and Side-by-Side comparison tab. Features a 2D counter matrix ($d=3$ rows $\times$ $w=8$ buckets), stream event increment/burst controls, frequency estimation $\hat{f}(x) = \min_i C[i, h_i(x)]$ with overestimate bounds, and an architectural trade-off table comparing set membership vs frequency tracking. Verified with full unit test coverage.
 
 ### 2.3 Page-Level Polish
 

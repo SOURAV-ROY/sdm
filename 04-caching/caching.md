@@ -516,6 +516,10 @@ async function getUserSafe(userId) {
 > [!NOTE]
 > A **Bloom Filter** is a probabilistic data structure that can answer "does this key definitely NOT exist?" in O(1) with zero false negatives. Services like Redis (via RedisBloom) can check this before any cache or DB lookup, rejecting invalid IDs at the edge.
 
+<ClientOnly>
+  <BloomFilter />
+</ClientOnly>
+
 ---
 
 ### 4.8 Cache Avalanche

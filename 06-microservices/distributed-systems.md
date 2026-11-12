@@ -526,6 +526,10 @@ sequenceDiagram
     Note over F1: Wins majority\nBecomes new Leader 👑
 ```
 
+<ClientOnly>
+  <Raft />
+</ClientOnly>
+
 ---
 
 ### 4.5 Consistent Hashing (for Distributed Cache / Sharding)

@@ -50,6 +50,10 @@ graph TD
     end
 ```
 
+<ClientOnly>
+  <Sharding />
+</ClientOnly>
+
 ---
 
 ## 3. Architectural Code Example
