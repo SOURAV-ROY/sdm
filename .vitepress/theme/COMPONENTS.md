@@ -32,6 +32,8 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<DifficultyBadge>`](#difficultybadge)           | [`useDifficulty.ts`](./composables/useDifficulty.ts)           | `DifficultyBadge.spec.ts`      | Color-coded chips (`beginner`, `intermediate`, `advanced`) with tooltips          |
 | [`<MermaidBlock>`](#mermaidblock)                 | [`useMermaidEnhance.ts`](./composables/useMermaidEnhance.ts)   | `MermaidBlock.spec.ts`         | Pan & zoom, raw code copying, and accessible plain-text view for Mermaid diagrams |
 | [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                              | `MermaidToolbar.spec.ts`       | Action bar hosting zoom percentage, copy trigger, and text fallback switch        |
+| [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                         | `CAP.spec.ts`                  | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split  |
+| [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                       | `Raft.spec.ts`                 | Distributed consensus step-through, term counters, leader elections & quorum logs |
 
 ---
 
@@ -442,6 +444,30 @@ A floating control bar used by `<MermaidBlock>` to host pan/zoom actions, diagra
 | `@reset`       | `void`  | Triggered when the zoom percentage pill is clicked to reset to 100%. |
 | `@copy`        | `void`  | Triggered when the Copy button is clicked.                           |
 | `@toggle-text` | `void`  | Triggered when the "View text" button is toggled.                    |
+
+---
+
+### `<CAP>`
+
+An interactive SVG Simplex Triangle demonstrating the CAP Theorem (Consistency, Availability, Partition Tolerance) and the PACELC extension. Features draggable/clickable coordinates, real-time database matching across Spanner, CockroachDB, Cassandra, DynamoDB, MongoDB, PostgreSQL, and Redis, and an active network partition simulation.
+
+```html
+<ClientOnly>
+  <CAP />
+</ClientOnly>
+```
+
+---
+
+### `<Raft>`
+
+An interactive 5-node distributed consensus simulator modeling the Raft protocol. Features discrete timeline stepping, leader heartbeats, client command replication across quorum ($\lfloor N/2 \rfloor + 1 = 3$), leader crash and election timeout failover, and 3-vs-2 network partition split-brain isolation.
+
+```html
+<ClientOnly>
+  <Raft />
+</ClientOnly>
+```
 
 ---
 

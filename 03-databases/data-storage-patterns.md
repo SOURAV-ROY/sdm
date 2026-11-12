@@ -543,6 +543,10 @@ flowchart TD
 
 ## 9. 🔄 Replication Patterns
 
+<ClientOnly>
+  <Replication />
+</ClientOnly>
+
 ### Primary-Replica (Read Scaling)
 
 ```mermaid

@@ -21,6 +21,10 @@ import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
 import LoadBalancer from "./components/viz/LoadBalancer.vue";
 import RateLimiter from "./components/viz/RateLimiter.vue";
 import CacheSim from "./components/viz/CacheSim.vue";
+import Replication from "./components/viz/Replication.vue";
+import MQ from "./components/viz/MQ.vue";
+import CAP from "./components/viz/CAP.vue";
+import Raft from "./components/viz/Raft.vue";
 import {
   initHeadingFadeIn,
   initSidebarStagger,
@@ -71,6 +75,10 @@ export default {
     app.component("LoadBalancer", LoadBalancer);
     app.component("RateLimiter", RateLimiter);
     app.component("CacheSim", CacheSim);
+    app.component("Replication", Replication);
+    app.component("MQ", MQ);
+    app.component("CAP", CAP);
+    app.component("Raft", Raft);
 
     // ── Mermaid enhancements (Tasks 1.2.1, 1.2.3, 1.2.5) ─────────────
     // Apply the brand palette as soon as mermaid is available. We do

@@ -36,6 +36,10 @@ When designing or choosing a distributed database, you are bound by the CAP Theo
 
 > **Note:** Because network partitions (P) are a reality of distributed systems (networks fail, cables get cut), distributed databases must choose between **CP** (Consistency and Partition Tolerance) or **AP** (Availability and Partition Tolerance).
 
+<ClientOnly>
+  <CAP />
+</ClientOnly>
+
 ### 2. Data Distribution Strategies
 
 How do we actually spread the data? Usually through a combination of two techniques:
