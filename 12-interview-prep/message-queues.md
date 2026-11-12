@@ -115,6 +115,10 @@ flowchart TD
     end
 ```
 
+<ClientOnly>
+  <MQ />
+</ClientOnly>
+
 **Key Kafka Concepts:**
 
 | Concept                | Description                                   | Interview Relevance                            |
