@@ -35,6 +35,32 @@
       "type": "boolean",
       "answer": true,
       "explanation": "True. The API Gateway acts as a single entry point handling cross-cutting concerns like TLS termination, authentication, rate limiting, and request routing before forwarding to backend services."
+    },
+    {
+      "id": "ms-4",
+      "question": "What is the primary difference between Orchestration-based Sagas and Choreography-based Sagas?",
+      "type": "single",
+      "options": [
+        "Orchestration uses a centralized coordinator service directing steps, whereas Choreography relies on services publishing and reacting to events independently",
+        "Choreography guarantees strict ACID transactions while Orchestration does not",
+        "Orchestration requires gRPC while Choreography requires REST",
+        "Choreography cannot support compensating rollback transactions"
+      ],
+      "answer": 0,
+      "explanation": "In Orchestration, a dedicated orchestrator explicitly calls services and evaluates outcomes. In Choreography, individual services publish domain events and react autonomously without a central point of control."
+    },
+    {
+      "id": "ms-5",
+      "question": "Which resilience pattern isolates thread pools and resource allocations across downstream clients to prevent one failing service from consuming all server resources?",
+      "type": "single",
+      "options": [
+        "Bulkhead Pattern",
+        "Strangler Fig Pattern",
+        "Sidecar Pattern",
+        "Ambassador Pattern"
+      ],
+      "answer": 0,
+      "explanation": "The Bulkhead pattern partitions service thread pools or connection pools so that high latency or failures in one downstream client only exhaust that specific pool, leaving other services unaffected."
     }
   ]
 }

@@ -55,10 +55,71 @@ export const QUIZ_ALIASES: Record<string, string> = {
 };
 
 /**
+ * Mapping of canonical page paths to their corresponding predefined quiz ID.
+ */
+export const PAGE_QUIZ_MAP: Record<string, string> = {
+  // Module 01
+  "01-foundations/networking": "01-foundations-networking",
+  "01-foundations/clustering-fundamentals": "01-foundations-scalability",
+  "01-foundations/clustering-fundamentals-deep-dive":
+    "01-foundations-scalability",
+  "01-foundations/README": "01-foundations-networking",
+  // Module 02
+  "02-scalability/load-balancing": "02-scalability-load-balancing",
+  "02-scalability/scalability": "01-foundations-scalability",
+  "02-scalability/scaling-1-to-1-billion": "01-foundations-scalability",
+  "02-scalability/README": "02-scalability-load-balancing",
+  // Module 03
+  "03-databases/data-storage-patterns": "03-databases-replication-sharding",
+  "03-databases/database-sharding": "03-databases-replication-sharding",
+  "03-databases/distributed-databases": "03-databases-replication-sharding",
+  "03-databases/README": "03-databases-replication-sharding",
+  // Module 04
+  "04-caching/caching": "04-caching-strategies",
+  "04-caching/cdn-optimization": "04-caching-strategies",
+  "04-caching/README": "04-caching-strategies",
+  // Module 05
+  "05-messaging/dead-letter-queues": "05-messaging-kafka-queues",
+  "05-messaging/README": "05-messaging-kafka-queues",
+  // Module 06
+  "06-microservices/distributed-systems": "06-microservices-patterns",
+  "06-microservices/README": "06-microservices-patterns",
+  // Module 07
+  "07-real-world-systems/rate-limiter": "07-real-world-rate-limiter",
+  "07-real-world-systems/twitter-clone": "07-real-world-rate-limiter",
+  // Module 09
+  "09-design-patterns/bloom-filters": "09-design-patterns-bloom-filters",
+  "09-design-patterns/README": "09-design-patterns-bloom-filters",
+  // Module 12
+  "12-interview-prep/README": "12-interview-prep-framework",
+  "12-interview-prep/system-design-framework": "12-interview-prep-framework",
+  "12-interview-prep/rate-limiting": "07-real-world-rate-limiter",
+  "12-interview-prep/message-queues": "05-messaging-kafka-queues",
+};
+
+/**
  * Resolves a quiz by its primary ID or alias.
  */
 export function getPredefinedQuiz(idOrAlias: string): PredefinedQuiz | null {
   if (!idOrAlias) return null;
   const canonicalId = QUIZ_ALIASES[idOrAlias] || idOrAlias;
   return ALL_QUIZZES[canonicalId] || null;
+}
+
+/**
+ * Resolves the predefined 5-question quiz for a given page path.
+ */
+export function getQuizForPage(pagePath: string): PredefinedQuiz | null {
+  if (!pagePath) return null;
+  const clean = pagePath
+    .replace(/^\/+/, "")
+    .replace(/\.(html|md)$/, "")
+    .replace(/\/+$/, "");
+
+  const mappedId = PAGE_QUIZ_MAP[clean] || PAGE_QUIZ_MAP[`${clean}/README`];
+  if (mappedId) {
+    return getPredefinedQuiz(mappedId);
+  }
+  const dashed = clean.replace(/\//g, "-");
+  return getPredefinedQuiz(dashed);
 }

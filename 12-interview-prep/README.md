@@ -129,6 +129,16 @@ Each problem includes a **diagram**, a full **solution with comments**, and a **
 
 ---
 
+## 🃏 Key Terms Flashcards (Spaced Repetition)
+
+Reinforce core distributed system patterns, consistency models, and key architectural trade-offs using the open-source FSRS algorithm (`ts-fsrs`). Strive to meet your daily 10-card goal!
+
+<ClientOnly>
+  <Flashcards />
+</ClientOnly>
+
+---
+
 ## 🧠 Knowledge Check
 
 <Quiz quiz-id="12-interview-prep-framework" />

@@ -36,6 +36,32 @@
       "type": "boolean",
       "answer": false,
       "explanation": "False. Horizontal scalability handles load capacity; high availability requires deliberate redundancy, automatic failover mechanisms, and eliminating single points of failure."
+    },
+    {
+      "id": "fs-4",
+      "question": "According to Little's Law (L = λW), what relationship governs a system in steady state?",
+      "type": "single",
+      "options": [
+        "Throughput equals concurrency multiplied by CPU clock speed",
+        "Average number of requests in the system equals arrival rate multiplied by average residence time",
+        "Network packet loss is inversely proportional to bandwidth",
+        "Database read capacity scales exponentially with read replica count"
+      ],
+      "answer": 1,
+      "explanation": "Little's Law states that the average number of concurrent items (L) equals the average arrival rate (λ) multiplied by the average time spent in the system (W)."
+    },
+    {
+      "id": "fs-5",
+      "question": "Which architecture pattern ensures that distributed nodes share neither memory nor disk to achieve near-linear horizontal scaling?",
+      "type": "single",
+      "options": [
+        "Shared-Memory Architecture",
+        "Shared-Disk Storage Area Network (SAN)",
+        "Shared-Nothing Architecture (SN)",
+        "Monolithic Active-Passive Pairing"
+      ],
+      "answer": 2,
+      "explanation": "Shared-Nothing architecture partitions data such that each independent node owns its disk and memory, eliminating centralized resource contention."
     }
   ]
 }

@@ -66,7 +66,7 @@ describe("<Quiz /> Component", () => {
     expect(wrapper.find(".sdm-quiz__title").text()).toBe(
       "Foundations: Networking & DNS"
     );
-    expect(wrapper.findAll(".sdm-quiz__question")).toHaveLength(3);
+    expect(wrapper.findAll(".sdm-quiz__question")).toHaveLength(5);
   });
 
   it("loads predefined quiz using shorthand alias", () => {

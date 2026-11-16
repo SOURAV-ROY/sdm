@@ -258,13 +258,16 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 ### 3.1 Pedagogy Features
 
-- [ ] **Task 3.1.1** — "Mark as complete" checkbox at end of every page
+- [x] **Task 3.1.1** — **"Mark as complete" checkbox at end of every page**
   - Stored in `localStorage` under `sdm:completed:<page-path>`
-- [ ] **Task 3.1.2** — Auto-generated quiz at end of each major page (5 questions)
+  - **Done:** Implemented `<PageCompletion>` (`components/PageCompletion.vue`) + `usePageCompletion.ts` composable. Features accessible custom-styled checkbox (`role="checkbox"`, `aria-checked`, keyboard accessible via Enter/Space), canonical page path normalization (stripping leading slashes, query params, hashes, and `.html`/`.md` extensions), real-time bidirectional synchronization with `useProgress` (`sdm:progress`), cross-tab/cross-component `sdm:completion-changed` custom event dispatching, formatted completion date, and celebratory confetti burst on completion (respecting `prefers-reduced-motion`). Injected globally into VitePress `Layout` via `doc-footer-before` slot so it appears automatically at the end of every guide page. Verified with 16 composable tests + 6 component tests.
+- [x] **Task 3.1.2** — **Auto-generated quiz at end of each major page (5 questions)**
   - Stored in `data/quizzes/<page>.json`
-- [ ] **Task 3.1.3** — Spaced-repetition flashcards for key terms
+  - **Done:** Expanded all 10 predefined quiz catalogs in `data/quizzes/*.json` from 3 to 5 comprehensive, scenario-based system-design questions covering single-choice, multi-select, and true/false types. Implemented `PAGE_QUIZ_MAP` and `getQuizForPage(pagePath)` in `data/quizzes/index.ts` mapping canonical routes to their respective quizzes. Integrated auto-quiz mounting into `<PageCompletion>` (`components/PageCompletion.vue`) at `doc-footer-before` with smart inline-quiz de-duplication (suppresses auto-quiz if an explicit `<Quiz>` already exists in the page body), 5-question counter badge, and opt-out support via `:show-auto-quiz="false"`. Verified with 5 data integrity and mounting unit tests in `AutoQuiz.spec.ts` + 8 component tests in `PageCompletion.spec.ts`.
+- [x] **Task 3.1.3** — **Spaced-repetition flashcards for key terms**
   - Use `ts-fsrs` algorithm (open-source)
   - Daily "review 10 cards" prompt
+  - **Done:** Implemented `<Flashcards>` (`components/Flashcards.vue`) + `useFlashcards.ts` composable powered by the open-source Free Spaced Repetition Scheduler (`ts-fsrs`). Curated 25 key terms in `data/flashcards.ts` with term, question, definition, key insight, and architectural trade-off across Foundations, Scalability, Databases, Caching, Messaging, Microservices, Reliability, and Networking. Features 3D card flip animation (with `prefers-reduced-motion` instantaneous fallback), 4 FSRS rating buttons (`Again [1]`, `Hard [2]`, `Good [3]`, `Easy [4]`), category tabs, keyboard shortcuts (`Space`/`Enter` to flip, `1`-`4` to rate, arrows to navigate), daily review goal tracking (10 cards/day) in `localStorage` under `sdm:flashcards:daily` & `sdm:flashcards:cards`, dynamic daily prompt (`🎯 Daily Goal: Review 10 flashcards (X/10 completed today)`), and celebratory confetti upon hitting the 10-card goal. Embedded live into `12-interview-prep/README.md`. Globally registered in `.vitepress/theme/index.ts`. Verified with 11 composable tests in `useFlashcards.spec.ts` + 7 component tests in `Flashcards.spec.ts`.
 - [ ] **Task 3.1.4** — Reading-time estimator at top of every page (`words / 200wpm`)
 - [ ] **Task 3.1.5** — Difficulty filter toggle (sidebar) — beginner/advanced visibility
 - [ ] **Task 3.1.6** — Search highlighting + synonym dictionary

@@ -35,6 +35,32 @@
       "type": "boolean",
       "answer": true,
       "explanation": "True. In Write-Back, the application acknowledges writes as soon as they hit the in-memory cache, asynchronously flushing to the database later."
+    },
+    {
+      "id": "cs-4",
+      "question": "What is the primary difference between LRU (Least Recently Used) and LFU (Least Frequently Used) cache eviction policies?",
+      "type": "single",
+      "options": [
+        "LRU evicts based on access recency/timestamp, whereas LFU evicts based on total access frequency/counter",
+        "LFU always maintains an exact hash ring, whereas LRU uses a binary tree",
+        "LRU requires O(N) lookup time, whereas LFU requires O(1) space",
+        "There is no difference between the two policies"
+      ],
+      "answer": 0,
+      "explanation": "LRU discards the item that has not been read or written for the longest duration, whereas LFU tracks access counts and discards the item with the lowest cumulative frequency."
+    },
+    {
+      "id": "cs-5",
+      "question": "What is 'Cache Penetration' and how is it typically prevented?",
+      "type": "single",
+      "options": [
+        "When physical cache memory is exhausted; prevented by purchasing larger RAM DIMMs",
+        "When queries for non-existent keys repeatedly bypass the cache to strike the database; prevented with Bloom filters or caching null objects with a short TTL",
+        "When the cache invalidates keys too slowly; prevented by disabling TTLs",
+        "When read replicas disconnect from the primary cache"
+      ],
+      "answer": 1,
+      "explanation": "Cache penetration occurs when requests query keys that do not exist in either cache or database. Since the key is never cached, every request hits the DB. Pre-filtering with a Bloom filter or caching null values protects the DB."
     }
   ]
 }
