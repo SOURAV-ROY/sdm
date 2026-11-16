@@ -258,8 +258,9 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 ### 3.1 Pedagogy Features
 
-- [ ] **Task 3.1.1** — "Mark as complete" checkbox at end of every page
+- [x] **Task 3.1.1** — **"Mark as complete" checkbox at end of every page**
   - Stored in `localStorage` under `sdm:completed:<page-path>`
+  - **Done:** Implemented `<PageCompletion>` (`components/PageCompletion.vue`) + `usePageCompletion.ts` composable. Features accessible custom-styled checkbox (`role="checkbox"`, `aria-checked`, keyboard accessible via Enter/Space), canonical page path normalization (stripping leading slashes, query params, hashes, and `.html`/`.md` extensions), real-time bidirectional synchronization with `useProgress` (`sdm:progress`), cross-tab/cross-component `sdm:completion-changed` custom event dispatching, formatted completion date, and celebratory confetti burst on completion (respecting `prefers-reduced-motion`). Injected globally into VitePress `Layout` via `doc-footer-before` slot so it appears automatically at the end of every guide page. Verified with 16 composable tests + 6 component tests.
 - [ ] **Task 3.1.2** — Auto-generated quiz at end of each major page (5 questions)
   - Stored in `data/quizzes/<page>.json`
 - [ ] **Task 3.1.3** — Spaced-repetition flashcards for key terms
