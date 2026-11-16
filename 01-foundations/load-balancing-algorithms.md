@@ -14,6 +14,10 @@ related:
 
 Load balancing is the process of distributing network traffic across multiple servers. This ensures no single server bears too much load, which improves responsiveness and availability.
 
+<ClientOnly>
+  <LoadBalancer />
+</ClientOnly>
+
 ---
 
 ## 1. Round Robin

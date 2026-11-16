@@ -239,12 +239,16 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 ### 2.3 Page-Level Polish
 
-- [ ] **Task 2.3.1** — Animated module-card hover on homepage (3D tilt, max 8°)
-- [ ] **Task 2.3.2** — Confetti on quiz completion (uses `canvas-confetti`, 1.5 KB)
-- [ ] **Task 2.3.3** — Smooth color transitions on dark-mode toggle
-- [ ] **Task 2.3.4** — Cursor-following gradient on the hero section
+- [x] **Task 2.3.1** — **Animated module-card hover on homepage (3D tilt, max 8°)**
+  - Implemented `calculateCardTilt()` and `initCardTilt()` in `useCardTilt.ts` with strict clamping to max ±8° on X and Y axes, perspective 1000px, 1.02 scale lift, and smooth spring-like cubic-bezier reset. Applied to `.VPFeature`, `.framework-card`, `.path-card`, and `.module-card`. Bypasses touch events on mobile and automatically respects `prefers-reduced-motion: reduce`. Verified with 11 unit tests.
+- [x] **Task 2.3.2** — **Confetti on quiz completion (uses `canvas-confetti`, 1.5 KB)**
+  - Implemented `fireConfetti()` and `fireCelebrationConfetti()` in `useConfetti.ts` using code-split, dynamically imported `canvas-confetti` with brand palette (`#047857`, `#10b981`, `#34d399`, `#3b82f6`, `#8b5cf6`, `#f59e0b`). Integrated into `<Quiz>` (`components/Quiz.vue`) triggering a celebratory dual-cannon burst upon passing a quiz. Fully defensive with 2D canvas detection for headless test environments and automatic reduced-motion bypass. Verified with 5 composable tests + 2 component integration tests.
+- [x] **Task 2.3.3** — **Smooth color transitions on dark-mode toggle**
+  - Implemented `initDarkModeTransition()` in `useDarkModeTransition.ts` observing `dark` class toggles via `MutationObserver` on `document.documentElement` and applying `.theme-transition` with 400ms cleanup. Added global CSS transitions in `custom.css` across backgrounds, borders, text, shadows, and SVG fills/strokes without layout animation overhead. Respects reduced-motion preferences. Verified with 5 unit tests.
+- [x] **Task 2.3.4** — **Cursor-following gradient on the hero section**
+  - Implemented `calculateHeroGradient()` and `initHeroGradient()` in `useHeroGradient.ts` with CSS custom properties `--hero-mouse-x`, `--hero-mouse-y`, and `--hero-glow-opacity` driving a 600px radial glow pseudo-element on `.VPHero`. Features 60fps `requestAnimationFrame` updates, pointer enter/leave opacity fade, touch event bypass, and reduced-motion disabling. Verified with 6 unit tests.
 
-**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz; reduced-motion respected; mobile gestures work.
+**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz (`<LoadBalancer>` in 01, `<ConsistentHashRing>` & `<LoadBalancer>` in 02, `<Replication>`, `<Sharding>`, `<CAP>` in 03, `<CacheSim>`, `<BloomFilter>`, `<CDN>` in 04, `<MQ>` in 05, `<Raft>` in 06); reduced-motion respected across all components; mobile touch gestures work smoothly without sticky transforms. All 50 test files and 689 unit/component tests pass.
 
 ---
 
