@@ -908,4 +908,89 @@ html {
   .reading-progress-bar {
     transition: none !important;
   }
+
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
+
+  .VPFeature,
+  .framework-card,
+  .path-card,
+  .module-card,
+  .start-step {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .VPHero::before {
+    display: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ * Phase 2.3: Page-Level Polish
+ * ───────────────────────────────────────────────────────────────────── */
+
+/* ── Task 2.3.1: 3D Tilt for module cards (max 8°) ── */
+.VPFeature,
+.framework-card,
+.path-card,
+.module-card,
+.start-step {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.VPFeature:hover,
+.framework-card:hover,
+.path-card:hover,
+.module-card:hover {
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Task 2.3.3: Smooth color transitions on dark-mode toggle ── */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    fill 0.35s ease,
+    stroke 0.35s ease,
+    box-shadow 0.35s ease !important;
+  transition-delay: 0s !important;
+}
+
+/* ── Task 2.3.4: Cursor-following gradient on the hero section ── */
+.VPHero {
+  position: relative;
+  overflow: hidden;
+}
+
+.VPHero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--hero-glow-opacity, 0);
+  background: radial-gradient(
+    600px circle at var(--hero-mouse-x, 50%) var(--hero-mouse-y, 50%),
+    color-mix(in srgb, var(--vp-c-brand-2) 18%, transparent) 0%,
+    color-mix(in srgb, var(--vp-c-brand-1) 8%, transparent) 40%,
+    transparent 70%
+  );
+  transition: opacity 0.4s ease;
+  will-change: opacity, background;
+}
+
+.VPHero .container {
+  position: relative;
+  z-index: 1;
 }
