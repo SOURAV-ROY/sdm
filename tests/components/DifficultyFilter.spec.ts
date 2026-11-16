@@ -70,12 +70,54 @@ describe("<DifficultyFilter /> Component (Task 3.1.5)", () => {
     expect(wrapper.find(".sdm-difficulty-filter__reset").exists()).toBe(false);
   });
 
-  it("displays chapter counter when stats.total > 0", async () => {
+  it("displays chapter counter and filter keyword without 'chapters' word", async () => {
     const wrapper = mount(DifficultyFilter);
 
     wrapper.vm.stats = { total: 120, visible: 45 };
     await wrapper.vm.$nextTick();
 
     expect(wrapper.find(".sdm-difficulty-filter__count").text()).toBe("45/120");
+    expect(wrapper.find(".sdm-difficulty-filter__status-label").text()).toBe(
+      "All"
+    );
+    expect(
+      wrapper.find(".sdm-difficulty-filter__status-label").text()
+    ).not.toContain("chapters");
+
+    // Click beginner
+    await wrapper.find(".btn--beginner").trigger("click");
+    expect(wrapper.find(".sdm-difficulty-filter__status-label").text()).toBe(
+      "Beginner"
+    );
+    expect(
+      wrapper.find(".sdm-difficulty-filter__status-label").text()
+    ).not.toContain("chapters");
+
+    // Click intermediate
+    await wrapper.find(".btn--intermediate").trigger("click");
+    expect(wrapper.find(".sdm-difficulty-filter__status-label").text()).toBe(
+      "Intermediate"
+    );
+    expect(
+      wrapper.find(".sdm-difficulty-filter__status-label").text()
+    ).not.toContain("chapters");
+
+    // Click advanced
+    await wrapper.find(".btn--advanced").trigger("click");
+    expect(wrapper.find(".sdm-difficulty-filter__status-label").text()).toBe(
+      "Advanced"
+    );
+    expect(
+      wrapper.find(".sdm-difficulty-filter__status-label").text()
+    ).not.toContain("chapters");
+
+    // Click reset to return to All
+    await wrapper.find(".sdm-difficulty-filter__reset").trigger("click");
+    expect(wrapper.find(".sdm-difficulty-filter__status-label").text()).toBe(
+      "All"
+    );
+    expect(
+      wrapper.find(".sdm-difficulty-filter__status-label").text()
+    ).not.toContain("chapters");
   });
 });

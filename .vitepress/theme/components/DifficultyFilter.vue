@@ -82,20 +82,14 @@ defineExpose({
     </div>
 
     <!-- Status counter line: clean separate row, impossible to overlap -->
-    <div
-      v-if="showCount && stats.total > 0"
-      class="sdm-difficulty-filter__status-row"
-    >
+    <div v-if="showCount" class="sdm-difficulty-filter__status-row">
       <span class="sdm-difficulty-filter__status-label">
-        {{
-          currentFilter === "all"
-            ? "All chapters"
-            : `${activeOption.label} chapters`
-        }}
+        {{ activeOption.label }}
       </span>
       <span
+        v-if="stats.total > 0"
         class="sdm-difficulty-filter__count"
-        :title="`Showing ${stats.visible} of ${stats.total} chapters`"
+        :title="`Showing ${stats.visible} of ${stats.total}`"
       >
         {{ stats.visible }}/{{ stats.total }}
       </span>
