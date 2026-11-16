@@ -994,3 +994,24 @@ html.theme-transition *::after {
   position: relative;
   z-index: 1;
 }
+
+/* ── Task 3.1.5: Difficulty filter toggle (sidebar) ── */
+.VPSidebarItem.sdm-diff-hidden {
+  display: none !important;
+}
+
+.VPSidebarItem.sdm-diff-group-hidden {
+  display: none !important;
+}
+
+.VPSidebarItem[data-difficulty="beginner"] .VPLink:hover {
+  border-left-color: #10b981;
+}
+
+.VPSidebarItem[data-difficulty="intermediate"] .VPLink:hover {
+  border-left-color: #f59e0b;
+}
+
+.VPSidebarItem[data-difficulty="advanced"] .VPLink:hover {
+  border-left-color: #ef4444;
+}

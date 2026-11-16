@@ -17,8 +17,10 @@ import MathFormula from "./components/MathFormula.vue";
 import Quiz from "./components/Quiz.vue";
 import CodePlayground from "./components/CodePlayground.vue";
 import ReadingProgressBar from "./components/ReadingProgressBar.vue";
+import ReadingTime from "./components/ReadingTime.vue";
 import PageCompletion from "./components/PageCompletion.vue";
 import Flashcards from "./components/Flashcards.vue";
+import DifficultyFilter from "./components/DifficultyFilter.vue";
 import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
 import LoadBalancer from "./components/viz/LoadBalancer.vue";
 import RateLimiter from "./components/viz/RateLimiter.vue";
@@ -59,7 +61,9 @@ export default {
     return h(DefaultTheme.Layout, null, {
       "layout-top": () => h(ReadingProgressBar),
       "layout-bottom": () => h(SystemDesignParticles),
+      "sidebar-nav-before": () => h(DifficultyFilter),
       "home-features-after": () => h(HomeContent),
+      "doc-before": () => h(ReadingTime),
       "doc-footer-before": () => h(PageCompletion),
     });
   },
@@ -72,6 +76,8 @@ export default {
     app.component("ProgressTracker", ProgressTracker);
     app.component("PageCompletion", PageCompletion);
     app.component("MarkComplete", PageCompletion);
+    app.component("ReadingTime", ReadingTime);
+    app.component("DifficultyFilter", DifficultyFilter);
     app.component("Flashcards", Flashcards);
     app.component("FlashcardReview", Flashcards);
     app.component("TimelineStep", TimelineStep);
