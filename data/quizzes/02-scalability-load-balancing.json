@@ -31,6 +31,32 @@
       "type": "boolean",
       "answer": true,
       "explanation": "True. Virtual nodes map each physical machine to multiple distinct points on the hash ring, smoothing variance down to O(1 / sqrt(V))."
+    },
+    {
+      "id": "lb-4",
+      "question": "Which load balancing algorithm is most effective for long-lived, stateful connections like WebSockets or gRPC streaming?",
+      "type": "single",
+      "options": [
+        "Round Robin",
+        "Least Connections",
+        "Random Selection",
+        "Fixed Delay Throttling"
+      ],
+      "answer": 1,
+      "explanation": "Because persistent connections stay open for minutes or hours, Round Robin can cause severe load imbalance. Least Connections routes new streams to the server with the fewest active connections."
+    },
+    {
+      "id": "lb-5",
+      "question": "What is the primary objective of Consistent Hashing with Bounded Loads (Google Research)?",
+      "type": "single",
+      "options": [
+        "To compress server IP addresses on the ring",
+        "To cap maximum node load to (1 + ε) times average load, rerouting overflow keys to subsequent nodes",
+        "To replace DNS lookup with UDP broadcasts",
+        "To eliminate all virtual nodes from memory"
+      ],
+      "answer": 1,
+      "explanation": "Consistent Hashing with Bounded Loads sets a strict upper bound of (1 + ε) * average load per node, preventing popular celebrity keys from overwhelming an individual server."
     }
   ]
 }

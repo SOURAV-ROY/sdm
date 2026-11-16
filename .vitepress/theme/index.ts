@@ -17,6 +17,8 @@ import MathFormula from "./components/MathFormula.vue";
 import Quiz from "./components/Quiz.vue";
 import CodePlayground from "./components/CodePlayground.vue";
 import ReadingProgressBar from "./components/ReadingProgressBar.vue";
+import PageCompletion from "./components/PageCompletion.vue";
+import Flashcards from "./components/Flashcards.vue";
 import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
 import LoadBalancer from "./components/viz/LoadBalancer.vue";
 import RateLimiter from "./components/viz/RateLimiter.vue";
@@ -58,6 +60,7 @@ export default {
       "layout-top": () => h(ReadingProgressBar),
       "layout-bottom": () => h(SystemDesignParticles),
       "home-features-after": () => h(HomeContent),
+      "doc-footer-before": () => h(PageCompletion),
     });
   },
   enhanceApp({ app, router }) {
@@ -67,6 +70,10 @@ export default {
     app.component("ConceptCard", ConceptCard);
     app.component("EstimationCalculator", EstimationCalculator);
     app.component("ProgressTracker", ProgressTracker);
+    app.component("PageCompletion", PageCompletion);
+    app.component("MarkComplete", PageCompletion);
+    app.component("Flashcards", Flashcards);
+    app.component("FlashcardReview", Flashcards);
     app.component("TimelineStep", TimelineStep);
     app.component("RelatedConcepts", RelatedConcepts);
     app.component("DifficultyBadge", DifficultyBadge);

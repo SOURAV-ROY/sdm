@@ -31,6 +31,27 @@
       "type": "boolean",
       "answer": true,
       "explanation": "True. With Anycast routing (BGP), routers send client DNS queries to the topologically nearest server advertising that identical IP address."
+    },
+    {
+      "id": "fn-4",
+      "question": "What is the primary purpose of TCP Slow Start during initial connection establishment?",
+      "type": "single",
+      "options": [
+        "To authenticate client TLS certificates before sending data",
+        "To dynamically probe available network capacity and prevent early buffer overflow",
+        "To compress HTTP headers before data transmission",
+        "To synchronize client and server clocks via NTP"
+      ],
+      "answer": 1,
+      "explanation": "TCP Slow Start starts with a small congestion window (cwnd) and doubles it with every ACK received, exponentially probing network capacity until packet loss is observed."
+    },
+    {
+      "id": "fn-5",
+      "question": "In HTTP/3, what underlying transport protocol is used to eliminate TCP Head-of-Line (HoL) blocking?",
+      "type": "single",
+      "options": ["SCTP", "QUIC (over UDP)", "WebSocket", "IPsec"],
+      "answer": 1,
+      "explanation": "HTTP/3 uses QUIC over UDP. By handling independent streams at the transport layer, a lost packet on one stream does not stall other unrelated streams."
     }
   ]
 }

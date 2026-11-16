@@ -31,10 +31,36 @@
     },
     {
       "id": "bf-3",
-      "question": "In a standard standard Bloom filter, individual items can be easily deleted by simply flipping their hash bits back to 0.",
+      "question": "In a standard Bloom filter, individual items can be easily deleted by simply flipping their hash bits back to 0.",
       "type": "boolean",
       "answer": false,
       "explanation": "False. Setting a bit back to 0 would corrupt other elements that hashed to the same bit. Deletion requires a Counting Bloom Filter or Cuckoo Filter."
+    },
+    {
+      "id": "bf-4",
+      "question": "What happens to the false-positive probability (p) of a Bloom filter as the number of inserted elements (n) exceeds its dimensioned capacity?",
+      "type": "single",
+      "options": [
+        "The false-positive rate stays constant at 0%",
+        "The false-positive rate degrades monotonically toward 1.0 (100%) as the bit array becomes saturated with 1s",
+        "The filter crashes with a buffer overflow exception",
+        "The filter automatically deletes oldest keys using FIFO"
+      ],
+      "answer": 1,
+      "explanation": "As more items are inserted, more bits in the m-bit array are set to 1. Eventually, all bits become 1, causing every subsequent query to return 'Probably Present' (false positive rate = 100%)."
+    },
+    {
+      "id": "bf-5",
+      "question": "What is the primary architectural difference between a Bloom Filter and a Count-Min Sketch?",
+      "type": "single",
+      "options": [
+        "Bloom filters estimate frequency counts, whereas Count-Min Sketches test set membership",
+        "Bloom filters test set membership (boolean present/absent), whereas Count-Min Sketches estimate event frequency in continuous data streams",
+        "Count-Min Sketches do not use hash functions",
+        "Count-Min Sketches cannot produce overestimates"
+      ],
+      "answer": 1,
+      "explanation": "A Bloom filter uses a 1D bit array for set membership queries. A Count-Min Sketch uses a 2D matrix of counters across d hash functions to estimate the frequency of items in massive streaming datasets with bounded error."
     }
   ]
 }
