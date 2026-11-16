@@ -70,5 +70,9 @@
     "vitepress-plugin-mermaid": "^2.0.17",
     "vitest": "^2.1.8",
     "vue": "^3.5.30"
+  },
+  "dependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "canvas-confetti": "^1.9.4"
   }
 }

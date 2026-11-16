@@ -62,6 +62,10 @@ sequenceDiagram
     Note over P,W: Main Queue smoothly continues actively processing healthy tasks normally.
 ```
 
+<ClientOnly>
+  <MQ />
+</ClientOnly>
+
 ---
 
 ## 3. Architectural Code Example

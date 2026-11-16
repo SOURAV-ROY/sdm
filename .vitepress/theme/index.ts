@@ -34,6 +34,9 @@ import {
   initParallaxHero,
   initSmoothTOCScroll,
 } from "./composables/useScrollAnimation";
+import { initCardTilt } from "./composables/useCardTilt";
+import { initDarkModeTransition } from "./composables/useDarkModeTransition";
+import { initHeroGradient } from "./composables/useHeroGradient";
 import { buildMermaidConfig } from "./composables/useMermaidEnhance";
 import { h } from "vue";
 
@@ -107,17 +110,19 @@ export default {
       // ── Scroll & Animation enhancements (Tasks 2.1.1 - 2.1.8) ───────
       initSmoothTOCScroll();
       initParallaxHero();
+      initDarkModeTransition();
+
+      const initPagePolish = () => {
+        initHeadingFadeIn();
+        initSidebarStagger();
+        initHeroGradient();
+        initCardTilt();
+      };
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => {
-          initHeadingFadeIn();
-          initSidebarStagger();
-        });
+        document.addEventListener("DOMContentLoaded", initPagePolish);
       } else {
-        setTimeout(() => {
-          initHeadingFadeIn();
-          initSidebarStagger();
-        }, 60);
+        setTimeout(initPagePolish, 60);
       }
     }
 
@@ -132,6 +137,9 @@ export default {
         setTimeout(() => {
           initHeadingFadeIn();
           initSidebarStagger();
+          initParallaxHero();
+          initHeroGradient();
+          initCardTilt();
         }, 60);
       };
     }

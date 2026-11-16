@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useQuiz, type QuizQuestion } from "../composables/useQuiz";
 import { getPredefinedQuiz } from "../../../data/quizzes";
+import { fireCelebrationConfetti } from "../composables/useConfetti";
 
 /**
  * Quiz — An interactive, accessible, and self-contained system-design quiz
@@ -126,6 +127,21 @@ function isOptionCorrect(questionId: string, optionId: string): boolean {
   const q = questions.value.find((item) => item.id === questionId);
   return Boolean(q && q.correctAnswerIds.includes(optionId));
 }
+
+function handleSubmitQuiz() {
+  const finalScore = submitQuiz();
+  if (finalScore.passed) {
+    void fireCelebrationConfetti();
+  }
+  return finalScore;
+}
+
+defineExpose({
+  handleSubmitQuiz,
+  submitQuiz,
+  resetQuiz,
+  fireCelebrationConfetti,
+});
 </script>
 
 <template>
@@ -334,7 +350,7 @@ function isOptionCorrect(questionId: string, optionId: string): boolean {
           type="button"
           class="sdm-quiz__submit-btn"
           :disabled="answeredCount === 0"
-          @click="submitQuiz"
+          @click="handleSubmitQuiz"
         >
           Submit Answers ({{ answeredCount }}/{{ questions.length }})
         </button>
