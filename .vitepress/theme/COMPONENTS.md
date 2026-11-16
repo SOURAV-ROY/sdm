@@ -18,27 +18,29 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 
 ## 🗂️ Component Matrix
 
-| Component                                         | Composable                                                     | Unit Test Spec                 | Primary Role                                                                      |
-| :------------------------------------------------ | :------------------------------------------------------------- | :----------------------------- | :-------------------------------------------------------------------------------- |
-| [`<ConceptCard>`](#conceptcard)                   | [`useConceptCard.ts`](./composables/useConceptCard.ts)         | `ConceptCard.spec.ts`          | Glassmorphic card for key concepts, architecture pillars, and design patterns     |
-| [`<TradeOffTable>`](#tradeofftable)               | —                                                              | `TradeOffTable.spec.ts`        | Two-column decision comparison with expandable "Why?" reasoning                   |
-| [`<MathFormula>`](#mathformula)                   | —                                                              | `MathFormula.spec.ts`          | Zero-dependency inline/block LaTeX renderer with plain-English tooltips & copy    |
-| [`<EstimationCalculator>`](#estimationcalculator) | —                                                              | `EstimationCalculator.spec.ts` | Interactive capacity planning calculator for QPS, bandwidth, and storage          |
-| [`<Quiz>`](#quiz)                                 | [`useQuiz.ts`](./composables/useQuiz.ts)                       | `Quiz.spec.ts`                 | Single/multi/boolean questions with score history and explanations                |
-| [`<CodePlayground>`](#codeplayground)             | —                                                              | `CodePlayground.spec.ts`       | In-browser JavaScript sandbox with console logging and algorithms presets         |
-| [`<ProgressTracker>`](#progresstracker)           | [`useProgress.ts`](./composables/useProgress.ts)               | `ProgressTracker.spec.ts`      | Floating bottom-right progress ring and module completion drawer                  |
-| [`<TimelineStep>`](#timelinestep)                 | [`useTimelineStep.ts`](./composables/useTimelineStep.ts)       | `TimelineStep.spec.ts`         | 8-step interview framework stepper with scroll-spy navigation                     |
-| [`<RelatedConcepts>`](#relatedconcepts)           | [`useRelatedConcepts.ts`](./composables/useRelatedConcepts.ts) | `RelatedConcepts.spec.ts`      | Cross-module navigation chip strip with hover preview cards                       |
-| [`<DifficultyBadge>`](#difficultybadge)           | [`useDifficulty.ts`](./composables/useDifficulty.ts)           | `DifficultyBadge.spec.ts`      | Color-coded chips (`beginner`, `intermediate`, `advanced`) with tooltips          |
-| [`<MermaidBlock>`](#mermaidblock)                 | [`useMermaidEnhance.ts`](./composables/useMermaidEnhance.ts)   | `MermaidBlock.spec.ts`         | Pan & zoom, raw code copying, and accessible plain-text view for Mermaid diagrams |
-| [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                              | `MermaidToolbar.spec.ts`       | Action bar hosting zoom percentage, copy trigger, and text fallback switch        |
-| [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                         | `CAP.spec.ts`                  | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split  |
-| [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                       | `Raft.spec.ts`                 | Distributed consensus step-through, term counters, leader elections & quorum logs |
-| [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                         | `CDN.spec.ts`                  | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency   |
-| [`<Sharding>`](#sharding)                         | [`useSharding.ts`](./composables/useSharding.ts)               | `Sharding.spec.ts`             | 1024 hash-slot partitioning, scale-up/scale-down rebalancing, hotspot skew tester |
-| [`<BloomFilter>`](#bloomfilter)                   | [`useBloomFilter.ts`](./composables/useBloomFilter.ts)         | `BloomFilter.spec.ts`          | Bit array simulator, FP probability meter, and Count-Min Sketch frequency compare |
-| [`<PageCompletion>`](#pagecompletion)             | [`usePageCompletion.ts`](./composables/usePageCompletion.ts)   | `PageCompletion.spec.ts`       | End-of-page completion checkbox and auto-generated 5-question knowledge checks    |
-| [`<Flashcards>`](#flashcards)                     | [`useFlashcards.ts`](./composables/useFlashcards.ts)           | `Flashcards.spec.ts`           | 3D flip spaced-repetition flashcards using FSRS algorithm with daily review goal  |
+| Component                                         | Composable                                                       | Unit Test Spec                 | Primary Role                                                                       |
+| :------------------------------------------------ | :--------------------------------------------------------------- | :----------------------------- | :--------------------------------------------------------------------------------- |
+| [`<ConceptCard>`](#conceptcard)                   | [`useConceptCard.ts`](./composables/useConceptCard.ts)           | `ConceptCard.spec.ts`          | Glassmorphic card for key concepts, architecture pillars, and design patterns      |
+| [`<TradeOffTable>`](#tradeofftable)               | —                                                                | `TradeOffTable.spec.ts`        | Two-column decision comparison with expandable "Why?" reasoning                    |
+| [`<MathFormula>`](#mathformula)                   | —                                                                | `MathFormula.spec.ts`          | Zero-dependency inline/block LaTeX renderer with plain-English tooltips & copy     |
+| [`<EstimationCalculator>`](#estimationcalculator) | —                                                                | `EstimationCalculator.spec.ts` | Interactive capacity planning calculator for QPS, bandwidth, and storage           |
+| [`<Quiz>`](#quiz)                                 | [`useQuiz.ts`](./composables/useQuiz.ts)                         | `Quiz.spec.ts`                 | Single/multi/boolean questions with score history and explanations                 |
+| [`<CodePlayground>`](#codeplayground)             | —                                                                | `CodePlayground.spec.ts`       | In-browser JavaScript sandbox with console logging and algorithms presets          |
+| [`<ProgressTracker>`](#progresstracker)           | [`useProgress.ts`](./composables/useProgress.ts)                 | `ProgressTracker.spec.ts`      | Floating bottom-right progress ring and module completion drawer                   |
+| [`<TimelineStep>`](#timelinestep)                 | [`useTimelineStep.ts`](./composables/useTimelineStep.ts)         | `TimelineStep.spec.ts`         | 8-step interview framework stepper with scroll-spy navigation                      |
+| [`<RelatedConcepts>`](#relatedconcepts)           | [`useRelatedConcepts.ts`](./composables/useRelatedConcepts.ts)   | `RelatedConcepts.spec.ts`      | Cross-module navigation chip strip with hover preview cards                        |
+| [`<DifficultyBadge>`](#difficultybadge)           | [`useDifficulty.ts`](./composables/useDifficulty.ts)             | `DifficultyBadge.spec.ts`      | Color-coded chips (`beginner`, `intermediate`, `advanced`) with tooltips           |
+| [`<MermaidBlock>`](#mermaidblock)                 | [`useMermaidEnhance.ts`](./composables/useMermaidEnhance.ts)     | `MermaidBlock.spec.ts`         | Pan & zoom, raw code copying, and accessible plain-text view for Mermaid diagrams  |
+| [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                                | `MermaidToolbar.spec.ts`       | Action bar hosting zoom percentage, copy trigger, and text fallback switch         |
+| [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                           | `CAP.spec.ts`                  | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split   |
+| [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                         | `Raft.spec.ts`                 | Distributed consensus step-through, term counters, leader elections & quorum logs  |
+| [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                           | `CDN.spec.ts`                  | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency    |
+| [`<Sharding>`](#sharding)                         | [`useSharding.ts`](./composables/useSharding.ts)                 | `Sharding.spec.ts`             | 1024 hash-slot partitioning, scale-up/scale-down rebalancing, hotspot skew tester  |
+| [`<BloomFilter>`](#bloomfilter)                   | [`useBloomFilter.ts`](./composables/useBloomFilter.ts)           | `BloomFilter.spec.ts`          | Bit array simulator, FP probability meter, and Count-Min Sketch frequency compare  |
+| [`<PageCompletion>`](#pagecompletion)             | [`usePageCompletion.ts`](./composables/usePageCompletion.ts)     | `PageCompletion.spec.ts`       | End-of-page completion checkbox and auto-generated 5-question knowledge checks     |
+| [`<Flashcards>`](#flashcards)                     | [`useFlashcards.ts`](./composables/useFlashcards.ts)             | `Flashcards.spec.ts`           | 3D flip spaced-repetition flashcards using FSRS algorithm with daily review goal   |
+| [`<ReadingTime>`](#readingtime)                   | [`useReadingTime.ts`](./composables/useReadingTime.ts)           | `ReadingTime.spec.ts`          | Top-of-page reading-time estimator pill based on words / 200wpm                    |
+| [`<DifficultyFilter>`](#difficultyfilter)         | [`useDifficultyFilter.ts`](./composables/useDifficultyFilter.ts) | `DifficultyFilter.spec.ts`     | Sidebar difficulty toggle (All, Beginner, Intermediate, Advanced) with item filter |
 
 ---
 
@@ -532,6 +534,28 @@ An interactive 3D flip flashcard component powered by the open-source Free Space
 <ClientOnly>
   <Flashcards category="All" mode="due" :daily-goal="10" />
 </ClientOnly>
+```
+
+---
+
+### `<ReadingTime>`
+
+A reading-time estimator mounted at `doc-before` on every documentation page (injected automatically right above the chapter content). Computes word count and reading time using the standard formula: $\lceil \text{words} / 200\,\text{wpm} \rceil$. Features word count display, clean SVG stopwatch icon, and print-stylesheet auto-hide.
+
+```html
+<!-- Automatically mounted at doc-before, or manually placed in markdown -->
+<ReadingTime :wpm="200" :show-words="true" />
+```
+
+---
+
+### `<DifficultyFilter>`
+
+A sidebar filter control mounted at `sidebar-nav-before` directly above the sidebar navigation links. Allows learners to filter chapters by difficulty level (`All`, `Beginner`, `Intermediate`, `Advanced`). Integrates with `localStorage` (`sdm:difficulty-filter`), dynamically hides non-matching chapters and empty module groups, displays a real-time matched chapter counter (`visible/total`), and includes a quick one-click reset action.
+
+```html
+<!-- Automatically mounted at sidebar-nav-before, or manually placed -->
+<DifficultyFilter :show-count="true" />
 ```
 
 ---
