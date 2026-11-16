@@ -37,6 +37,8 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                         | `CDN.spec.ts`                  | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency   |
 | [`<Sharding>`](#sharding)                         | [`useSharding.ts`](./composables/useSharding.ts)               | `Sharding.spec.ts`             | 1024 hash-slot partitioning, scale-up/scale-down rebalancing, hotspot skew tester |
 | [`<BloomFilter>`](#bloomfilter)                   | [`useBloomFilter.ts`](./composables/useBloomFilter.ts)         | `BloomFilter.spec.ts`          | Bit array simulator, FP probability meter, and Count-Min Sketch frequency compare |
+| [`<PageCompletion>`](#pagecompletion)             | [`usePageCompletion.ts`](./composables/usePageCompletion.ts)   | `PageCompletion.spec.ts`       | End-of-page completion checkbox and auto-generated 5-question knowledge checks    |
+| [`<Flashcards>`](#flashcards)                     | [`useFlashcards.ts`](./composables/useFlashcards.ts)           | `Flashcards.spec.ts`           | 3D flip spaced-repetition flashcards using FSRS algorithm with daily review goal  |
 
 ---
 
@@ -505,6 +507,30 @@ A probabilistic data structures workbench implementing both a Kirsch-Mitzenmache
 ```html
 <ClientOnly>
   <BloomFilter />
+</ClientOnly>
+```
+
+---
+
+### `<PageCompletion>`
+
+A learner feedback component mounted at `doc-footer-before` on all documentation pages. Automatically resolves and renders a 5-question knowledge check quiz for major pages mapped in `data/quizzes/` (stored in `data/quizzes/<page>.json`) unless an inline quiz is already present. Features a "Mark as complete" checkbox persisted to `localStorage` under `sdm:completed:<page-path>` with celebratory confetti bursts on completion.
+
+```html
+<!-- Usually injected automatically at doc-footer-before, but can be embedded manually -->
+<PageCompletion :show-confetti="true" :show-auto-quiz="true" />
+```
+
+---
+
+### `<Flashcards>`
+
+An interactive 3D flip flashcard component powered by the open-source Free Spaced Repetition Scheduler (`ts-fsrs`). Provides 4 rating buttons (`Again`, `Hard`, `Good`, `Easy`), category filtering, keyboard shortcuts (`Space` to flip, `1`-`4` to rate, arrow keys to navigate), and an active daily "review 10 cards" challenge with progress tracking and celebratory confetti upon hitting the daily goal.
+
+```html
+<!-- Embed spaced-repetition key terms flashcards -->
+<ClientOnly>
+  <Flashcards category="All" mode="due" :daily-goal="10" />
 </ClientOnly>
 ```
 

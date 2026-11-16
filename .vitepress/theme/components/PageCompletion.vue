@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useRoute } from "vitepress";
 import { usePageCompletion } from "../composables/usePageCompletion";
 import { fireCelebrationConfetti } from "../composables/useConfetti";
+import Quiz from "./Quiz.vue";
+import { getQuizForPage, type PredefinedQuiz } from "../../../data/quizzes";
 
 const props = withDefaults(
   defineProps<{
@@ -14,10 +16,16 @@ const props = withDefaults(
      * Whether to fire celebratory confetti when marked complete. Default: true.
      */
     showConfetti?: boolean;
+    /**
+     * Whether to render an auto-generated 5-question quiz at the end of the page if mapped.
+     * Default: true.
+     */
+    showAutoQuiz?: boolean;
   }>(),
   {
     path: "",
     showConfetti: true,
+    showAutoQuiz: true,
   }
 );
 
@@ -55,6 +63,49 @@ const formattedDate = computed(() => {
   }
 });
 
+const autoQuiz = computed<PredefinedQuiz | null>(() => {
+  if (!props.showAutoQuiz || isHome.value) return null;
+  return getQuizForPage(targetPath.value);
+});
+
+const hasInlineQuiz = ref(false);
+
+function checkInlineQuiz() {
+  if (typeof document === "undefined") {
+    hasInlineQuiz.value = false;
+    return;
+  }
+  // Check if an inline quiz exists in the document outside this auto-quiz
+  const allQuizzes = document.querySelectorAll(".sdm-quiz");
+  let foundInline = false;
+  for (const el of allQuizzes) {
+    if (!el.closest(".sdm-auto-quiz-container")) {
+      foundInline = true;
+      break;
+    }
+  }
+  hasInlineQuiz.value = foundInline;
+}
+
+// Check synchronously if DOM is available
+if (typeof document !== "undefined") {
+  checkInlineQuiz();
+}
+
+onMounted(() => {
+  checkInlineQuiz();
+});
+
+watch(targetPath, () => {
+  if (typeof window !== "undefined") {
+    setTimeout(checkInlineQuiz, 50);
+  }
+});
+
+const shouldRenderAutoQuiz = computed(() => {
+  return Boolean(autoQuiz.value && !hasInlineQuiz.value);
+});
+
 async function handleToggle() {
   const willBeComplete = !isCompleted.value;
   toggle();
@@ -77,6 +128,8 @@ function handleKeydown(e: KeyboardEvent) {
 defineExpose({
   isCompleted,
   completedAt,
+  autoQuiz,
+  shouldRenderAutoQuiz,
   handleToggle,
 });
 </script>
@@ -89,6 +142,22 @@ defineExpose({
     role="region"
     aria-label="Page completion tracker"
   >
+    <!-- Auto-generated 5-question Quiz for Major Page (Task 3.1.2) -->
+    <div
+      v-if="shouldRenderAutoQuiz && autoQuiz"
+      class="sdm-auto-quiz-container"
+    >
+      <div class="sdm-auto-quiz-badge-bar">
+        <span class="sdm-auto-quiz-badge">
+          <span class="sdm-auto-quiz-icon" aria-hidden="true">🧠</span>
+          Knowledge Check
+        </span>
+        <span class="sdm-auto-quiz-count">5 Questions</span>
+      </div>
+      <Quiz class="sdm-auto-quiz" :quiz-id="autoQuiz.id" />
+    </div>
+
+    <!-- Mark as Complete Card (Task 3.1.1) -->
     <div
       class="sdm-completion-card"
       tabindex="0"
@@ -147,6 +216,38 @@ defineExpose({
   font-family: var(--vp-font-family-base, sans-serif);
 }
 
+.sdm-auto-quiz-container {
+  margin-bottom: 28px;
+}
+
+.sdm-auto-quiz-badge-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.sdm-auto-quiz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--vp-c-brand-1, #10b981);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sdm-auto-quiz-count {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-radius: 999px;
+  color: var(--vp-c-text-2, #64748b);
+}
+
 .sdm-completion-card {
   display: flex;
   align-items: center;
@@ -162,94 +263,106 @@ defineExpose({
     background-color 0.25s ease,
     box-shadow 0.25s ease,
     transform 0.15s ease;
+  position: relative;
+  outline: none;
 }
 
 .sdm-completion-card:hover {
   border-color: var(--vp-c-brand-1, #10b981);
-  background-color: var(--vp-c-bg-mute, #f1f5f9);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.08);
   transform: translateY(-1px);
 }
 
 .sdm-completion-card:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1, #10b981);
-  outline-offset: 2px;
+  border-color: var(--vp-c-brand-1, #10b981);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
 }
 
 .sdm-page-completion.is-completed .sdm-completion-card {
-  background-color: color-mix(
-    in srgb,
-    var(--vp-c-brand-soft, rgba(16, 185, 129, 0.14)) 40%,
-    var(--vp-c-bg-soft, #f8fafc)
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.06) 0%,
+    var(--vp-c-bg-soft, #f8fafc) 100%
   );
-  border-color: var(--vp-c-brand-2, #10b981);
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.1);
 }
 
 .sdm-completion-checkbox {
+  flex-shrink: 0;
   width: 26px;
   height: 26px;
-  border-radius: 8px;
+  border-radius: 7px;
   border: 2px solid var(--vp-c-text-3, #94a3b8);
   background-color: var(--vp-c-bg, #ffffff);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.2s ease;
 }
 
 .sdm-completion-card:hover .sdm-completion-checkbox:not(.is-checked) {
   border-color: var(--vp-c-brand-1, #10b981);
+  transform: scale(1.05);
 }
 
 .sdm-completion-checkbox.is-checked {
   background-color: var(--vp-c-brand-1, #10b981);
   border-color: var(--vp-c-brand-1, #10b981);
-  color: #ffffff;
-  transform: scale(1.05);
 }
 
 .sdm-completion-check-icon {
   width: 16px;
   height: 16px;
+  color: #ffffff;
+  animation: sdm-check-pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes sdm-check-pop {
+  0% {
+    transform: scale(0.3) rotate(-15deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
 }
 
 .sdm-completion-info {
   flex: 1;
+  min-width: 0;
 }
 
 .sdm-completion-header {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-bottom: 2px;
 }
 
 .sdm-completion-title {
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 600;
   color: var(--vp-c-text-1, #0f172a);
 }
 
-.sdm-page-completion.is-completed .sdm-completion-title {
-  color: var(--vp-c-brand-1, #10b981);
-}
-
 .sdm-completion-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
   font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 2px 8px;
+  font-weight: 600;
   border-radius: 999px;
-  background-color: var(--vp-c-brand-soft, rgba(16, 185, 129, 0.14));
+  background-color: rgba(16, 185, 129, 0.15);
   color: var(--vp-c-brand-1, #10b981);
+  letter-spacing: 0.02em;
 }
 
 .sdm-completion-desc {
-  margin: 3px 0 0;
+  margin: 0;
   font-size: 0.85rem;
   color: var(--vp-c-text-2, #64748b);
   line-height: 1.4;
@@ -260,10 +373,38 @@ defineExpose({
   color: var(--vp-c-text-1, #0f172a);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .sdm-completion-card,
+  .sdm-completion-checkbox,
+  .sdm-completion-check-icon {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
 @media (max-width: 640px) {
   .sdm-completion-card {
-    padding: 14px 16px;
+    padding: 12px 14px;
     gap: 12px;
+  }
+
+  .sdm-completion-checkbox {
+    width: 22px;
+    height: 22px;
+  }
+
+  .sdm-completion-check-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .sdm-completion-title {
+    font-size: 0.92rem;
+  }
+
+  .sdm-completion-desc {
+    font-size: 0.8rem;
   }
 }
 </style>

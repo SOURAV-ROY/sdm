@@ -35,6 +35,32 @@
       "type": "boolean",
       "answer": false,
       "explanation": "False. Every architectural decision involves fundamental trade-offs (consistency vs availability, throughput vs latency, cost vs simplicity). Highlighting these trade-offs demonstrates senior engineering maturity."
+    },
+    {
+      "id": "ip-4",
+      "question": "When sizing persistent storage for a social media feed across a 5-year horizon, which factors should be accounted for?",
+      "type": "single",
+      "options": [
+        "Only active memory RAM requirements",
+        "Daily active posts, average media size, metadata overhead, and a replication factor multiplier (typically 3x)",
+        "Only network ingress bandwidth",
+        "The number of microservices in the Kubernetes cluster"
+      ],
+      "answer": 1,
+      "explanation": "A complete storage calculation multiplies (Daily Posts * Average Size * 365 Days * 5 Years) + Metadata overhead, and applies the replication factor (typically 3x for data redundancy)."
+    },
+    {
+      "id": "ip-5",
+      "question": "In Step 7 (Deep Dive & Bottlenecks), what should an engineer prioritize when discussing system resilience?",
+      "type": "single",
+      "options": [
+        "Debating IDE shortcuts and programming language syntax",
+        "Identifying single points of failure (SPOFs), database hotspot partitions, replication lag mitigation, and failover mechanics",
+        "Insisting that no service can ever experience downtime",
+        "Proposing to rewrite the entire database engine in assembly"
+      ],
+      "answer": 1,
+      "explanation": "A senior engineer demonstrates maturity by proactively identifying SPOFs, data skew bottlenecks, network partition failure modes, and demonstrating how circuit breakers, rate limiters, and fallbacks protect the system."
     }
   ]
 }

@@ -35,6 +35,32 @@
       "type": "boolean",
       "answer": true,
       "explanation": "True. If a client sends the maximum limit at the end of minute 1 and another batch at the beginning of minute 2, 2x the burst limit is processed in a 1-second window."
+    },
+    {
+      "id": "rl-4",
+      "question": "How does the Sliding Window Counter algorithm balance memory efficiency and boundary precision?",
+      "type": "single",
+      "options": [
+        "By storing every incoming request timestamp in an unbounded sorted set",
+        "By calculating a weighted sum of the current and previous window counts: (prev_count * overlap_ratio) + current_count",
+        "By rejecting all requests that arrive in the first 5 seconds of every window",
+        "By delegating token counters entirely to client browser cookies"
+      ],
+      "answer": 1,
+      "explanation": "Sliding Window Counter stores only two counter numbers per client (previous window and current window) and computes a weighted average based on elapsed time, achieving high accuracy with negligible memory overhead."
+    },
+    {
+      "id": "rl-5",
+      "question": "When an API rate limiter throttles a client, which HTTP status code and standard headers should be returned?",
+      "type": "single",
+      "options": [
+        "HTTP 400 Bad Request with Cache-Control header",
+        "HTTP 429 Too Many Requests with Retry-After and X-RateLimit headers",
+        "HTTP 503 Service Unavailable with Connection: Close",
+        "HTTP 401 Unauthorized with WWW-Authenticate header"
+      ],
+      "answer": 1,
+      "explanation": "RFC 6585 specifies HTTP 429 Too Many Requests for rate limiting, along with Retry-After (indicating seconds until the client may retry) and X-RateLimit-* quota metadata."
     }
   ]
 }

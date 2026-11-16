@@ -35,6 +35,32 @@
       "type": "boolean",
       "answer": false,
       "explanation": "False. 'At-least-once' delivery guarantees no messages are lost, but network retries can deliver duplicates; downstream consumers must be idempotent to avoid duplicate side effects."
+    },
+    {
+      "id": "mq-4",
+      "question": "What is 'Consumer Lag' in Apache Kafka and why is it a critical operational metric?",
+      "type": "single",
+      "options": [
+        "The physical distance between broker nodes and subscriber data centers",
+        "The difference between the latest offset produced to a partition and the current offset processed by a consumer group",
+        "The network packet delay during TLS handshakes",
+        "The time required to compress Avro schemas on disk"
+      ],
+      "answer": 1,
+      "explanation": "Consumer lag measures how many unconsumed messages remain in the partition log. High or growing lag indicates that consumers are overloaded or failing to keep pace with ingestion throughput."
+    },
+    {
+      "id": "mq-5",
+      "question": "How does the Transactional Outbox Pattern ensure atomic consistency between database updates and published messages?",
+      "type": "single",
+      "options": [
+        "By executing a distributed 2-Phase Commit (2PC) between the relational database and the message broker",
+        "By writing both domain state and outbound events to the same database within a single local ACID transaction, followed by asynchronous polling or CDC log tailing",
+        "By publishing to the message broker first and rolling back if the database write fails",
+        "By embedding message brokers directly inside database triggers"
+      ],
+      "answer": 1,
+      "explanation": "The Transactional Outbox pattern stores the outbound event in a dedicated outbox table in the same local database transaction as business data, guaranteeing that messages are published if and only if the business transaction succeeds."
     }
   ]
 }

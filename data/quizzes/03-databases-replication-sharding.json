@@ -35,6 +35,32 @@
       "type": "boolean",
       "answer": true,
       "explanation": "True. Split-brain happens when isolated network partitions elect distinct leaders simultaneously, risking conflicting writes and data corruption unless quorum consensus (e.g. Raft) is enforced."
+    },
+    {
+      "id": "db-4",
+      "question": "How can an architecture provide 'Read-Your-Own-Writes' consistency when reading from asynchronously replicated read replicas?",
+      "type": "single",
+      "options": [
+        "By enforcing distributed locks on all read replicas globally",
+        "By routing read queries for recently updated profiles to the primary or waiting for replica WAL LSN to catch up",
+        "By disabling write caching on the client",
+        "By sharding the database strictly by write timestamp"
+      ],
+      "answer": 1,
+      "explanation": "To prevent users from seeing stale data immediately after updating their account, the application reads from the primary for a short window (e.g. 5 seconds) or ensures the replica log sequence number (LSN) has passed the write timestamp."
+    },
+    {
+      "id": "db-5",
+      "question": "What is the major operational trade-off of Range-Based Sharding compared to Hash-Based Sharding?",
+      "type": "single",
+      "options": [
+        "Range-based sharding cannot execute inequality or range scan queries",
+        "Range-based sharding supports efficient range scans but easily creates write hotspots on sequential keys",
+        "Range-based sharding requires 10x more physical server hardware",
+        "Hash-based sharding eliminates the need for database indexes"
+      ],
+      "answer": 1,
+      "explanation": "Range-based partitioning groups contiguous ranges together on nodes, enabling fast range queries, but sequential IDs (like auto-incrementing timestamps) concentrate 100% of new writes on the highest range shard."
     }
   ]
 }
