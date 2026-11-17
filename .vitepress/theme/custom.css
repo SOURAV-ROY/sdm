@@ -57,6 +57,10 @@ html {
   --vp-c-brand-3: #34d399;
   --vp-c-brand-soft: rgba(16, 185, 129, 0.14);
 
+  /* Search highlighting (Task 3.1.6) — brand-aligned match marks */
+  --vp-local-search-highlight-bg: #d1fae5;
+  --vp-local-search-highlight-text: #065f46;
+
   /* "Get Started" brand button - explicit to prevent color flash on load */
   --vp-button-brand-border: transparent;
   --vp-button-brand-text: #ffffff;
@@ -75,6 +79,10 @@ html {
   --vp-c-brand-2: #34d399;
   --vp-c-brand-3: #6ee7b7;
   --vp-c-brand-soft: rgba(52, 211, 153, 0.14);
+
+  /* Search highlighting (Task 3.1.6) — readable marks in dark mode */
+  --vp-local-search-highlight-bg: #065f46;
+  --vp-local-search-highlight-text: #d1fae5;
 
   /* "Get Started" brand button - dark mode explicit colors */
   --vp-button-brand-border: transparent;
@@ -1014,4 +1022,28 @@ html.theme-transition *::after {
 
 .VPSidebarItem[data-difficulty="advanced"] .VPLink:hover {
   border-left-color: #ef4444;
+}
+
+/* ── Task 3.1.6: search highlighting + synonym dictionary ── */
+/* VitePress' local search box marks matches with mark.js using <mark data-markjs>.
+   The variables above drive the colors; these rules add subtle polish. */
+.VPLocalSearchBox mark,
+.VPLocalSearchBox .titles mark,
+.VPLocalSearchBox .excerpt mark {
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28);
+}
+
+.dark .VPLocalSearchBox mark,
+.dark .VPLocalSearchBox .titles mark,
+.dark .VPLocalSearchBox .excerpt mark {
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .VPLocalSearchBox mark {
+    transition: none;
+  }
 }

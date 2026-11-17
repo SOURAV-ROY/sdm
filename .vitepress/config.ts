@@ -3,6 +3,10 @@ import { withMermaid } from "vitepress-plugin-mermaid";
 import mathjax3 from "markdown-it-mathjax3";
 import fs from "node:fs";
 import path from "node:path";
+import {
+  processSearchTerm,
+  tokenizeWithSynonyms,
+} from "./theme/composables/useSearch";
 
 function toDisplayName(dirName: string): string {
   return dirName
@@ -192,6 +196,24 @@ export default withMermaid(
       },
       search: {
         provider: "local",
+        options: {
+          // Task 3.1.6 — synonym-aware local search. Both hooks are applied by
+          // MiniSearch at index time AND query time, so a query for "consistent
+          // hashing" expands to "consistent hash" / "consistent hash ring".
+          // The functions are self-contained by construction because VitePress
+          // serializes config functions via toString()/new Function for the client.
+          miniSearch: {
+            options: {
+              tokenize: tokenizeWithSynonyms,
+              processTerm: processSearchTerm,
+            },
+            searchOptions: {
+              boost: { title: 6, titles: 2, text: 1 },
+              fuzzy: 0.2,
+              prefix: true,
+            },
+          },
+        },
       },
       outline: "deep",
     },

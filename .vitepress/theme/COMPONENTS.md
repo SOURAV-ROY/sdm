@@ -41,6 +41,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<Flashcards>`](#flashcards)                     | [`useFlashcards.ts`](./composables/useFlashcards.ts)             | `Flashcards.spec.ts`           | 3D flip spaced-repetition flashcards using FSRS algorithm with daily review goal   |
 | [`<ReadingTime>`](#readingtime)                   | [`useReadingTime.ts`](./composables/useReadingTime.ts)           | `ReadingTime.spec.ts`          | Top-of-page reading-time estimator pill based on words / 200wpm                    |
 | [`<DifficultyFilter>`](#difficultyfilter)         | [`useDifficultyFilter.ts`](./composables/useDifficultyFilter.ts) | `DifficultyFilter.spec.ts`     | Sidebar difficulty toggle (All, Beginner, Intermediate, Advanced) with item filter |
+| [`<SearchSynonyms>`](#searchsynonyms)             | [`useSearch.ts`](./composables/useSearch.ts)                     | `SearchSynonyms.spec.ts`       | Sidebar search-tips panel with synonym groups and query highlighting               |
 
 ---
 
@@ -557,6 +558,43 @@ A sidebar filter control mounted at `sidebar-nav-before` directly above the side
 <!-- Automatically mounted at sidebar-nav-before, or manually placed -->
 <DifficultyFilter :show-count="true" />
 ```
+
+---
+
+### `<SearchSynonyms>`
+
+A compact, collapsible sidebar panel that surfaces the synonym dictionary powering VitePress local search (Task 3.1.6). Clicking a phrase emits `select` so a host app could prefill a search box. Query terms are highlighted with `<mark>` segments rendered through Vue templates (no `v-html`).
+
+#### Props
+
+| Prop    | Type      | Default | Description                                                |
+| :------ | :-------- | :------ | :--------------------------------------------------------- |
+| `query` | `string`  | `""`    | Optional query whose terms are highlighted in the entries. |
+| `limit` | `number`  | `4`     | Maximum number of dictionary groups rendered.              |
+| `open`  | `boolean` | `false` | Whether the `<details>` panel starts expanded.             |
+
+#### Events
+
+| Event    | Payload  | Description                                         |
+| :------- | :------- | :-------------------------------------------------- |
+| `select` | `string` | Emitted with the canonical phrase or alias clicked. |
+
+#### Example
+
+```html
+<!-- Automatically mounted at sidebar-nav-before, or manually placed -->
+<SearchSynonyms
+  :limit="4"
+  query="consistent hashing"
+  @select="onSearchPhrase"
+/>
+```
+
+#### How search synonyms work
+
+The dictionary lives in [`useSearch.ts`](./composables/useSearch.ts) as the frozen `SEARCH_SYNONYM_GROUPS` map (`"consistent hashing"` → `"consistent hash ring"`, `"consistent hash"`, …). Two self-contained functions — `processSearchTerm` and `tokenizeWithSynonyms` — are passed to `themeConfig.search.options.miniSearch` in [`config.ts`](../config.ts). MiniSearch applies them at both index time and query time, so either spelling retrieves the same pages. They are generated from the dictionary so `Function.prototype.toString()` serialization (used by VitePress for the client bundle) keeps working — a plain closure would not.
+
+Highlight colors come from `--vp-local-search-highlight-bg` / `--vp-local-search-highlight-text` in [`custom.css`](./custom.css), plus `.VPLocalSearchBox mark` polish. Unit tests live in `SearchSynonyms.spec.ts` and `useSearch.spec.ts` (the latter includes a `toString()` → `new Function` serialization round-trip test).
 
 ---
 
