@@ -10,16 +10,18 @@
 
 ## 📊 Status Overview
 
-| Phase | Focus                             | Tasks | Progress    | Priority    |
-| ----- | --------------------------------- | ----- | ----------- | ----------- |
-| 1     | Quick Wins (Components + Mermaid) | 1–10  | 15/16 (94%) | 🟢 Complete |
-| 2     | Animations & Interactivity        | 11–22 | 20/24 (83%) | 🟡 Active   |
-| 3     | Learning Effectiveness            | 23–35 | 0/21 (0%)   | 🟢 High     |
-| 4     | Architecture & Performance        | 36–46 | 2/25 (8%)   | 🔵 Medium   |
-| 5     | Testing Infrastructure            | 47–57 | 21/32 (66%) | 🟣 Critical |
-| 6     | Documentation & DX                | 58–64 | 0/10 (0%)   | ⚪ Ongoing  |
+| Phase | Focus                             | Tasks       | Progress     | Priority    |
+| ----- | --------------------------------- | ----------- | ------------ | ----------- |
+| 1     | Quick Wins (Components + Mermaid) | 1.1.1–1.4.5 | 21/21 (100%) | 🟢 Complete |
+| 2     | Animations & Interactivity        | 2.1.1–2.3.4 | 24/24 (100%) | 🟢 Complete |
+| 3     | Learning Effectiveness            | 3.1.1–3.3.5 | 5/21 (24%)   | 🟢 High     |
+| 4     | Architecture & Performance        | 4.1.1–4.4.5 | 1/29 (3%)    | 🔵 Medium   |
+| 5     | Testing Infrastructure            | 5.1.1–5.5.7 | 26/51 (51%)  | 🟣 Critical |
+| 6     | Documentation & DX                | 6.1–6.10    | 0/10 (0%)    | ⚪ Ongoing  |
 
-> **Current Test Status:** 35 test suites · **579 tests passing** · **92.2% statement coverage** · 0 bundle budget violations (<300 KB/route).
+> **Current Test Status (verified 2026-11-17):** 59 test files · **773 tests passing** · **92.95% line coverage / 82.9% branch coverage** · 0 bundle budget violations (<300 KB/route).
+>
+> _Counts reflect the actual `- [x]` / `- [ ]` checkboxes in this file and a live `npm test` / `npm run test:coverage` run. The old `1–10`, `11–22`… ranges came from the earlier 64-task `optimization-guide.md` plan and are no longer used._
 
 ---
 
@@ -45,7 +47,7 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - **Done (2026-09-10):** Built `<TradeOffTable>` Vue 3 SFC with two-column header (colored dot per side, optional taglines), per-row "Why?" toggle button with `aria-expanded`/`aria-controls`, expandable panels with `role="region"` + `aria-labelledby`, keyboard activation (Enter/Space on native `<button>`), and an "Expand all / Collapse all" toolbar with live count. Rows without a `why` and no `why` slot render a placeholder (no broken empty buttons). Pure CSS responsive: stacks to single column on ≤720px, no horizontal scroll. `prefers-reduced-motion` honored. Registered globally in `.vitepress/theme/index.ts`. Migrated **5 Markdown tables** to the component: (1) `02-scalability/scalability.md` — Vertical vs Horizontal Scaling (6 rows, 6 why's), (2) `02-scalability/README.md` — same comparison (4 rows, 4 why's), (3) `02-scalability/load-balancing.md` — Without LB vs With LB (4 rows, 3 why's), (4) `02-scalability/load-balancing.md` — Layer 4 vs Layer 7 (5 rows, 4 why's), (5) `02-scalability/scaling-1-to-1-billion.md` — Microservices vs Monolith (7 rows, 6 why's). Vitest component tests in `tests/components/TradeOffTable.spec.ts` (18 tests across 4 describe blocks covering rendering, expansion behavior, accessibility, slot content).
 
 - [x] **Task 1.1.3** — Create `<MathFormula>` (`components/MathFormula.vue`) _(completed 2026-09-10)_
-  - Renders a useful LaTeX subset via a built-in lightweight renderer: Greek letters (α, β, γ, …), operators (×, ≤, ≥, ≈, →, ∞, ∂, ∇, etc.), fractions (`\frac`), square roots (`\sqrt`, `\sqrt[n]`), big operators (`\sum`, `\prod`, `\bigcup` with limits), integrals (`\int`, `\iint`, `\oint` with bounds), subscripts/superscripts, mathbb (`\mathbb{R}`, `\mathbb{N}`, `\mathbb{Z}` via Unicode), and `\mathbf`/`\mathit`/`\mathrm`/`\text`. The underlying engine matches the project's existing `markdown-it-mathjax3` (which wraps `mathjax-full`), so consumers get a consistent LaTeX experience.
+  - Renders a useful LaTeX subset via a built-in lightweight renderer: Greek letters (α, β, γ, …), operators (×, ≤, ≥, ≈, →, ∞, ∂, ∇, etc.), fractions (`\frac`), square roots (`\sqrt`, `\sqrt[n]`), big operators (`\sum`, `\prod`, `\bigcup` with limits), integrals (`\int`, `\iint`, `\oint` with bounds), subscripts/superscripts, mathbb (`\mathbb{R}`, `\mathbb{N}`, `\mathbb{Z}` via Unicode), and `\mathbf`/`\mathit`/`\mathrm`/`\text`. This is a deliberately small custom subset renderer (optimised for bundle size) — it is **not** MathJax. Its syntax intentionally mirrors the subset already used by `markdown-it-mathjax3` in Markdown, so authors see consistent output across both paths, but full LaTeX/MathJax features are not supported.
   - Hover tooltip with plain-English explanation (also activates on keyboard focus for a11y)
   - Copy-LaTeX button with idle → copied → idle state machine, `aria-live` status region, and graceful fallback for SSR / older browsers (execCommand path)
   - Display mode (`display=true`) renders block-level centered math; inline mode renders inline chip
@@ -72,6 +74,7 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - Charts (Chart.js or SVG sparklines) for the math breakdown
   - Acceptance: 1 calculator per major case study (Twitter, Uber, Dropbox, etc.)
   - **Done (2026-09-10):** Component built with 6 sliders, 4 live metric cards (peak QPS, storage/5y, peak bandwidth, servers needed) plus per-metric inline SVG sparklines (no Chart.js dependency → smaller bundle). Includes reset button, dark-mode + `prefers-reduced-motion` support, and formula reference strip. Globally registered in `.vitepress/theme/index.ts`. SSR-safe (zero `window`/`document`/`localStorage` at render time).
+  - ⚠️ **Integration gap (2026-11-17):** the component is built, tested and globally registered, but it is **not embedded in any case-study page** — the acceptance criterion "1 calculator per major case study (Twitter, Uber, Dropbox…)" remains open. Adding it to the `07-real-world-systems/*` READMEs is tracked as a follow-up.
 
 - [x] **Task 1.1.7** — Create `<ProgressTracker>` (`components/ProgressTracker.vue`)
   - Reads/writes `localStorage` key `sdm:progress`
@@ -90,7 +93,7 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - Auto-resolves related pages from a frontmatter `related: [...]` field
   - Renders 3–6 chips with hover preview
   - Acceptance: ≥20 pages have `related:` in YAML frontmatter
-  - **Done (2026-09-10):** Split into pure-logic composable (`.vitepress/theme/composables/useRelatedConcepts.ts`) + UI component (`.vitepress/theme/components/RelatedConcepts.vue`). The composable exports `slugToPath()`, `humanize()`, `normalizeRelated()` (handles string-slag, partial-object, and full-object shapes), `resolveRelated()` (dedupes + caps at RELATED_MAX=6 + silently drops invalid entries), `extractFrontmatter()` + `parseRelatedField()` + `parseRelatedFromFrontmatter()` (handles both inline flow-style `[a, b]` and block-style YAML lists with multi-line objects), and a `useRelatedConcepts()` Vue composable that wraps everything in a reactive computed. The Vue component renders 1–6 chip-strip pills with a glassmorphism card, hover/focus preview popovers (CSS-only animations, `role="tooltip"`), per-module accent-color coding (12 modules get distinct hues), focus-visible outlines, keyboard navigation, dark-mode + `prefers-reduced-motion` fallbacks, mobile breakpoint, and an `auto|grid|row` layout switcher. Accepts either `:related="[...]"` directly OR auto-parses frontmatter via the helpers. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useRelatedConcepts.spec.ts` (10 describe blocks, 30+ assertions covering constants, slug normalization, humanization, three input shapes, dedup, max cap, invalid-entry handling, frontmatter extraction + block/flow parsing, and the Vue composable's reactive recompute). Build-time helper `scripts/inject-related.mjs` (npm scripts `inject:related` / `inject:related:dry`) autopopulates the `related:` field across every numbered module — already injected into **90 / 94** pages, far exceeding the ≥20 acceptance threshold.
+  - **Done (2026-09-10):** Split into pure-logic composable (`.vitepress/theme/composables/useRelatedConcepts.ts`) + UI component (`.vitepress/theme/components/RelatedConcepts.vue`). The composable exports `slugToPath()`, `humanize()`, `normalizeRelated()` (handles string-slag, partial-object, and full-object shapes), `resolveRelated()` (dedupes + caps at RELATED_MAX=6 + silently drops invalid entries), `extractFrontmatter()` + `parseRelatedField()` + `parseRelatedFromFrontmatter()` (handles both inline flow-style `[a, b]` and block-style YAML lists with multi-line objects), and a `useRelatedConcepts()` Vue composable that wraps everything in a reactive computed. The Vue component renders 1–6 chip-strip pills with a glassmorphism card, hover/focus preview popovers (CSS-only animations, `role="tooltip"`), per-module accent-color coding (12 modules get distinct hues), focus-visible outlines, keyboard navigation, dark-mode + `prefers-reduced-motion` fallbacks, mobile breakpoint, and an `auto|grid|row` layout switcher. Accepts either `:related="[...]"` directly OR auto-parses frontmatter via the helpers. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useRelatedConcepts.spec.ts` (10 describe blocks, 30+ assertions covering constants, slug normalization, humanization, three input shapes, dedup, max cap, invalid-entry handling, frontmatter extraction + block/flow parsing, and the Vue composable's reactive recompute). Build-time helper `scripts/inject-related.mjs` (npm scripts `inject:related` / `inject:related:dry`) autopopulates the `related:` field across every numbered module — already injected into **93 / 125** content pages, far exceeding the ≥20 acceptance threshold.
 
 - [x] **Task 1.1.10** — Create `<DifficultyBadge>` (`components/DifficultyBadge.vue`)
   - Color-coded chip (green/amber/red) with tooltip describing assumed prior knowledge
@@ -98,6 +101,8 @@ Create `/.vitepress/theme/components/` with reusable Vue 3 components. All compo
   - **Done (2026-09-10):** Split into pure-logic composable (`.vitepress/theme/composables/useDifficulty.ts`) + UI component (`.vitepress/theme/components/DifficultyBadge.vue`). The composable exports a frozen `DIFFICULTY_META` map with three canonical levels (beginner 🌱 #10b981, intermediate ⚡ #f59e0b, advanced 🔥 #ef4444), each carrying label/icon/color/description/prerequisites/experienceYears; plus `isDifficultyLevel()` type guard, `normalizeDifficulty()` (coerces invalid input to intermediate), `getDifficultyMeta()`, `difficultyTooltip()` (composes label + experience + description + prerequisites), `inferDifficultyFromModule()` (heuristic: 01→beginner, 02–07→intermediate, 08–12→advanced), `extractDifficultyFromFrontmatter()` (parses `difficulty: …` from YAML), `resolveDifficulty()` (explicit > inferred), `useDifficulty()` Vue composable (reactive computed meta), and `difficultyTag()` (kebab-case helper). The Vue component renders a pill-shaped chip with icon + label + experience years, color-coded by `[data-level]`, with a CSS-only hover/focus tooltip popover containing title / years / description / prerequisites; supports `size="sm|lg"` and `showDescription` (renders an inline description card below the chip); fully a11y (`role="img"`, `aria-label`, `aria-describedby`, focus ring, `cursor: help`); print stylesheet hides the tooltip and inline description; dark-mode + `prefers-reduced-motion` fallbacks handled. Globally registered in `.vitepress/theme/index.ts`. Vitest unit tests written in `tests/composables/useDifficulty.spec.ts` (10 describe blocks, 30+ assertions covering constants, type guards, normalization, meta lookup, tooltip composition, module heuristic, frontmatter extraction, resolve precedence, composable reactivity, and tag helpers). Build-time helper `scripts/inject-difficulty.mjs` (npm scripts `inject:difficulty` / `inject:difficulty:dry`) auto-injects `<DifficultyBadge level="…" />` directly after each page's H1 heading — already injected into **117 / 117** Markdown pages across modules 01–12, with explicit frontmatter `difficulty:` values overriding the module-based heuristic.
 
 ### 1.2 Mermaid Enhancements
+
+> ⚠️ **Integration status (2026-11-17):** Tasks 1.2.2–1.2.5 are **component-complete and unit-tested but not yet wired into content pages**. `<MermaidBlock>` / `<MermaidToolbar>` are globally registered in `.vitepress/theme/index.ts`, but no content page uses them; live diagrams are still rendered by `vitepress-plugin-mermaid` via `withMermaid` in `config.ts`. The `enhanceMermaidBlocks()` transformer referenced in `MermaidBlock.vue`'s doc comment does not exist yet. Full rollout is tracked in the "Next Milestones" section. The `[x]` marks below therefore mean "built + tested", not "live on every diagram".
 
 - [x] **Task 1.2.1** — Customize `mermaid.initialize()` in `.vitepress/theme/index.ts`
   - Match brand palette (extract from `custom.css` variables)
@@ -128,36 +133,36 @@ The following 12 custom components and 7 composables have been built, styled, an
 | ------------------------ | ----------------------- | ------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `<ConceptCard>`          | `useConceptCard.ts`     | `ConceptCard.spec.ts`, `useConceptCard.spec.ts`         | 46 tests   | Glassmorphism card, gradient border, difficulty accents, tag normalization. Injected in `01-foundations/README.md`.                |
 | `<TradeOffTable>`        | —                       | `TradeOffTable.spec.ts`                                 | 18 tests   | Two-column architecture comparison with expandable "Why?" rows, accessible keyboard controls, responsive collapse.                 |
-| `<MathFormula>`          | —                       | `MathFormula.spec.ts`                                   | 28 tests   | In-browser LaTeX math engine, hover/focus plain-English tooltips, copy-LaTeX button, mathjax3 compatibility.                       |
+| `<MathFormula>`          | â€”                     | `MathFormula.spec.ts`                                   | 28 tests   | LaTeX-subset renderer, hover/focus plain-English tooltips, copy-LaTeX button, mathjax3-compatible syntax.                          |
 | `<EstimationCalculator>` | —                       | `EstimationCalculator.spec.ts`                          | 22 tests   | Real-time back-of-envelope estimation sliders, SVG sparklines, zero runtime chart dependencies.                                    |
 | `<Quiz>`                 | `useQuiz.ts`            | `Quiz.spec.ts`, `useQuiz.spec.ts`                       | 39 tests   | Single, multi-select, and true/false quiz modes with option shuffle, explanations, localStorage score history. 10 quizzes catalog. |
 | `<CodePlayground>`       | —                       | `CodePlayground.spec.ts`                                | 26 tests   | In-browser JS code sandbox without eval, log capture, presets (Base62, Token Bucket, Rate Limiter), format/copy/reset controls.    |
 | `<ProgressTracker>`      | `useProgress.ts`        | `ProgressTracker.spec.ts`, `useProgress.spec.ts`        | 38 tests   | `localStorage` persistence, per-module and global %, floating bottom-right ring badge with expandable details.                     |
 | `<TimelineStep>`         | `useTimelineStep.ts`    | `TimelineStep.spec.ts`, `useTimelineStep.spec.ts`       | 44 tests   | 8-step interview framework, `IntersectionObserver` scroll-spy, animated step dots with gradient connector.                         |
 | `<RelatedConcepts>`      | `useRelatedConcepts.ts` | `RelatedConcepts.spec.ts`, `useRelatedConcepts.spec.ts` | 64 tests   | Auto-resolves YAML frontmatter `related:` links, module accent badges, hover preview cards. Injected in 90+ pages.                 |
-| `<DifficultyBadge>`      | `useDifficulty.ts`      | `DifficultyBadge.spec.ts`, `useDifficulty.spec.ts`      | 55 tests   | Beginner 🌱, Intermediate ⚡, Advanced 🔥 chips with heuristic module inference. Injected in all 117 pages.                        |
+| `<DifficultyBadge>`      | `useDifficulty.ts`      | `DifficultyBadge.spec.ts`, `useDifficulty.spec.ts`      | 55 tests   | Beginner / Intermediate / Advanced chips with heuristic module inference. Injected in 115 content pages.                           |
 | `<MermaidBlock>`         | `useMermaidEnhance.ts`  | `MermaidBlock.spec.ts`, `useMermaidEnhance.spec.ts`     | 48 tests   | Pointer pan & Ctrl+wheel zoom (0.4×–4×), collapsible `<details>`, accessible text fallback view.                                   |
 | `<MermaidToolbar>`       | —                       | `MermaidToolbar.spec.ts`                                | 19 tests   | Copy raw Mermaid diagram code, reset zoom button, accessible text toggle.                                                          |
 
 ### 1.4 Local Development Ergonomics
 
-- [x] **Task 1.3.1** — Add `.vscode/launch.json` for debugging Vue components
+- [x] **Task 1.4.1** — Add `.vscode/launch.json` for debugging Vue components
   - Debugging targets for Vitest test files, component suites, VitePress dev server, and Chrome/Edge browser attach with source maps.
   - **Done (2026-11-11):** Created `.vscode/launch.json` with 6 configurations: "Vitest: Debug Current Test File", "Vitest: Debug Vue Component Tests", "Vitest: Debug All Tests", "VitePress: Debug in Chrome", "VitePress: Debug in Edge", and "VitePress: Dev Server".
-- [x] **Task 1.3.2** — Add `.vscode/settings.json` with Mermaid + MDX recommendations
+- [x] **Task 1.4.2** — Add `.vscode/settings.json` with Mermaid + MDX recommendations
   - File associations for `.mmd`, `.mermaid`, `.mdx`, and `.md`; editor formatting, word wrap, and search/watcher exclusions.
   - **Done (2026-11-11):** Updated `.vscode/settings.json` with syntax mappings, Prettier default formatter for Markdown/MDX, Volar for Vue, and created `.vscode/extensions.json` recommending `bierner.markdown-mermaid`, `bpruitt-goddard.mermaid-markdown-syntax-highlighting`, `unifiedjs.vscode-mdx`, `vue.volar`, `DavidAnson.vscode-markdownlint`, `esbenp.prettier-vscode`, and `vitest.explorer`.
-- [x] **Task 1.3.3** — Add `npm run lint:md` script (markdownlint)
+- [x] **Task 1.4.3** — Add `npm run lint:md` script (markdownlint)
   - Enforce markdown consistency, heading structure, and syntax integrity across docs.
   - **Done (2026-11-11):** Installed `markdownlint-cli`, configured `.markdownlint.json` (tailored for VitePress docs and custom Vue components) and `.markdownlintignore`, added `lint:md` and `lint:md:fix` npm scripts to `package.json`. Verified clean run across 124 markdown files.
-- [x] **Task 1.3.4** — Add `npm run check:links` script (custom link checker)
+- [x] **Task 1.4.4** — Add `npm run check:links` script (custom link checker)
   - Fast, zero-dependency Node.js script to validate internal links, root-relative paths, anchors, and frontmatter `related:` entries.
-  - **Done (2026-11-11):** Created `scripts/check-links.mjs` (npm script `check:links`) supporting anchor slugification (standard and GitHub-style leading hyphens for emojis), relative & root-relative resolution, and frontmatter verification. Verified 901 links across 124 markdown files with 0 broken links. Added comprehensive unit test suite in `tests/scripts/check-links.spec.ts` (20 tests).
-- [x] **Task 1.3.5** — Document new components in `.vitepress/theme/COMPONENTS.md`
+  - **Done (2026-11-11):** Created `scripts/check-links.mjs` (npm script `check:links`) supporting anchor slugification (standard and GitHub-style leading hyphens for emojis), relative & root-relative resolution, and frontmatter verification. Verified 919 links across 124 markdown files with 0 broken links (re-checked 2026-11-17). Added comprehensive unit test suite in `tests/scripts/check-links.spec.ts` (20 tests).
+- [x] **Task 1.4.5** — Document new components in `.vitepress/theme/COMPONENTS.md`
   - Complete authoring reference covering all custom components, composables, props, slots, events, and markdown usage examples.
   - **Done (2026-11-11):** Created `.vitepress/theme/COMPONENTS.md` documenting all 12 custom components (`<ConceptCard>`, `<TradeOffTable>`, `<MathFormula>`, `<EstimationCalculator>`, `<Quiz>`, `<CodePlayground>`, `<ProgressTracker>`, `<TimelineStep>`, `<RelatedConcepts>`, `<DifficultyBadge>`, `<MermaidBlock>`, `<MermaidToolbar>`), architectural principles (SSR safety, zero bloat, WAI-ARIA, prefers-reduced-motion), and local development tooling instructions.
 
-**✅ Phase 1 Done When:** All 10 components built, ≥1 example each, no SSR warnings, Lighthouse ≥90.
+**✅ Phase 1 Done When:** All 12 custom components built and globally registered (10 core + 2 Mermaid), ≥1 example each, no SSR warnings, Lighthouse ≥90. _See the §1.2 integration note for the Mermaid rollout caveat._
 
 ---
 
@@ -181,6 +186,7 @@ Install `@vueuse/motion` (lightweight) or use native `IntersectionObserver`.
   - Implemented in `HomeContent.vue` + `animateCounter` (`useScrollAnimation.ts`) using `parseStatNumber` and `easeOutCubic`.
 - [x] **Task 2.1.5** — Progressive Mermaid build — each node lights up sequentially
   - Implemented in `MermaidBlock.vue` + `initProgressiveMermaid` (`useScrollAnimation.ts`) using `IntersectionObserver` and a 70ms setTimeout sequence per node.
+  - ⚠️ Same integration gap as Tasks 1.2.2–1.2.5: built and tested, but not active on content pages until `<MermaidBlock>` is wired into the render pipeline.
 - [x] **Task 2.1.6** — Smooth-scroll for in-page TOC anchors (offset-aware)
   - Implemented in `initSmoothTOCScroll()` (`useScrollAnimation.ts`) + `scroll-margin-top: calc(var(--vp-nav-height, 64px) + 24px)` in `custom.css`.
 - [x] **Task 2.1.7** — Reading-progress bar at top of every page (auto-color from module)
@@ -248,7 +254,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 - [x] **Task 2.3.4** — **Cursor-following gradient on the hero section**
   - Implemented `calculateHeroGradient()` and `initHeroGradient()` in `useHeroGradient.ts` with CSS custom properties `--hero-mouse-x`, `--hero-mouse-y`, and `--hero-glow-opacity` driving a 600px radial glow pseudo-element on `.VPHero`. Features 60fps `requestAnimationFrame` updates, pointer enter/leave opacity fade, touch event bypass, and reduced-motion disabling. Verified with 6 unit tests.
 
-**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz (`<LoadBalancer>` in 01, `<ConsistentHashRing>` & `<LoadBalancer>` in 02, `<Replication>`, `<Sharding>`, `<CAP>` in 03, `<CacheSim>`, `<BloomFilter>`, `<CDN>` in 04, `<MQ>` in 05, `<Raft>` in 06); reduced-motion respected across all components; mobile touch gestures work smoothly without sticky transforms. All 50 test files and 689 unit/component tests pass.
+**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz (`<LoadBalancer>` in 01, `<ConsistentHashRing>` & `<LoadBalancer>` in 02, `<Replication>`, `<Sharding>`, `<CAP>` in 03, `<CacheSim>`, `<BloomFilter>`, `<CDN>` in 04, `<MQ>` in 05, `<Raft>` in 06); reduced-motion respected across all components; mobile touch gestures work smoothly without sticky transforms. All 59 test files and 773 unit/component tests pass (verified 2026-11-17).
 
 ---
 
@@ -268,8 +274,10 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
   - Use `ts-fsrs` algorithm (open-source)
   - Daily "review 10 cards" prompt
   - **Done:** Implemented `<Flashcards>` (`components/Flashcards.vue`) + `useFlashcards.ts` composable powered by the open-source Free Spaced Repetition Scheduler (`ts-fsrs`). Curated 25 key terms in `data/flashcards.ts` with term, question, definition, key insight, and architectural trade-off across Foundations, Scalability, Databases, Caching, Messaging, Microservices, Reliability, and Networking. Features 3D card flip animation (with `prefers-reduced-motion` instantaneous fallback), 4 FSRS rating buttons (`Again [1]`, `Hard [2]`, `Good [3]`, `Easy [4]`), category tabs, keyboard shortcuts (`Space`/`Enter` to flip, `1`-`4` to rate, arrows to navigate), daily review goal tracking (10 cards/day) in `localStorage` under `sdm:flashcards:daily` & `sdm:flashcards:cards`, dynamic daily prompt (`🎯 Daily Goal: Review 10 flashcards (X/10 completed today)`), and celebratory confetti upon hitting the 10-card goal. Embedded live into `12-interview-prep/README.md`. Globally registered in `.vitepress/theme/index.ts`. Verified with 11 composable tests in `useFlashcards.spec.ts` + 7 component tests in `Flashcards.spec.ts`.
-- [ ] **Task 3.1.4** — Reading-time estimator at top of every page (`words / 200wpm`)
-- [ ] **Task 3.1.5** — Difficulty filter toggle (sidebar) — beginner/advanced visibility
+- [x] **Task 3.1.4** — **Reading-time estimator at top of every page (`words / 200wpm`)**
+  - **Done:** Implemented `<ReadingTime>` (`components/ReadingTime.vue`) + `useReadingTime.ts` composable. Automatically extracts page prose words (stripping frontmatter, HTML, and markdown tags) and computes reading duration using the $\lceil \text{words} / 200\,\text{wpm} \rceil$ formula. Injected globally into VitePress `Layout` via `doc-before` slot so it appears automatically at the top of every documentation page. Features SVG stopwatch icon, word count indicator, compact variant, print-stylesheet auto-hide, and automatic exclusion on homepage. Verified with 15 composable tests in `useReadingTime.spec.ts` + 6 component tests in `ReadingTime.spec.ts`.
+- [x] **Task 3.1.5** — **Difficulty filter toggle (sidebar) — beginner/advanced visibility**
+  - **Done:** Implemented `<DifficultyFilter>` (`components/DifficultyFilter.vue`) + `useDifficultyFilter.ts` composable. Injected into `VPSidebar` via `sidebar-nav-before` slot directly above sidebar navigation. Features 4 filter pills (`All`, `🌱 Beginner`, `⚡ Intermediate`, `🔥 Advanced`), `localStorage` persistence under `sdm:difficulty-filter`, real-time chapter match count badge (`visible/total`), and dynamic sidebar item filtering (applying `.sdm-diff-hidden` and `.sdm-diff-group-hidden` to non-matching topics and empty module groups). Verified with 11 composable tests in `useDifficultyFilter.spec.ts` + 5 component tests in `DifficultyFilter.spec.ts`.
 - [ ] **Task 3.1.6** — Search highlighting + synonym dictionary
   - "consistent hashing" → "consistent hash ring", "consistent hash"
 - [ ] **Task 3.1.7** — Code copy buttons on all ` ```js|ts|py|go ` blocks
@@ -300,7 +308,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 - [ ] **Task 3.3.4** — Screen-reader labels for diagrams (`aria-describedby`)
 - [ ] **Task 3.3.5** — Tab order sanity-check on every interactive page
 
-**✅ Phase 3 Done When:** Lighthouse Accessibility = 100; quiz completion rate measurable in Vercel Analytics.
+**✅ Phase 3 Done When:** Lighthouse Accessibility = 100; quiz completion rate measurable in Vercel Analytics. _Depends on Task 4.4.1 (Vercel Web Analytics), currently open — block this gate until analytics is enabled._
 
 ---
 
@@ -312,7 +320,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 - [ ] **Task 4.1.1** — Lighthouse 100/100 on the home page (run via `lhci autorun`)
 - [x] **Task 4.1.2** — Per-route JS budget: <300 KB
-  - **Done (2026-09-10):** Enforced via `scripts/check-bundle-size.mjs` (invoked via `npm run check:bundle` and `npm run check:all`). Inspects all production assets in `.vitepress/dist/assets/` and exits non-zero if any chunk exceeds 300 KB. Currently, 100% compliant across all 247+ generated assets (largest route is 279 KB).
+  - **Done (2026-09-10):** Enforced via `scripts/check-bundle-size.mjs` (invoked via `npm run check:bundle` and `npm run check:all`). Inspects all production assets in `.vitepress/dist/assets/` and exits non-zero if any chunk exceeds 300 KB. Currently, 100% compliant across all 261 generated assets (largest JS route is 279 KB; largest CSS asset is 293 KB — both under budget).
 - [ ] **Task 4.1.3** — Image optimization: convert PNGs in `/public` to WebP + AVIF
   - Use `vite-plugin-imagemin` or pre-build script
 - [ ] **Task 4.1.4** — Code-splitting for heavy components (Mermaid, viz simulators)
@@ -358,7 +366,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 ## 🟣 PHASE 5 — Testing Infrastructure (Week 5) ⚠️ CRITICAL
 
-> **Outcome:** Confidence to refactor. The current `npm test` is a placeholder. This is the single biggest gap.
+> **Outcome:** Confidence to refactor. `npm test` is now a real Vitest suite (773 tests, 59 files) — the remaining gaps are E2E coverage, the CI pipeline, and content-quality gates.
 
 ### 5.1 Test Stack Setup
 
@@ -372,9 +380,10 @@ npm install -D markdownlint-cli markdown-link-check
   - **Done (2026-09-10):** Created `vitest.config.ts` with `happy-dom` env, Vue plugin, `@theme` alias, coverage thresholds (lines/functions/statements 70%, branches 60%), `tests/setup.ts` polyfill file (ResizeObserver, IntersectionObserver, matchMedia), and patterns `tests/**/*.spec.ts` + `tests/**/*.test.ts`.
 - [ ] **Task 5.1.2** — Add `playwright.config.ts` with `webServer: 'npm run dev'`
 - [ ] **Task 5.1.3** — Add `.lighthouserc.json` with performance budget
-- [ ] **Task 5.1.4** — Add `.markdownlint.json` aligned with Prettier
+- [x] **Task 5.1.4** — Add `.markdownlint.json` aligned with Prettier
+  - **Done (2026-11-11):** `.markdownlint.json` + `.markdownlintignore` exist; `lint:md` / `lint:md:fix` scripts added; verified clean across 124 markdown files (see Task 1.4.3).
 - [x] **Task 5.1.5** — Update `package.json` scripts:
-  - **Done (2026-09-10, updated 2026-11-10):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. Both `npm test` (**421 tests across 18 spec files**) and `npm run build` complete cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
+  - **Done (2026-09-10, updated 2026-11-17):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. `npm test` now reports **773 tests across 59 spec files** (verified 2026-11-17) and `npm run build` completes cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
 
 ### 5.2 Unit Tests (Vitest)
 
@@ -395,9 +404,9 @@ npm install -D markdownlint-cli markdown-link-check
 - [x] **Task 5.2.15** — `tests/composables/useMermaidEnhance.spec.ts` (36 tests) — brand palette theming, text parsing, description generator
 - [x] **Task 5.2.16** — `tests/composables/useRelatedConcepts.spec.ts` (40 tests) — slug resolution, YAML parsing, deduplication, reactive compute
 - [x] **Task 5.2.17** — `tests/composables/useTimelineStep.spec.ts` (22 tests) — slugification, scroll-to offset, progress percentage math
-- [ ] **Task 5.2.18** — `tests/components/ConsistentHashRing.spec.ts` — node add/remove
-- [ ] **Task 5.2.19** — `tests/components/RateLimiter.spec.ts` — allow/deny logic
-- [ ] **Task 5.2.20** — `tests/components/LRUCache.spec.ts` — eviction order
+- [x] **Task 5.2.18** — `tests/components/ConsistentHashRing.spec.ts` (8 tests) — node add/remove, virtual nodes, key redistribution
+- [x] **Task 5.2.19** — `tests/components/RateLimiter.spec.ts` (5 tests) — allow/deny logic across all four algorithms
+- [x] **Task 5.2.20** — `tests/components/CacheSim.spec.ts` (5 tests) — LRU/LFU/FIFO eviction order (previously misnamed `LRUCache.spec.ts`)
 - [ ] **Task 5.2.21** — `tests/utils/sidebar.spec.ts` — directory traversal, sorting
 - [x] **Task 5.2.22** — `tests/composables/useQuiz.spec.ts` (28 tests) — question normalization, validation, option shuffling, score math, localStorage persistence
 - [ ] **Task 5.2.23** — `tests/composables/useTheme.spec.ts` — dark-mode toggle
@@ -405,7 +414,7 @@ npm install -D markdownlint-cli markdown-link-check
 
 **Acceptance:** ≥80% line coverage on `components/` and `composables/`.
 
-- **Status:** **Exceeded (93.8% line coverage, 87.8% branch coverage, 447 unit tests passing across 19 test files).**
+- **Status:** **Exceeded (92.95% line coverage, 82.9% branch coverage, 773 unit tests passing across 59 test files — verified 2026-11-17 via `npm run test:coverage`).**
 
 ### 5.3 E2E Tests (Playwright)
 
@@ -422,7 +431,8 @@ npm install -D markdownlint-cli markdown-link-check
 
 ### 5.4 Content Quality Tests
 
-- [ ] **Task 5.4.1** — `scripts/check-links.mjs` — broken internal/markdown links
+- [x] **Task 5.4.1** — `scripts/check-links.mjs` — broken internal/markdown links
+  - **Done (2026-11-11, re-verified 2026-11-17):** npm script `check:links` added; 919 links checked across 124 markdown files, 0 broken. Unit tests in `tests/scripts/check-links.spec.ts` (20 tests).
 - [ ] **Task 5.4.2** — `scripts/check-mermaid.mjs` — render every mermaid block in CI
 - [ ] **Task 5.4.3** — `scripts/check-frontmatter.mjs` — every `.md` has `title`, `description`
 - [ ] **Task 5.4.4** — `scripts/check-images.mjs` — no broken `<img>` refs
@@ -459,13 +469,15 @@ npm install -D markdownlint-cli markdown-link-check
 
 ## 🏆 High-ROI Next 5 Milestones — What to Build Next
 
-Having completed the core component library (including `<Quiz>` and `<CodePlayground>`), Mermaid enhancements, bundle size monitoring, and the 447-test unit testing suite, the highest ROI next steps are:
+_Refreshed 2026-11-17._ The component library, Mermaid tooling, bundle monitoring and the 773-test unit suite are complete; the previous list here was four-fifths stale (the hashing ring, rate limiter, link checker and cache simulator all shipped in Phases 1–2). The highest ROI remaining steps are:
 
-1. 🎭 **Playwright E2E & A11y Suite (`playwright.config.ts` + `e2e/`)** — Automated browser smoke tests covering route navigation, search (Cmd+K), dark-mode toggle, quiz interaction, and axe-core accessibility checks.
-2. 🎮 **Consistent Hashing Ring Visualizer (`components/viz/ConsistentHashRing.vue`)** — Flagship interactive canvas/SVG simulation for `02-scalability/load-balancing.md` showing dynamic node addition and key redistribution.
-3. 📊 **Rate Limiter Interactive Simulator (`components/viz/RateLimiter.vue`)** — Token bucket / sliding window simulator with interactive sliders and live request throughput visualizer.
-4. 🛡️ **CI Content Quality Gates (`scripts/check-links.mjs` + GitHub Action)** — Zero broken internal links and automated diagram syntax validation on PRs.
-5. 🗄️ **LRU/LFU Cache Simulator (`components/viz/CacheSim.vue`)** — Visual step-through cache simulator showing hits, misses, and eviction order.
+1. 🎭 **Playwright E2E & A11y Suite** (`playwright.config.ts`, `e2e/`, `@axe-core/playwright`) — browser smoke tests for navigation, Cmd+K search, dark-mode persistence, quiz flow and responsive breakpoints. _No `playwright.config.ts` or `e2e/` exists yet._
+2. 🧪 **CI Pipeline** (`.github/workflows/ci.yml`) — `lint`, `unit` (coverage upload), `e2e`, `links`, `lighthouse`, `build` and `deploy` jobs. _No workflow file exists yet._
+3. 🔍 **Lighthouse Performance & Accessibility audits** (`.lighthouserc.json` + `lhci autorun`) — required to actually verify the 100/100 goals in the Success Metrics table; currently unmeasured.
+4. 🔗 **Wire `<MermaidBlock>` into the render pipeline** — add the missing `enhanceMermaidBlocks()` transformer (or equivalent markdown-it transformer) so pan/zoom, copy-code, text-view and collapsible diagrams become live on content pages, and activate progressive node highlighting. See the §1.2 integration note.
+5. 🗺️ **SEO & Discoverability** (Phase 4.2) — per-page OG meta, `@vitepress/plugin-sitemap`, JSON-LD `Article` schema, `robots.txt`, canonical URLs and RSS. All six tasks are still open.
+
+_Soon after: Phase 4.3 architecture extraction (sidebar/nav utils, shared types, ESLint/stylelint, Husky) and Phase 5.4 content-quality scripts (`check-mermaid`, `check-frontmatter`, `check-images`, `check-spelling`)._
 
 ---
 
@@ -485,25 +497,46 @@ Having completed the core component library (including `<Quiz>` and `<CodePlaygr
 
 ---
 
-## 🗂️ Suggested File Tree (After All Phases)
+## 🗂️ File Tree (current, 2026-11-17)
+
+> Items marked `(planned)` are Phase 4–6 deliverables that do not exist yet. This replaces the older "after all phases" sketch, which omitted 7 components and 24 composables and listed a non-existent `useTheme.ts`.
 
 ```text
 sdm/
 ├── .github/
-│   └── workflows/ci.yml
+│   └── workflows/ci.yml                 (planned — Task 5.5)
+├── .vscode/
+│   ├── launch.json
+│   ├── settings.json
+│   └── extensions.json
 ├── .vitepress/
 │   ├── config.ts
+│   ├── cache/
+│   ├── custom.css
 │   ├── theme/
+│   │   ├── index.ts
+│   │   ├── HomeContent.vue
+│   │   ├── Roadmap.vue
+│   │   ├── SystemDesignParticles.vue
+│   │   ├── COMPONENTS.md
 │   │   ├── components/
 │   │   │   ├── ConceptCard.vue
-│   │   │   ├── Quiz.vue
-│   │   │   ├── EstimationCalculator.vue
-│   │   │   ├── ProgressTracker.vue
 │   │   │   ├── TradeOffTable.vue
 │   │   │   ├── MathFormula.vue
+│   │   │   ├── EstimationCalculator.vue
+│   │   │   ├── Quiz.vue
 │   │   │   ├── CodePlayground.vue
-│   │   │   ├── DifficultyBadge.vue
+│   │   │   ├── ProgressTracker.vue
+│   │   │   ├── TimelineStep.vue
 │   │   │   ├── RelatedConcepts.vue
+│   │   │   ├── DifficultyBadge.vue
+│   │   │   ├── MermaidBlock.vue
+│   │   │   ├── MermaidToolbar.vue
+│   │   │   ├── ReadingProgressBar.vue
+│   │   │   ├── ReadingTime.vue
+│   │   │   ├── PageCompletion.vue
+│   │   │   ├── DifficultyFilter.vue
+│   │   │   ├── Flashcards.vue
 │   │   │   └── viz/
 │   │   │       ├── ConsistentHashRing.vue
 │   │   │       ├── LoadBalancer.vue
@@ -516,49 +549,59 @@ sdm/
 │   │   │       ├── CDN.vue
 │   │   │       ├── Sharding.vue
 │   │   │       └── BloomFilter.vue
-│   │   ├── composables/
+│   │   ├── composables/                 (28 files)
 │   │   │   ├── useProgress.ts
 │   │   │   ├── useQuiz.ts
-│   │   │   ├── useTheme.ts
-│   │   │   └── useReducedMotion.ts
-│   │   ├── utils/
+│   │   │   ├── useConceptCard.ts
+│   │   │   ├── useDifficulty.ts
+│   │   │   ├── useRelatedConcepts.ts
+│   │   │   ├── useTimelineStep.ts
+│   │   │   ├── useMermaidEnhance.ts
+│   │   │   ├── useScrollAnimation.ts
+│   │   │   ├── useReducedMotion.ts
+│   │   │   ├── useCardTilt.ts
+│   │   │   ├── useConfetti.ts
+│   │   │   ├── useDarkModeTransition.ts
+│   │   │   ├── useHeroGradient.ts
+│   │   │   ├── usePageCompletion.ts
+│   │   │   ├── useReadingTime.ts
+│   │   │   ├── useDifficultyFilter.ts
+│   │   │   ├── useFlashcards.ts
+│   │   │   └── … (11 viz composables: useConsistentHash,
+│   │   │       useLoadBalancer, useRateLimiter, useCacheSim,
+│   │   │       useReplication, useMQ, useCAP, useRaft, useCDN,
+│   │   │       useSharding, useBloomFilter)
+│   │   ├── utils/                       (planned — Task 4.3.1–4.3.2)
 │   │   │   ├── sidebar.ts
 │   │   │   └── nav.ts
-│   │   ├── types/
-│   │   │   └── content.ts
-│   │   ├── custom.css
-│   │   ├── index.ts
-│   │   ├── HomeContent.vue
-│   │   ├── Roadmap.vue
-│   │   ├── SystemDesignParticles.vue
-│   │   └── COMPONENTS.md
-│   └── cache/
+│   │   └── types/
+│   │       └── content.ts               (planned — Task 4.3.3)
 ├── data/
 │   └── quizzes/
-│       ├── foundations.json
-│       ├── scalability.json
-│       └── ...
-├── tests/
+│       ├── index.ts
+│       ├── *.json                       (10 curriculum quizzes, 5 questions each)
+│       └── SCHEMA.md                    (planned — Task 6.3)
+├── tests/                               (59 spec files, 773 tests)
 │   ├── components/
 │   ├── composables/
-│   └── utils/
-├── e2e/
-│   ├── navigation.spec.ts
-│   ├── search.spec.ts
-│   ├── quiz.spec.ts
-│   ├── a11y.spec.ts
-│   └── visual.spec.ts
+│   └── scripts/
+├── e2e/                                 (planned — Phase 5.3)
 ├── scripts/
-│   ├── check-links.mjs
-│   ├── check-mermaid.mjs
-│   ├── check-frontmatter.mjs
-│   └── check-images.mjs
-├── vitest.config.ts
-├── playwright.config.ts
-├── .lighthouserc.json
-├── .markdownlint.json
+│   ├── check-links.mjs                  ✓
+│   ├── check-bundle-size.mjs            ✓
+│   ├── inject-related.mjs               ✓
+│   ├── inject-difficulty.mjs            ✓
+│   ├── check-mermaid.mjs                (planned)
+│   ├── check-frontmatter.mjs            (planned)
+│   ├── check-images.mjs                 (planned)
+│   └── check-spelling.mjs               (planned)
+├── vitest.config.ts                     ✓
+├── playwright.config.ts                 (planned — Task 5.1.2)
+├── .lighthouserc.json                   (planned — Task 5.1.3)
+├── .markdownlint.json / .markdownlintignore  ✓
 ├── 01-foundations/ ... 12-interview-prep/
-├── OPTIMIZATION-TASKS.md   ← (this file)
+├── optimization-guide.md                (original 64-task plan)
+├── OPTIMIZATION-TASKS.md                ← (this file)
 └── package.json
 ```
 
@@ -577,13 +620,13 @@ sdm/
 
 > **For learners:** Bookmark `/profile` to track your progress. Use the **quiz** at the end of each page — it cements the mental model.
 >
-> **For contributors:** Every new page must include `<DifficultyBadge>`, `<Quiz>` (≥3 questions), and at least one diagram or viz. Run `npm run test:all` before opening a PR.
+> **For contributors:** Every new page must include `<DifficultyBadge>`, `<Quiz>` (≥3 questions), and at least one diagram or viz. Run `npm run check:all` before opening a PR (there is no `test:all` script).
 >
 > **For maintainers:** Review Phase 5 progress monthly. If any test suite has <80% coverage, prioritize it before adding new features.
 
 ---
 
-**Total Tasks:** 76 tracked sub-tasks across 6 phases (37 completed, 39 upcoming)
-**Test Suite:** 447 unit tests passing across 19 test files (93.8% line coverage)
-**Estimated Effort Remaining:** 3 weeks (1 developer)
-**Last Updated:** 2026-11-11
+**Total Tasks:** 156 tracked sub-tasks across 6 phases (77 completed, 79 upcoming — re-counted 2026-11-17)
+**Test Suite:** 773 unit tests passing across 59 test files (92.95% line coverage, 82.9% branch coverage — verified 2026-11-17)
+**Estimated Effort Remaining:** 4–5 weeks (1 developer) — Phase 4, E2E/CI and Phase 6 are still open
+**Last Updated:** 2026-11-17
