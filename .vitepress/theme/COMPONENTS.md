@@ -42,6 +42,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<ReadingTime>`](#readingtime)                   | [`useReadingTime.ts`](./composables/useReadingTime.ts)           | `ReadingTime.spec.ts`          | Top-of-page reading-time estimator pill based on words / 200wpm                    |
 | [`<DifficultyFilter>`](#difficultyfilter)         | [`useDifficultyFilter.ts`](./composables/useDifficultyFilter.ts) | `DifficultyFilter.spec.ts`     | Sidebar difficulty toggle (All, Beginner, Intermediate, Advanced) with item filter |
 | [`<SearchSynonyms>`](#searchsynonyms)             | [`useSearch.ts`](./composables/useSearch.ts)                     | `SearchSynonyms.spec.ts`       | Sidebar search-tips panel with synonym groups and query highlighting               |
+| [`<CodeCopyButton>`](#codecopybutton)             | [`useCodeCopy.ts`](./composables/useCodeCopy.ts)                 | `CodeCopyButton.spec.ts`       | Accessible copy button injected into js/ts/py/go code blocks with live status      |
 
 ---
 
@@ -595,6 +596,31 @@ A compact, collapsible sidebar panel that surfaces the synonym dictionary poweri
 The dictionary lives in [`useSearch.ts`](./composables/useSearch.ts) as the frozen `SEARCH_SYNONYM_GROUPS` map (`"consistent hashing"` → `"consistent hash ring"`, `"consistent hash"`, …). Two self-contained functions — `processSearchTerm` and `tokenizeWithSynonyms` — are passed to `themeConfig.search.options.miniSearch` in [`config.ts`](../config.ts). MiniSearch applies them at both index time and query time, so either spelling retrieves the same pages. They are generated from the dictionary so `Function.prototype.toString()` serialization (used by VitePress for the client bundle) keeps working — a plain closure would not.
 
 Highlight colors come from `--vp-local-search-highlight-bg` / `--vp-local-search-highlight-text` in [`custom.css`](./custom.css), plus `.VPLocalSearchBox mark` polish. Unit tests live in `SearchSynonyms.spec.ts` and `useSearch.spec.ts` (the latter includes a `toString()` → `new Function` serialization round-trip test).
+
+---
+
+### `<CodeCopyButton>`
+
+An accessible copy button injected at build time into `js` / `ts` / `py` / `go` code blocks (Task 3.1.7). VitePress already adds a bare `<button class="copy">` to every fence, but it is hover-only and has no accessible name or announcement. For the target languages the `markdown.config` hook in [`config.ts`](../config.ts) replaces that bare button with this component; all other languages keep VitePress's built-in button as-is.
+
+#### Props
+
+| Prop        | Type      | Default      | Description                                                 |
+| :---------- | :-------- | :----------- | :---------------------------------------------------------- |
+| `code`      | `string`  | _(Required)_ | Raw source injected from the fence by the markdown-it hook. |
+| `lang`      | `string`  | `""`         | Fence language, used only in the accessible label.          |
+| `showLabel` | `boolean` | `true`       | Show a text label next to the icon (icon-only on mobile).   |
+
+#### Example
+
+```html
+<!-- Injected automatically into js/ts/py/go fences — no author action needed. -->
+<CodeCopyButton code="const answer = 42;" lang="js" />
+```
+
+#### Behavior
+
+`useCodeCopy.ts` exposes the frozen `COPYABLE_LANGUAGES` set, fence-info parsing (`extractCodeLanguage` handles `js{1,3}` and `ts title="…"`), the markup injector (`injectCodeCopyButton`), and a 3-state copy machine using `navigator.clipboard` with a hidden-textarea fallback. Feedback lasts 1800 ms and is announced through an `aria-live="polite"` region linked by `aria-describedby`; the status ID uses Vue 3.5 `useId()` so SSR and hydration agree. Reduced-motion and print styles are honored. Tests live in `CodeCopyButton.spec.ts` and `useCodeCopy.spec.ts`.
 
 ---
 

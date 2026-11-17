@@ -22,6 +22,7 @@ import PageCompletion from "./components/PageCompletion.vue";
 import Flashcards from "./components/Flashcards.vue";
 import DifficultyFilter from "./components/DifficultyFilter.vue";
 import SearchSynonyms from "./components/SearchSynonyms.vue";
+import CodeCopyButton from "./components/CodeCopyButton.vue";
 import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
 import LoadBalancer from "./components/viz/LoadBalancer.vue";
 import RateLimiter from "./components/viz/RateLimiter.vue";
@@ -80,6 +81,7 @@ export default {
     app.component("ReadingTime", ReadingTime);
     app.component("DifficultyFilter", DifficultyFilter);
     app.component("SearchSynonyms", SearchSynonyms);
+    app.component("CodeCopyButton", CodeCopyButton);
     app.component("Flashcards", Flashcards);
     app.component("FlashcardReview", Flashcards);
     app.component("TimelineStep", TimelineStep);

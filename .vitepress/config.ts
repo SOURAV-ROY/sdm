@@ -7,6 +7,10 @@ import {
   processSearchTerm,
   tokenizeWithSynonyms,
 } from "./theme/composables/useSearch";
+import {
+  extractCodeLanguage,
+  injectCodeCopyButton,
+} from "./theme/composables/useCodeCopy";
 
 function toDisplayName(dirName: string): string {
   return dirName
@@ -177,6 +181,20 @@ export default withMermaid(
     markdown: {
       config: (md) => {
         md.use(mathjax3);
+
+        // Task 3.1.7 — upgrade VitePress' bare, hover-only copy button to an
+        // accessible <CodeCopyButton> for js/ts/py/go code blocks. This hook
+        // runs after VitePress' preWrapperPlugin, so the default fence rule
+        // already produced the language wrapper + built-in button.
+        const defaultFence = md.renderer.rules.fence;
+        if (defaultFence) {
+          md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+            const html = defaultFence(tokens, idx, options, env, self);
+            const token = tokens[idx];
+            const lang = extractCodeLanguage(token.info);
+            return injectCodeCopyButton(html, token.content, lang);
+          };
+        }
       },
     },
     themeConfig: {
