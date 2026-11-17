@@ -180,3 +180,6 @@ This software architecture breaks down massive monolithic applications into much
   - _System Design Interview_ by Alex Xu.
 - **Courses**:
   - _Grokking the System Design Interview_.
+
+<!-- This page opts out of prev/next, which hides VitePress' doc footer. Place the edit link explicitly. -->
+<SuggestEdit />

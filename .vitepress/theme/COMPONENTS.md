@@ -43,6 +43,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<DifficultyFilter>`](#difficultyfilter)         | [`useDifficultyFilter.ts`](./composables/useDifficultyFilter.ts) | `DifficultyFilter.spec.ts`     | Sidebar difficulty toggle (All, Beginner, Intermediate, Advanced) with item filter |
 | [`<SearchSynonyms>`](#searchsynonyms)             | [`useSearch.ts`](./composables/useSearch.ts)                     | `SearchSynonyms.spec.ts`       | Sidebar search-tips panel with synonym groups and query highlighting               |
 | [`<CodeCopyButton>`](#codecopybutton)             | [`useCodeCopy.ts`](./composables/useCodeCopy.ts)                 | `CodeCopyButton.spec.ts`       | Accessible copy button injected into js/ts/py/go code blocks with live status      |
+| [`<SuggestEdit>`](#suggestedit)                   | [`useSuggestEdit.ts`](./composables/useSuggestEdit.ts)           | `SuggestEdit.spec.ts`          | Footer link that deep-links to the page source on GitHub for quick edits           |
 
 ---
 
@@ -621,6 +622,33 @@ An accessible copy button injected at build time into `js` / `ts` / `py` / `go` 
 #### Behavior
 
 `useCodeCopy.ts` exposes the frozen `COPYABLE_LANGUAGES` set, fence-info parsing (`extractCodeLanguage` handles `js{1,3}` and `ts title="…"`), the markup injector (`injectCodeCopyButton`), and a 3-state copy machine using `navigator.clipboard` with a hidden-textarea fallback. Feedback lasts 1800 ms and is announced through an `aria-live="polite"` region linked by `aria-describedby`; the status ID uses Vue 3.5 `useId()` so SSR and hydration agree. Reduced-motion and print styles are honored. Tests live in `CodeCopyButton.spec.ts` and `useCodeCopy.spec.ts`.
+
+---
+
+### `<SuggestEdit>`
+
+A "Suggest an edit" link mounted globally at `doc-footer-before` on every documentation page (Task 3.1.8). It deep-links to the exact Markdown source on GitHub (`https://github.com/SOURAV-ROY/sdm/edit/sourav/<page.filePath>`), using VitePress's `page.filePath` so the URL always matches the real file — including nested case-study READMEs. No per-page frontmatter or Markdown edits are needed.
+
+#### Props
+
+| Prop     | Type     | Default           | Description                                          |
+| :------- | :------- | :---------------- | :--------------------------------------------------- |
+| `path`   | `string` | `""`              | Override the source path (tests / manual placement). |
+| `repo`   | `string` | `SOURAV-ROY/sdm`  | GitHub `owner/repo` to edit.                         |
+| `branch` | `string` | `sourav`          | Branch to edit (the deployed docs branch).           |
+| `label`  | `string` | `Suggest an edit` | Visible link text.                                   |
+
+#### Example
+
+```html
+<!-- Automatically mounted at doc-footer-before; can also be placed manually. -->
+<SuggestEdit />
+<SuggestEdit repo="owner/fork" branch="main" label="Improve this page" />
+```
+
+#### Behavior
+
+`useSuggestEdit.ts` keeps the repo/branch as exported constants (`GITHUB_REPO`, `GITHUB_EDIT_BRANCH`) and exposes pure, testable helpers: `normalizeSourcePath`, `encodeSourcePath` (per-segment encoding, slashes preserved), `buildGitHubEditUrl`, and `buildSuggestEditInfo`. The component guards `useData()` in a try/catch so it can be mounted outside a VitePress app (Vitest, SSR). Two pages with `prev: false, next: false` hide VitePress's doc footer entirely, so they include `<SuggestEdit />` explicitly. Tests live in `SuggestEdit.spec.ts` and `useSuggestEdit.spec.ts`.
 
 ---
 
