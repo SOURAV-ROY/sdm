@@ -652,6 +652,16 @@ A "Suggest an edit" link mounted globally at `doc-footer-before` on every docume
 
 ---
 
+## 🖨️ Print Styles
+
+VitePress 1.6 ships no print stylesheet, so the site's print layout is defined in [`custom.css`](./custom.css) between the `/* PRINT-STYLES:START */` and `/* PRINT-STYLES:END */` markers (Task 3.1.9). The block is generated from [`usePrintStyle.ts`](./composables/usePrintStyle.ts) — the single source of truth for the selector manifests (`PRINT_HIDE_SELECTORS`, `PRINT_PADDING_RESET_SELECTORS`, `PRINT_CONTENT_SELECTORS`, `PRINT_SOLID_TEXT_SELECTORS`) and `buildPrintCss()`.
+
+It hides the nav, both sidebar variants, the footer, aside/TOC and every floating widget (progress bar, progress tracker, particles, difficulty filter, search tips, completion card, copy buttons); removes the padding reserved for the fixed nav; widens `.VPDoc` content to the full page; forces a neutral white/black palette; makes gradient text solid so it stays visible; neutralizes dark table headers, callouts and code blocks to transparent/black so they stay legible and ink-light; strips motion/effects; keeps diagrams inside the printable area; prints external link targets; and avoids orphaned headings or split code blocks.
+
+A **CSS sync-guard test** in `usePrintStyle.spec.ts` reads `custom.css` and asserts the marked block matches `buildPrintCss()` verbatim, so the manifest and the shipped CSS can never drift. Since happy-dom cannot emulate `@media print`, testing the pure generator plus this sync guard is the reliable way to verify print behavior here.
+
+---
+
 ## 💻 Local Development & Tooling
 
 To ensure smooth authoring and verification of documentation:
