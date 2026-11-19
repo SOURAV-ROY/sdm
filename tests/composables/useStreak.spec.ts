@@ -220,7 +220,9 @@ describe("useStreak (reactive store)", () => {
 
     store.enable(); // opting in records today immediately
     expect(store.count.value).toBe(1);
-    expect(store.recordToday(new Date(2026, 10, 19))).toBe(0); // same day
+    // Use a dynamic "today" so this stays correct across day rollovers.
+    const today = new Date();
+    expect(store.recordToday(today)).toBe(0); // same day
   });
 
   it("records the visit on mount when already enabled", () => {

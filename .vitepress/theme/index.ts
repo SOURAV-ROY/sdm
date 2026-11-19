@@ -29,6 +29,8 @@ import XPBadge from "./components/XPBadge.vue";
 import StreakBadge from "./components/StreakBadge.vue";
 import AchievementBadge from "./components/AchievementBadge.vue";
 import ProfilePage from "./components/ProfilePage.vue";
+import ContributionHeatmap from "./components/ContributionHeatmap.vue";
+import LeaderboardPanel from "./components/LeaderboardPanel.vue";
 import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
 import LoadBalancer from "./components/viz/LoadBalancer.vue";
 import RateLimiter from "./components/viz/RateLimiter.vue";
@@ -100,6 +102,8 @@ export default {
     app.component("StreakBadge", StreakBadge);
     app.component("AchievementBadge", AchievementBadge);
     app.component("ProfilePage", ProfilePage);
+    app.component("ContributionHeatmap", ContributionHeatmap);
+    app.component("LeaderboardPanel", LeaderboardPanel);
     app.component("Flashcards", Flashcards);
     app.component("FlashcardReview", Flashcards);
     app.component("TimelineStep", TimelineStep);

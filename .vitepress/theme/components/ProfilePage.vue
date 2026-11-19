@@ -156,6 +156,14 @@ onMounted(refresh);
       </button>
     </section>
 
+    <section class="sdm-profile__section">
+      <ContributionHeatmap />
+    </section>
+
+    <section class="sdm-profile__section">
+      <LeaderboardPanel />
+    </section>
+
     <section
       class="sdm-profile__section"
       aria-labelledby="profile-export-title"

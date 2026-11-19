@@ -74,9 +74,18 @@ afterEach(() => {
   localStorage.clear();
 });
 
+// The heatmap/leaderboard are separately tested child components; stub them
+// here so PageProfile tests stay isolated and warning-free.
+const stubs = {
+  ContributionHeatmap: { template: '<div class="sdm-heatmap" />' },
+  LeaderboardPanel: { template: '<div class="sdm-leaderboard" />' },
+};
+function mountProfile() {
+  return mount(ProfilePage, { global: { stubs } });
+}
 describe("<ProfilePage /> Component (Task 3.2.4)", () => {
   it("renders the four sections with no data", () => {
-    wrapper = mount(ProfilePage);
+    wrapper = mountProfile();
     expect(wrapper.text()).toContain("Summary");
     expect(wrapper.text()).toContain("Badges");
     expect(wrapper.text()).toContain("Recent activity");
@@ -84,14 +93,14 @@ describe("<ProfilePage /> Component (Task 3.2.4)", () => {
   });
 
   it("shows zero stats and an empty-activity hint when nothing is stored", () => {
-    wrapper = mount(ProfilePage);
+    wrapper = mountProfile();
     expect(wrapper.text()).toContain("0");
     expect(wrapper.find(".sdm-profile__empty").exists()).toBe(true);
   });
 
   it("renders the aggregated summary from localStorage", () => {
     seedAll();
-    wrapper = mount(ProfilePage);
+    wrapper = mountProfile();
     const stats = wrapper.findAll(".sdm-profile__stat").map((n) => n.text());
     expect(stats.some((s) => s.includes("60") && s.includes("Total XP"))).toBe(
       true
@@ -103,7 +112,7 @@ describe("<ProfilePage /> Component (Task 3.2.4)", () => {
 
   it("lists all five badges with unlocked/locked states", () => {
     seedAll();
-    wrapper = mount(ProfilePage);
+    wrapper = mountProfile();
     const items = wrapper.findAll(".sdm-profile__badge");
     expect(items).toHaveLength(5);
     expect(wrapper.findAll(".sdm-profile__badge.is-unlocked")).toHaveLength(1);
@@ -113,7 +122,7 @@ describe("<ProfilePage /> Component (Task 3.2.4)", () => {
 
   it("shows recent activity entries sorted and labelled", () => {
     seedAll();
-    wrapper = mount(ProfilePage);
+    wrapper = mountProfile();
     const events = wrapper.findAll(".sdm-profile__event");
     expect(events.length).toBeGreaterThan(0);
     expect(events[0].text()).toMatch(/Page|Quiz|Badge|Visualizer|Visit/);
@@ -136,7 +145,7 @@ describe("<ProfilePage /> Component (Task 3.2.4)", () => {
       XP_STORAGE_KEY,
       JSON.stringify({ total: 120, awards })
     );
-    wrapper = mount(ProfilePage);
+    wrapper = mountProfile();
     expect(wrapper.findAll(".sdm-profile__event")).toHaveLength(8);
 
     const more = wrapper.find(".sdm-profile__more");
@@ -161,7 +170,7 @@ describe("<ProfilePage /> Component (Task 3.2.4)", () => {
       .spyOn(HTMLAnchorElement.prototype, "click")
       .mockImplementation(() => {});
 
-    wrapper = mount(ProfilePage);
+    wrapper = mountProfile();
     return wrapper
       .find(".sdm-profile__export")
       .trigger("click")
@@ -176,13 +185,13 @@ describe("<ProfilePage /> Component (Task 3.2.4)", () => {
   });
 
   it("uses an accessible live status region for export feedback", () => {
-    wrapper = mount(ProfilePage);
+    wrapper = mountProfile();
     const status = wrapper.find(".sdm-profile__status");
     expect(status.attributes("role")).toBe("status");
     expect(status.attributes("aria-live")).toBe("polite");
   });
 
   it("mounts without a VitePress app context", () => {
-    expect(() => mount(ProfilePage)).not.toThrow();
+    expect(() => mountProfile()).not.toThrow();
   });
 });

@@ -49,6 +49,8 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<StreakBadge>`](#streakbadge)                   | [`useStreak.ts`](./composables/useStreak.ts)                       | `StreakBadge.spec.ts`          | Opt-in daily-visit streak badge with best tracking; resets after a missed day      |
 | [`<AchievementBadge>`](#achievementbadge)         | [`useAchievements.ts`](./composables/useAchievements.ts)           | `AchievementBadge.spec.ts`     | Opt-in achievement panel: 5 badges derived from XP, quizzes, progress, vizzes      |
 | [`<ProfilePage>`](#profilepage)                   | [`useProfile.ts`](./composables/useProfile.ts)                     | `ProfilePage.spec.ts`          | Local-only /profile page: XP, badges, recent activity, JSON export                 |
+| [`<ContributionHeatmap>`](#contributionheatmap)   | [`useHeatmap.ts`](./composables/useHeatmap.ts)                     | `ContributionHeatmap.spec.ts`  | Opt-in 90-day local contribution heatmap from stored activity                      |
+| [`<LeaderboardPanel>`](#leaderboardpanel)         | [`useLeaderboard.ts`](./composables/useLeaderboard.ts)             | `LeaderboardPanel.spec.ts`     | Opt-in local-only rank ladder; cookie flag, XP-derived tiers                       |
 
 ---
 
@@ -755,6 +757,36 @@ A local-only profile page at **`/profile`** (Task 3.2.4). Route shell is [`profi
 #### Behavior
 
 [`useProfile.ts`](./composables/useProfile.ts) aggregates the stores already in localStorage — `readXpState()`, `readStreakState()`, `readAchievementsState()`, `readQuizStorage()`, `sdm:progress`, and `sdm:completed:*` keys — via pure helpers (`buildActivity`, `buildProfileData`, `buildExportPayload`) that merge timestamped records into a newest-first feed (capped at 30, de-duplicated across progress/page-completion mirrors) and build a versioned JSON payload. `exportJson()` uses `Blob` + `URL.createObjectURL` + a temporary anchor in a click handler, with SSR guards. The page is content, so it is **not** print-hidden (only its export controls are hidden in `@media print`). Tests: `useProfile.spec.ts` (14) and `ProfilePage.spec.ts` (9).
+
+---
+
+### `<ContributionHeatmap>`
+
+An optional GitHub-style 90-day activity heatmap (Task 3.2.5), rendered as a section inside the profile page. **Off by default** (`sdm:heatmap:enabled`); enabling reads _all_ raw activity timestamps from the existing local stores (XP awards, achievement unlocks, quiz completions, page completions, last visit) — unlike the 30-event `buildActivity` feed, nothing is capped. Renders a 90-cell grid with intensity levels 0–4, per-day tooltips, totals / active days / longest run, and an accessible `role="img"` label.
+
+```html
+<!-- Embedded in profile.md under <ClientOnly>; globally registered. -->
+<ContributionHeatmap />
+```
+
+#### Behavior
+
+[`useHeatmap.ts`](./composables/useHeatmap.ts) exposes pure `buildDayKeys(todayKey, days)` (DST-safe calendar-day arithmetic), `intensityFor(count)`, `buildHeatmap(timestamps, todayKey, days)` and `readRawActivityTimestamps()`. Dates are injected into the pure helpers so tests never fake the clock. The store is SSR-safe, independently opt-in, and emits `sdm:heatmap-changed` on enable. Tests: `useHeatmap.spec.ts` (20) and `ContributionHeatmap.spec.ts` (8).
+
+---
+
+### `<LeaderboardPanel>`
+
+A **local-only** rank ladder (Task 3.2.6), disabled by default and opt-in via cookie. There is no server and no multi-profile system here, so a global/competitive board is impossible — instead this honestly shows this browser's own XP-derived tier (Novice → Learner → Explorer → Scholar → Master), the current tier highlighted, an accessible progress bar to the next tier, and local bests (streak / badges). The panel explicitly states "local-only, no global ranking" and never invents competitors.
+
+```html
+<!-- Embedded in profile.md under <ClientOnly>; globally registered. -->
+<LeaderboardPanel />
+```
+
+#### Behavior
+
+[`useLeaderboard.ts`](./composables/useLeaderboard.ts) exposes the frozen `RANK_TIERS` catalog, pure `resolveRank(xp)` (boundaries, progress, top-tier handling), cookie helpers (`readLeaderboardCookie` / `writeLeaderboardCookie`, SSR-guarded), and the reactive `useLeaderboard()` store. Opt-in is off by default: `sdm:leaderboard:enabled` in localStorage is the source of truth, mirrored to a dependency-free `sdm_leaderboard=1` cookie (`Max-Age` 1 year, `SameSite=Lax`) to honor the "via cookie" wording — nothing is sent to any server, and a stale cookie cannot override an explicit localStorage `false`. Emits `sdm:leaderboard-changed` on enable. Tests: `useLeaderboard.spec.ts` (22) and `LeaderboardPanel.spec.ts` (8).
 
 ---
 
