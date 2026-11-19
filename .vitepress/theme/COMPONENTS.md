@@ -46,6 +46,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<SuggestEdit>`](#suggestedit)                   | [`useSuggestEdit.ts`](./composables/useSuggestEdit.ts)             | `SuggestEdit.spec.ts`          | Footer link that deep-links to the page source on GitHub for quick edits           |
 | [`<ShortcutsHelp>`](#shortcutshelp)               | [`useKeyboardShortcuts.ts`](./composables/useKeyboardShortcuts.ts) | `ShortcutsHelp.spec.ts`        | Global g-h/g-s/? keyboard shortcuts with an accessible help dialog                 |
 | [`<XPBadge>`](#xpbadge)                           | [`useXp.ts`](./composables/useXp.ts)                               | `XPBadge.spec.ts`              | Opt-in XP badge: 10/page, 25/quiz pass, 50/viz; once per item, local-only          |
+| [`<StreakBadge>`](#streakbadge)                   | [`useStreak.ts`](./composables/useStreak.ts)                       | `StreakBadge.spec.ts`          | Opt-in daily-visit streak badge with best tracking; resets after a missed day      |
 
 ---
 
@@ -693,6 +694,21 @@ A small floating badge mounted at `layout-bottom` for the opt-in XP system (Task
 #### Behavior
 
 [`useXp.ts`](./composables/useXp.ts) exposes frozen `XP_AWARDS`, pure helpers (`makeAwardId`, `normalizeXpState`, `applyXpAward`, `vizIdFromEventTarget`), dispatch helpers (`dispatchQuizPassed`, `dispatchVizCompleted`), and the reactive `useXp()` store. It listens to existing app signals rather than reimplementing tracking: `sdm:completion-changed` (page read), a new `sdm:quiz-passed` event dispatched from `<Quiz>` on a passing score, and a new `sdm:viz-completed` event plus a delegated `[data-viz]` interaction listener (all 11 visualizers carry `data-viz`). Every award emits `sdm:xp-changed`, which the badge shows as a gentle `+XP` live-region toast (reduced-motion aware). The badge is added to `PRINT_HIDE_SELECTORS` so it never appears on paper. Tests: `useXp.spec.ts` (32) and `XPBadge.spec.ts` (9), plus a `Quiz.spec.ts` case for the new event.
+
+---
+
+### `<StreakBadge>`
+
+A small floating badge (stacked above the XP badge on the left) for the opt-in daily-visit streak (Task 3.2.2). Like XP, tracking is **off by default** (`sdm:streak:enabled`); opting in records today's visit immediately. Visiting on consecutive local days grows the streak; a missed day resets it to 1 while the historical `best` is preserved. Re-visiting on the same day is a no-op (idempotent).
+
+```html
+<!-- Mounted globally at layout-bottom; no author action needed. -->
+<StreakBadge />
+```
+
+#### Behavior
+
+[`useStreak.ts`](./composables/useStreak.ts) keeps all logic pure and injectable: `getLocalDayKey`, `previousDayKey` (DST-safe calendar-day arithmetic, local `YYYY-MM-DD` keys — consistent with `useFlashcards`), `isValidDayKey`, `normalizeStreakState`, and `recordVisit(state, todayKey)` which returns a NEW state and never mutates the input. The reactive `useStreak()` store hydrates `sdm:streak` + the opt-in flag lazily, records the daily visit on mount (and on enable), and emits `sdm:streak-changed` for a live-region toast. Tests inject explicit day keys rather than faking the clock. The badge is added to `PRINT_HIDE_SELECTORS` (committed print CSS regenerated, sync guard green). Tests: `useStreak.spec.ts` (28) and `StreakBadge.spec.ts` (9).
 
 ---
 
