@@ -28,6 +28,7 @@ import ShortcutsHelp from "./components/ShortcutsHelp.vue";
 import XPBadge from "./components/XPBadge.vue";
 import StreakBadge from "./components/StreakBadge.vue";
 import AchievementBadge from "./components/AchievementBadge.vue";
+import ProfilePage from "./components/ProfilePage.vue";
 import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
 import LoadBalancer from "./components/viz/LoadBalancer.vue";
 import RateLimiter from "./components/viz/RateLimiter.vue";
@@ -98,6 +99,7 @@ export default {
     app.component("XPBadge", XPBadge);
     app.component("StreakBadge", StreakBadge);
     app.component("AchievementBadge", AchievementBadge);
+    app.component("ProfilePage", ProfilePage);
     app.component("Flashcards", Flashcards);
     app.component("FlashcardReview", Flashcards);
     app.component("TimelineStep", TimelineStep);

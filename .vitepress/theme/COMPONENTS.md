@@ -48,6 +48,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<XPBadge>`](#xpbadge)                           | [`useXp.ts`](./composables/useXp.ts)                               | `XPBadge.spec.ts`              | Opt-in XP badge: 10/page, 25/quiz pass, 50/viz; once per item, local-only          |
 | [`<StreakBadge>`](#streakbadge)                   | [`useStreak.ts`](./composables/useStreak.ts)                       | `StreakBadge.spec.ts`          | Opt-in daily-visit streak badge with best tracking; resets after a missed day      |
 | [`<AchievementBadge>`](#achievementbadge)         | [`useAchievements.ts`](./composables/useAchievements.ts)           | `AchievementBadge.spec.ts`     | Opt-in achievement panel: 5 badges derived from XP, quizzes, progress, vizzes      |
+| [`<ProfilePage>`](#profilepage)                   | [`useProfile.ts`](./composables/useProfile.ts)                     | `ProfilePage.spec.ts`          | Local-only /profile page: XP, badges, recent activity, JSON export                 |
 
 ---
 
@@ -735,6 +736,25 @@ A small floating badge (stacked above the streak badge on the left) that opens a
 #### Behavior
 
 [`useAchievements.ts`](./composables/useAchievements.ts) exposes the frozen `ACHIEVEMENT_DEFINITIONS` catalog, pure helpers (`normalizeAchievementsState`, `moduleFromPagePath`, `countCategories`, `evaluateAchievements`), read/write helpers, and the reactive `useAchievements()` store. It re-evaluates on `sdm:xp-changed`, `sdm:completion-changed`, `sdm:quiz-passed` and viz interactions, and emits `sdm:achievements-changed` when new badges unlock (shown as a live-region toast). "Completionist" is necessarily a heuristic: the project ships no static module manifest, so a module is considered complete when every distinct page seen in that module's XP awards is also present in `sdm:progress.completed`. The badge is added to `PRINT_HIDE_SELECTORS` (committed print CSS regenerated, sync guard green). Tests: `useAchievements.spec.ts` (29) and `AchievementBadge.spec.ts` (10).
+
+---
+
+### `<ProfilePage>`
+
+A local-only profile page at **`/profile`** (Task 3.2.4). Route shell is [`profile.md`](../../profile.md) (`layout: page`, wrapped in `<ClientOnly>` because the data is read from localStorage and a static SSG render would otherwise cause a hydration mismatch). Shows six summary stats (XP, streak/best, badges, quizzes passed, pages completed, viz interactions), all five achievement badges with unlock dates, a merged recent-activity feed, and a JSON export. A "Profile" nav link is in `.vitepress/config.ts`.
+
+#### Example
+
+```md
+<!-- profile.md -->
+<ClientOnly>
+  <ProfilePage />
+</ClientOnly>
+```
+
+#### Behavior
+
+[`useProfile.ts`](./composables/useProfile.ts) aggregates the stores already in localStorage — `readXpState()`, `readStreakState()`, `readAchievementsState()`, `readQuizStorage()`, `sdm:progress`, and `sdm:completed:*` keys — via pure helpers (`buildActivity`, `buildProfileData`, `buildExportPayload`) that merge timestamped records into a newest-first feed (capped at 30, de-duplicated across progress/page-completion mirrors) and build a versioned JSON payload. `exportJson()` uses `Blob` + `URL.createObjectURL` + a temporary anchor in a click handler, with SSR guards. The page is content, so it is **not** print-hidden (only its export controls are hidden in `@media print`). Tests: `useProfile.spec.ts` (14) and `ProfilePage.spec.ts` (9).
 
 ---
 

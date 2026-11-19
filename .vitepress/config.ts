@@ -203,6 +203,7 @@ export default withMermaid(
         { text: "Home", link: "/" },
         { text: "Docs", items: getDocsNavItems() },
         { text: "Roadmap", link: "/roadmap" },
+        { text: "Profile", link: "/profile" },
       ],
       sidebar: getSidebar(),
       socialLinks: [
