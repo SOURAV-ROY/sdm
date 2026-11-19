@@ -45,6 +45,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<CodeCopyButton>`](#codecopybutton)             | [`useCodeCopy.ts`](./composables/useCodeCopy.ts)                   | `CodeCopyButton.spec.ts`       | Accessible copy button injected into js/ts/py/go code blocks with live status      |
 | [`<SuggestEdit>`](#suggestedit)                   | [`useSuggestEdit.ts`](./composables/useSuggestEdit.ts)             | `SuggestEdit.spec.ts`          | Footer link that deep-links to the page source on GitHub for quick edits           |
 | [`<ShortcutsHelp>`](#shortcutshelp)               | [`useKeyboardShortcuts.ts`](./composables/useKeyboardShortcuts.ts) | `ShortcutsHelp.spec.ts`        | Global g-h/g-s/? keyboard shortcuts with an accessible help dialog                 |
+| [`<XPBadge>`](#xpbadge)                           | [`useXp.ts`](./composables/useXp.ts)                               | `XPBadge.spec.ts`              | Opt-in XP badge: 10/page, 25/quiz pass, 50/viz; once per item, local-only          |
 
 ---
 
@@ -675,6 +676,23 @@ Global keyboard shortcuts mounted at `layout-bottom` (Task 3.1.10): **`g h`** na
 <!-- Mounted globally at layout-bottom; no author action needed. -->
 <ShortcutsHelp />
 ```
+
+---
+
+### `<XPBadge>`
+
+A small floating badge mounted at `layout-bottom` for the opt-in XP system (Task 3.2.1). XP is **off by default** — visitors click "Enable XP" to join; turning it off keeps earned XP. Awards: **10 XP** per page read (completion), **25 XP** per quiz passed, **50 XP** per visualizer interaction. Each item is rewarded **once** (keyed `page:<path>`, `quiz:<id>`, `viz:<id>`), so XP cannot be farmed by re-reading or re-submitting. All state is local (`sdm:xp` + `sdm:xp:enabled`) — no server or leaderboard.
+
+#### Example
+
+```html
+<!-- Mounted globally at layout-bottom; no author action needed. -->
+<XPBadge />
+```
+
+#### Behavior
+
+[`useXp.ts`](./composables/useXp.ts) exposes frozen `XP_AWARDS`, pure helpers (`makeAwardId`, `normalizeXpState`, `applyXpAward`, `vizIdFromEventTarget`), dispatch helpers (`dispatchQuizPassed`, `dispatchVizCompleted`), and the reactive `useXp()` store. It listens to existing app signals rather than reimplementing tracking: `sdm:completion-changed` (page read), a new `sdm:quiz-passed` event dispatched from `<Quiz>` on a passing score, and a new `sdm:viz-completed` event plus a delegated `[data-viz]` interaction listener (all 11 visualizers carry `data-viz`). Every award emits `sdm:xp-changed`, which the badge shows as a gentle `+XP` live-region toast (reduced-motion aware). The badge is added to `PRINT_HIDE_SELECTORS` so it never appears on paper. Tests: `useXp.spec.ts` (32) and `XPBadge.spec.ts` (9), plus a `Quiz.spec.ts` case for the new event.
 
 ---
 

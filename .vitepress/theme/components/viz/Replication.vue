@@ -1,6 +1,7 @@
 <template>
   <div
     class="replication-viz"
+    data-viz="replication"
     role="region"
     aria-label="Interactive Database Replication Simulator"
   >

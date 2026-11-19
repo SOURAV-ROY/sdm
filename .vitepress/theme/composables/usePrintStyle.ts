@@ -35,6 +35,7 @@ export const PRINT_HIDE_SELECTORS: readonly string[] = Object.freeze([
   ".VPDocFooter .prev-next",
   ".reading-progress-container",
   ".prog-tracker",
+  ".sdm-xp-badge",
   ".system-particles-container",
   ".sdm-difficulty-filter",
   ".sdm-search-synonyms",

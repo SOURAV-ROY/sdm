@@ -1,6 +1,7 @@
 <template>
   <div
     class="cache-sim-viz"
+    data-viz="cache-sim"
     role="region"
     aria-label="Interactive Cache Eviction Simulator"
   >

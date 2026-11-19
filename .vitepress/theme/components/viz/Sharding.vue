@@ -1,6 +1,7 @@
 <template>
   <div
     class="sharding-viz"
+    data-viz="sharding"
     role="region"
     aria-label="Interactive Database Sharding and Rebalancing Simulator"
   >

@@ -25,6 +25,7 @@ import SearchSynonyms from "./components/SearchSynonyms.vue";
 import CodeCopyButton from "./components/CodeCopyButton.vue";
 import SuggestEdit from "./components/SuggestEdit.vue";
 import ShortcutsHelp from "./components/ShortcutsHelp.vue";
+import XPBadge from "./components/XPBadge.vue";
 import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
 import LoadBalancer from "./components/viz/LoadBalancer.vue";
 import RateLimiter from "./components/viz/RateLimiter.vue";
@@ -64,7 +65,11 @@ export default {
   Layout() {
     return h(DefaultTheme.Layout, null, {
       "layout-top": () => h(ReadingProgressBar),
-      "layout-bottom": () => [h(SystemDesignParticles), h(ShortcutsHelp)],
+      "layout-bottom": () => [
+        h(SystemDesignParticles),
+        h(ShortcutsHelp),
+        h(XPBadge),
+      ],
       "sidebar-nav-before": () => [h(DifficultyFilter), h(SearchSynonyms)],
       "home-features-after": () => h(HomeContent),
       "doc-before": () => h(ReadingTime),
@@ -86,6 +91,7 @@ export default {
     app.component("CodeCopyButton", CodeCopyButton);
     app.component("SuggestEdit", SuggestEdit);
     app.component("ShortcutsHelp", ShortcutsHelp);
+    app.component("XPBadge", XPBadge);
     app.component("Flashcards", Flashcards);
     app.component("FlashcardReview", Flashcards);
     app.component("TimelineStep", TimelineStep);
