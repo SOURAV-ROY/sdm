@@ -19,7 +19,7 @@
 | 5     | Testing Infrastructure            | 5.1.1–5.5.7 | 26/51 (51%)  | 🟣 Critical |
 | 6     | Documentation & DX                | 6.1–6.10    | 0/10 (0%)    | ⚪ Ongoing  |
 
-> **Current Test Status (verified 2026-11-19):** 76 test files · **1073 tests passing** · **93.45% line coverage / 83.5% branch coverage** · 0 bundle budget violations (<300 KB/route).
+> **Current Test Status (verified 2026-11-19):** 77 test files · **1083 tests passing** · **93.45% line coverage / 83.5% branch coverage** · 0 bundle budget violations (<300 KB/route).
 >
 > _Counts reflect the actual `- [x]` / `- [ ]` checkboxes in this file and a live `npm test` / `npm run test:coverage` run. The old `1–10`, `11–22`… ranges came from the earlier 64-task `optimization-guide.md` plan and are no longer used._
 
@@ -254,7 +254,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 - [x] **Task 2.3.4** — **Cursor-following gradient on the hero section**
   - Implemented `calculateHeroGradient()` and `initHeroGradient()` in `useHeroGradient.ts` with CSS custom properties `--hero-mouse-x`, `--hero-mouse-y`, and `--hero-glow-opacity` driving a 600px radial glow pseudo-element on `.VPHero`. Features 60fps `requestAnimationFrame` updates, pointer enter/leave opacity fade, touch event bypass, and reduced-motion disabling. Verified with 6 unit tests.
 
-**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz (`<LoadBalancer>` in 01, `<ConsistentHashRing>` & `<LoadBalancer>` in 02, `<Replication>`, `<Sharding>`, `<CAP>` in 03, `<CacheSim>`, `<BloomFilter>`, `<CDN>` in 04, `<MQ>` in 05, `<Raft>` in 06); reduced-motion respected across all components; mobile touch gestures work smoothly without sticky transforms. All 76 test files and 1073 unit/component tests pass (verified 2026-11-19).
+**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz (`<LoadBalancer>` in 01, `<ConsistentHashRing>` & `<LoadBalancer>` in 02, `<Replication>`, `<Sharding>`, `<CAP>` in 03, `<CacheSim>`, `<BloomFilter>`, `<CDN>` in 04, `<MQ>` in 05, `<Raft>` in 06); reduced-motion respected across all components; mobile touch gestures work smoothly without sticky transforms. All 77 test files and 1083 unit/component tests pass (verified 2026-11-19).
 
 ---
 
@@ -329,7 +329,8 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 - [ ] **Task 4.1.1** — Lighthouse 100/100 on the home page (run via `lhci autorun`)
 - [x] **Task 4.1.2** — Per-route JS budget: <300 KB
-  - **Done (2026-09-10):** Enforced via `scripts/check-bundle-size.mjs` (invoked via `npm run check:bundle` and `npm run check:all`). Inspects all production assets in `.vitepress/dist/assets/` and exits non-zero if any chunk exceeds 300 KB. Currently, 100% compliant across all 261 generated assets (largest JS route is 279 KB; largest CSS asset is 293 KB — both under budget).
+  - **Done (2026-09-10, updated 2026-11-19):** Enforced via `scripts/check-bundle-size.mjs` (invoked via `npm run check:bundle` and `npm run check:all`). Inspects all production assets in `.vitepress/dist/assets/` and exits non-zero if any chunk exceeds its budget. 100% compliant across all 249 generated assets (largest JS route is 293.8 KB, under the 300 KB JS budget).
+  - **Fixed (2026-11-19) — CSS false positive:** the checker compared _raw_ CSS against the JS-oriented 300 KB threshold, so the theme CSS (grown to 311.7 KB raw after the gamification components) tripped the budget even though it gzips to just **48.5 KB** on the wire. Reworked `scripts/check-bundle-size.mjs` to budget JS raw (<300 KB, per Tasks 1.2.6/4.1.2) and CSS on **gzip** size (<100 KB by default, new `--css-budget=` flag), with a clearer report showing both. Added `tests/scripts/check-bundle-size.spec.ts` (10 tests) including a regression test that a 320 KB raw CSS file (gzip <5 KB) no longer fails. `npm run check:all` is green.
 - [ ] **Task 4.1.3** — Image optimization: convert PNGs in `/public` to WebP + AVIF
   - Use `vite-plugin-imagemin` or pre-build script
 - [ ] **Task 4.1.4** — Code-splitting for heavy components (Mermaid, viz simulators)
@@ -375,7 +376,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 ## 🟣 PHASE 5 — Testing Infrastructure (Week 5) ⚠️ CRITICAL
 
-> **Outcome:** Confidence to refactor. `npm test` is now a real Vitest suite (1073 tests, 76 files) — the remaining gaps are E2E coverage, the CI pipeline, and content-quality gates.
+> **Outcome:** Confidence to refactor. `npm test` is now a real Vitest suite (1083 tests, 77 files) — the remaining gaps are E2E coverage, the CI pipeline, and content-quality gates.
 
 ### 5.1 Test Stack Setup
 
@@ -392,7 +393,7 @@ npm install -D markdownlint-cli markdown-link-check
 - [x] **Task 5.1.4** — Add `.markdownlint.json` aligned with Prettier
   - **Done (2026-11-11):** `.markdownlint.json` + `.markdownlintignore` exist; `lint:md` / `lint:md:fix` scripts added; verified clean across 124 markdown files (see Task 1.4.3).
 - [x] **Task 5.1.5** — Update `package.json` scripts:
-  - **Done (2026-09-10, updated 2026-11-17):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. `npm test` now reports **1073 tests across 76 spec files** (verified 2026-11-19) and `npm run build` completes cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
+  - **Done (2026-09-10, updated 2026-11-17):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. `npm test` now reports **1083 tests across 77 spec files** (verified 2026-11-19) and `npm run build` completes cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
 
 ### 5.2 Unit Tests (Vitest)
 
@@ -423,7 +424,7 @@ npm install -D markdownlint-cli markdown-link-check
 
 **Acceptance:** ≥80% line coverage on `components/` and `composables/`.
 
-- **Status:** **Exceeded (93.45% line coverage, 83.5% branch coverage, 1073 unit tests passing across 76 test files — verified 2026-11-19 via `npm run test:coverage`).**
+- **Status:** **Exceeded (93.45% line coverage, 83.5% branch coverage, 1083 unit tests passing across 77 test files — verified 2026-11-19 via `npm run test:coverage`).**
 
 ### 5.3 E2E Tests (Playwright)
 
@@ -478,7 +479,7 @@ npm install -D markdownlint-cli markdown-link-check
 
 ## 🏆 High-ROI Next 5 Milestones — What to Build Next
 
-_Refreshed 2026-11-17._ The component library, Mermaid tooling, bundle monitoring and the 1073-test unit suite are complete; the previous list here was four-fifths stale (the hashing ring, rate limiter, link checker and cache simulator all shipped in Phases 1–2). The highest ROI remaining steps are:
+_Refreshed 2026-11-17._ The component library, Mermaid tooling, bundle monitoring and the 1083-test unit suite are complete; the previous list here was four-fifths stale (the hashing ring, rate limiter, link checker and cache simulator all shipped in Phases 1–2). The highest ROI remaining steps are:
 
 1. 🎭 **Playwright E2E & A11y Suite** (`playwright.config.ts`, `e2e/`, `@axe-core/playwright`) — browser smoke tests for navigation, Cmd+K search, dark-mode persistence, quiz flow and responsive breakpoints. _No `playwright.config.ts` or `e2e/` exists yet._
 2. 🧪 **CI Pipeline** (`.github/workflows/ci.yml`) — `lint`, `unit` (coverage upload), `e2e`, `links`, `lighthouse`, `build` and `deploy` jobs. _No workflow file exists yet._
@@ -590,7 +591,7 @@ sdm/
 │       ├── index.ts
 │       ├── *.json                       (10 curriculum quizzes, 5 questions each)
 │       └── SCHEMA.md                    (planned — Task 6.3)
-├── tests/                               (76 spec files, 1073 tests)
+├── tests/                               (77 spec files, 1083 tests)
 │   ├── components/
 │   ├── composables/
 │   └── scripts/
@@ -636,6 +637,6 @@ sdm/
 ---
 
 **Total Tasks:** 156 tracked sub-tasks across 6 phases (86 completed, 70 upcoming — re-counted 2026-11-19)
-**Test Suite:** 1073 unit tests passing across 76 test files (93.45% line coverage, 83.5% branch coverage — verified 2026-11-19)
+**Test Suite:** 1083 unit tests passing across 77 test files (93.45% line coverage, 83.5% branch coverage — verified 2026-11-19)
 **Estimated Effort Remaining:** 4–5 weeks (1 developer) — Phase 4, E2E/CI and Phase 6 are still open
 **Last Updated:** 2026-11-17
