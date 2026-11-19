@@ -18,29 +18,33 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 
 ## 🗂️ Component Matrix
 
-| Component                                         | Composable                                                       | Unit Test Spec                 | Primary Role                                                                       |
-| :------------------------------------------------ | :--------------------------------------------------------------- | :----------------------------- | :--------------------------------------------------------------------------------- |
-| [`<ConceptCard>`](#conceptcard)                   | [`useConceptCard.ts`](./composables/useConceptCard.ts)           | `ConceptCard.spec.ts`          | Glassmorphic card for key concepts, architecture pillars, and design patterns      |
-| [`<TradeOffTable>`](#tradeofftable)               | —                                                                | `TradeOffTable.spec.ts`        | Two-column decision comparison with expandable "Why?" reasoning                    |
-| [`<MathFormula>`](#mathformula)                   | —                                                                | `MathFormula.spec.ts`          | Zero-dependency inline/block LaTeX renderer with plain-English tooltips & copy     |
-| [`<EstimationCalculator>`](#estimationcalculator) | —                                                                | `EstimationCalculator.spec.ts` | Interactive capacity planning calculator for QPS, bandwidth, and storage           |
-| [`<Quiz>`](#quiz)                                 | [`useQuiz.ts`](./composables/useQuiz.ts)                         | `Quiz.spec.ts`                 | Single/multi/boolean questions with score history and explanations                 |
-| [`<CodePlayground>`](#codeplayground)             | —                                                                | `CodePlayground.spec.ts`       | In-browser JavaScript sandbox with console logging and algorithms presets          |
-| [`<ProgressTracker>`](#progresstracker)           | [`useProgress.ts`](./composables/useProgress.ts)                 | `ProgressTracker.spec.ts`      | Floating bottom-right progress ring and module completion drawer                   |
-| [`<TimelineStep>`](#timelinestep)                 | [`useTimelineStep.ts`](./composables/useTimelineStep.ts)         | `TimelineStep.spec.ts`         | 8-step interview framework stepper with scroll-spy navigation                      |
-| [`<RelatedConcepts>`](#relatedconcepts)           | [`useRelatedConcepts.ts`](./composables/useRelatedConcepts.ts)   | `RelatedConcepts.spec.ts`      | Cross-module navigation chip strip with hover preview cards                        |
-| [`<DifficultyBadge>`](#difficultybadge)           | [`useDifficulty.ts`](./composables/useDifficulty.ts)             | `DifficultyBadge.spec.ts`      | Color-coded chips (`beginner`, `intermediate`, `advanced`) with tooltips           |
-| [`<MermaidBlock>`](#mermaidblock)                 | [`useMermaidEnhance.ts`](./composables/useMermaidEnhance.ts)     | `MermaidBlock.spec.ts`         | Pan & zoom, raw code copying, and accessible plain-text view for Mermaid diagrams  |
-| [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                                | `MermaidToolbar.spec.ts`       | Action bar hosting zoom percentage, copy trigger, and text fallback switch         |
-| [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                           | `CAP.spec.ts`                  | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split   |
-| [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                         | `Raft.spec.ts`                 | Distributed consensus step-through, term counters, leader elections & quorum logs  |
-| [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                           | `CDN.spec.ts`                  | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency    |
-| [`<Sharding>`](#sharding)                         | [`useSharding.ts`](./composables/useSharding.ts)                 | `Sharding.spec.ts`             | 1024 hash-slot partitioning, scale-up/scale-down rebalancing, hotspot skew tester  |
-| [`<BloomFilter>`](#bloomfilter)                   | [`useBloomFilter.ts`](./composables/useBloomFilter.ts)           | `BloomFilter.spec.ts`          | Bit array simulator, FP probability meter, and Count-Min Sketch frequency compare  |
-| [`<PageCompletion>`](#pagecompletion)             | [`usePageCompletion.ts`](./composables/usePageCompletion.ts)     | `PageCompletion.spec.ts`       | End-of-page completion checkbox and auto-generated 5-question knowledge checks     |
-| [`<Flashcards>`](#flashcards)                     | [`useFlashcards.ts`](./composables/useFlashcards.ts)             | `Flashcards.spec.ts`           | 3D flip spaced-repetition flashcards using FSRS algorithm with daily review goal   |
-| [`<ReadingTime>`](#readingtime)                   | [`useReadingTime.ts`](./composables/useReadingTime.ts)           | `ReadingTime.spec.ts`          | Top-of-page reading-time estimator pill based on words / 200wpm                    |
-| [`<DifficultyFilter>`](#difficultyfilter)         | [`useDifficultyFilter.ts`](./composables/useDifficultyFilter.ts) | `DifficultyFilter.spec.ts`     | Sidebar difficulty toggle (All, Beginner, Intermediate, Advanced) with item filter |
+| Component                                         | Composable                                                         | Unit Test Spec                 | Primary Role                                                                       |
+| :------------------------------------------------ | :----------------------------------------------------------------- | :----------------------------- | :--------------------------------------------------------------------------------- |
+| [`<ConceptCard>`](#conceptcard)                   | [`useConceptCard.ts`](./composables/useConceptCard.ts)             | `ConceptCard.spec.ts`          | Glassmorphic card for key concepts, architecture pillars, and design patterns      |
+| [`<TradeOffTable>`](#tradeofftable)               | —                                                                  | `TradeOffTable.spec.ts`        | Two-column decision comparison with expandable "Why?" reasoning                    |
+| [`<MathFormula>`](#mathformula)                   | —                                                                  | `MathFormula.spec.ts`          | Zero-dependency inline/block LaTeX renderer with plain-English tooltips & copy     |
+| [`<EstimationCalculator>`](#estimationcalculator) | —                                                                  | `EstimationCalculator.spec.ts` | Interactive capacity planning calculator for QPS, bandwidth, and storage           |
+| [`<Quiz>`](#quiz)                                 | [`useQuiz.ts`](./composables/useQuiz.ts)                           | `Quiz.spec.ts`                 | Single/multi/boolean questions with score history and explanations                 |
+| [`<CodePlayground>`](#codeplayground)             | —                                                                  | `CodePlayground.spec.ts`       | In-browser JavaScript sandbox with console logging and algorithms presets          |
+| [`<ProgressTracker>`](#progresstracker)           | [`useProgress.ts`](./composables/useProgress.ts)                   | `ProgressTracker.spec.ts`      | Floating bottom-right progress ring and module completion drawer                   |
+| [`<TimelineStep>`](#timelinestep)                 | [`useTimelineStep.ts`](./composables/useTimelineStep.ts)           | `TimelineStep.spec.ts`         | 8-step interview framework stepper with scroll-spy navigation                      |
+| [`<RelatedConcepts>`](#relatedconcepts)           | [`useRelatedConcepts.ts`](./composables/useRelatedConcepts.ts)     | `RelatedConcepts.spec.ts`      | Cross-module navigation chip strip with hover preview cards                        |
+| [`<DifficultyBadge>`](#difficultybadge)           | [`useDifficulty.ts`](./composables/useDifficulty.ts)               | `DifficultyBadge.spec.ts`      | Color-coded chips (`beginner`, `intermediate`, `advanced`) with tooltips           |
+| [`<MermaidBlock>`](#mermaidblock)                 | [`useMermaidEnhance.ts`](./composables/useMermaidEnhance.ts)       | `MermaidBlock.spec.ts`         | Pan & zoom, raw code copying, and accessible plain-text view for Mermaid diagrams  |
+| [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                                  | `MermaidToolbar.spec.ts`       | Action bar hosting zoom percentage, copy trigger, and text fallback switch         |
+| [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                             | `CAP.spec.ts`                  | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split   |
+| [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                           | `Raft.spec.ts`                 | Distributed consensus step-through, term counters, leader elections & quorum logs  |
+| [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                             | `CDN.spec.ts`                  | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency    |
+| [`<Sharding>`](#sharding)                         | [`useSharding.ts`](./composables/useSharding.ts)                   | `Sharding.spec.ts`             | 1024 hash-slot partitioning, scale-up/scale-down rebalancing, hotspot skew tester  |
+| [`<BloomFilter>`](#bloomfilter)                   | [`useBloomFilter.ts`](./composables/useBloomFilter.ts)             | `BloomFilter.spec.ts`          | Bit array simulator, FP probability meter, and Count-Min Sketch frequency compare  |
+| [`<PageCompletion>`](#pagecompletion)             | [`usePageCompletion.ts`](./composables/usePageCompletion.ts)       | `PageCompletion.spec.ts`       | End-of-page completion checkbox and auto-generated 5-question knowledge checks     |
+| [`<Flashcards>`](#flashcards)                     | [`useFlashcards.ts`](./composables/useFlashcards.ts)               | `Flashcards.spec.ts`           | 3D flip spaced-repetition flashcards using FSRS algorithm with daily review goal   |
+| [`<ReadingTime>`](#readingtime)                   | [`useReadingTime.ts`](./composables/useReadingTime.ts)             | `ReadingTime.spec.ts`          | Top-of-page reading-time estimator pill based on words / 200wpm                    |
+| [`<DifficultyFilter>`](#difficultyfilter)         | [`useDifficultyFilter.ts`](./composables/useDifficultyFilter.ts)   | `DifficultyFilter.spec.ts`     | Sidebar difficulty toggle (All, Beginner, Intermediate, Advanced) with item filter |
+| [`<SearchSynonyms>`](#searchsynonyms)             | [`useSearch.ts`](./composables/useSearch.ts)                       | `SearchSynonyms.spec.ts`       | Sidebar search-tips panel with synonym groups and query highlighting               |
+| [`<CodeCopyButton>`](#codecopybutton)             | [`useCodeCopy.ts`](./composables/useCodeCopy.ts)                   | `CodeCopyButton.spec.ts`       | Accessible copy button injected into js/ts/py/go code blocks with live status      |
+| [`<SuggestEdit>`](#suggestedit)                   | [`useSuggestEdit.ts`](./composables/useSuggestEdit.ts)             | `SuggestEdit.spec.ts`          | Footer link that deep-links to the page source on GitHub for quick edits           |
+| [`<ShortcutsHelp>`](#shortcutshelp)               | [`useKeyboardShortcuts.ts`](./composables/useKeyboardShortcuts.ts) | `ShortcutsHelp.spec.ts`        | Global g-h/g-s/? keyboard shortcuts with an accessible help dialog                 |
 
 ---
 
@@ -556,6 +560,120 @@ A sidebar filter control mounted at `sidebar-nav-before` directly above the side
 ```html
 <!-- Automatically mounted at sidebar-nav-before, or manually placed -->
 <DifficultyFilter :show-count="true" />
+```
+
+---
+
+### `<SearchSynonyms>`
+
+A compact, collapsible sidebar panel that surfaces the synonym dictionary powering VitePress local search (Task 3.1.6). Clicking a phrase emits `select` so a host app could prefill a search box. Query terms are highlighted with `<mark>` segments rendered through Vue templates (no `v-html`).
+
+#### Props
+
+| Prop    | Type      | Default | Description                                                |
+| :------ | :-------- | :------ | :--------------------------------------------------------- |
+| `query` | `string`  | `""`    | Optional query whose terms are highlighted in the entries. |
+| `limit` | `number`  | `4`     | Maximum number of dictionary groups rendered.              |
+| `open`  | `boolean` | `false` | Whether the `<details>` panel starts expanded.             |
+
+#### Events
+
+| Event    | Payload  | Description                                         |
+| :------- | :------- | :-------------------------------------------------- |
+| `select` | `string` | Emitted with the canonical phrase or alias clicked. |
+
+#### Example
+
+```html
+<!-- Automatically mounted at sidebar-nav-before, or manually placed -->
+<SearchSynonyms
+  :limit="4"
+  query="consistent hashing"
+  @select="onSearchPhrase"
+/>
+```
+
+#### How search synonyms work
+
+The dictionary lives in [`useSearch.ts`](./composables/useSearch.ts) as the frozen `SEARCH_SYNONYM_GROUPS` map (`"consistent hashing"` → `"consistent hash ring"`, `"consistent hash"`, …). Two self-contained functions — `processSearchTerm` and `tokenizeWithSynonyms` — are passed to `themeConfig.search.options.miniSearch` in [`config.ts`](../config.ts). MiniSearch applies them at both index time and query time, so either spelling retrieves the same pages. They are generated from the dictionary so `Function.prototype.toString()` serialization (used by VitePress for the client bundle) keeps working — a plain closure would not.
+
+Highlight colors come from `--vp-local-search-highlight-bg` / `--vp-local-search-highlight-text` in [`custom.css`](./custom.css), plus `.VPLocalSearchBox mark` polish. Unit tests live in `SearchSynonyms.spec.ts` and `useSearch.spec.ts` (the latter includes a `toString()` → `new Function` serialization round-trip test).
+
+---
+
+### `<CodeCopyButton>`
+
+An accessible copy button injected at build time into `js` / `ts` / `py` / `go` code blocks (Task 3.1.7). VitePress already adds a bare `<button class="copy">` to every fence, but it is hover-only and has no accessible name or announcement. For the target languages the `markdown.config` hook in [`config.ts`](../config.ts) replaces that bare button with this component; all other languages keep VitePress's built-in button as-is.
+
+#### Props
+
+| Prop        | Type      | Default      | Description                                                 |
+| :---------- | :-------- | :----------- | :---------------------------------------------------------- |
+| `code`      | `string`  | _(Required)_ | Raw source injected from the fence by the markdown-it hook. |
+| `lang`      | `string`  | `""`         | Fence language, used only in the accessible label.          |
+| `showLabel` | `boolean` | `true`       | Show a text label next to the icon (icon-only on mobile).   |
+
+#### Example
+
+```html
+<!-- Injected automatically into js/ts/py/go fences — no author action needed. -->
+<CodeCopyButton code="const answer = 42;" lang="js" />
+```
+
+#### Behavior
+
+`useCodeCopy.ts` exposes the frozen `COPYABLE_LANGUAGES` set, fence-info parsing (`extractCodeLanguage` handles `js{1,3}` and `ts title="…"`), the markup injector (`injectCodeCopyButton`), and a 3-state copy machine using `navigator.clipboard` with a hidden-textarea fallback. Feedback lasts 1800 ms and is announced through an `aria-live="polite"` region linked by `aria-describedby`; the status ID uses Vue 3.5 `useId()` so SSR and hydration agree. Reduced-motion and print styles are honored. Tests live in `CodeCopyButton.spec.ts` and `useCodeCopy.spec.ts`.
+
+---
+
+### `<SuggestEdit>`
+
+A "Suggest an edit" link mounted globally at `doc-footer-before` on every documentation page (Task 3.1.8). It deep-links to the exact Markdown source on GitHub (`https://github.com/SOURAV-ROY/sdm/edit/sourav/<page.filePath>`), using VitePress's `page.filePath` so the URL always matches the real file — including nested case-study READMEs. No per-page frontmatter or Markdown edits are needed.
+
+#### Props
+
+| Prop     | Type     | Default           | Description                                          |
+| :------- | :------- | :---------------- | :--------------------------------------------------- |
+| `path`   | `string` | `""`              | Override the source path (tests / manual placement). |
+| `repo`   | `string` | `SOURAV-ROY/sdm`  | GitHub `owner/repo` to edit.                         |
+| `branch` | `string` | `sourav`          | Branch to edit (the deployed docs branch).           |
+| `label`  | `string` | `Suggest an edit` | Visible link text.                                   |
+
+#### Example
+
+```html
+<!-- Automatically mounted at doc-footer-before; can also be placed manually. -->
+<SuggestEdit />
+<SuggestEdit repo="owner/fork" branch="main" label="Improve this page" />
+```
+
+#### Behavior
+
+`useSuggestEdit.ts` keeps the repo/branch as exported constants (`GITHUB_REPO`, `GITHUB_EDIT_BRANCH`) and exposes pure, testable helpers: `normalizeSourcePath`, `encodeSourcePath` (per-segment encoding, slashes preserved), `buildGitHubEditUrl`, and `buildSuggestEditInfo`. The component guards `useData()` in a try/catch so it can be mounted outside a VitePress app (Vitest, SSR). Two pages with `prev: false, next: false` hide VitePress's doc footer entirely, so they include `<SuggestEdit />` explicitly. Tests live in `SuggestEdit.spec.ts` and `useSuggestEdit.spec.ts`.
+
+---
+
+## 🖨️ Print Styles
+
+VitePress 1.6 ships no print stylesheet, so the site's print layout is defined in [`custom.css`](./custom.css) between the `/* PRINT-STYLES:START */` and `/* PRINT-STYLES:END */` markers (Task 3.1.9). The block is generated from [`usePrintStyle.ts`](./composables/usePrintStyle.ts) — the single source of truth for the selector manifests (`PRINT_HIDE_SELECTORS`, `PRINT_PADDING_RESET_SELECTORS`, `PRINT_CONTENT_SELECTORS`, `PRINT_SOLID_TEXT_SELECTORS`) and `buildPrintCss()`.
+
+It hides the nav, both sidebar variants, the footer, aside/TOC and every floating widget (progress bar, progress tracker, particles, difficulty filter, search tips, completion card, copy buttons); removes the padding reserved for the fixed nav; widens `.VPDoc` content to the full page; forces a neutral white/black palette; makes gradient text solid so it stays visible; neutralizes dark table headers, callouts and code blocks to transparent/black so they stay legible and ink-light; strips motion/effects; keeps diagrams inside the printable area; prints external link targets; and avoids orphaned headings or split code blocks.
+
+A **CSS sync-guard test** in `usePrintStyle.spec.ts` reads `custom.css` and asserts the marked block matches `buildPrintCss()` verbatim, so the manifest and the shipped CSS can never drift. Since happy-dom cannot emulate `@media print`, testing the pure generator plus this sync guard is the reliable way to verify print behavior here.
+
+---
+
+### `<ShortcutsHelp>`
+
+Global keyboard shortcuts mounted at `layout-bottom` (Task 3.1.10): **`g h`** navigates home, **`g s`** opens VitePress local search, and **`?`** opens an accessible help dialog listing them. Shortcuts are ignored while typing in inputs, the `g` prefix shows a small hint and times out after 1.5s, and `Escape` closes the dialog.
+
+#### Behavior
+
+[`useKeyboardShortcuts.ts`](./composables/useKeyboardShortcuts.ts) holds the frozen `KEYBOARD_SHORTCUTS` manifest plus pure, tested helpers (`isEditingContent`, `normalizeKey`, `matchShortcut`, the `KeyChordTracker` state machine, `dispatchSearchHotkey`) and the reactive installer with `onMounted`/`onBeforeUnmount` cleanup. VitePress keeps local search's `showSearch` ref private, so `g s` dispatches the same Cmd/Ctrl+K keydown that VitePress itself listens for — no private API. The dialog uses `<Teleport to="body">`, `role="dialog"`/`aria-modal`, a labelled title, close button focus on open, body-scroll lock, backdrop click and Escape to close, plus reduced-motion/print styles.
+
+```html
+<!-- Mounted globally at layout-bottom; no author action needed. -->
+<ShortcutsHelp />
 ```
 
 ---
