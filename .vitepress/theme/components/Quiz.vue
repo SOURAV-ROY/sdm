@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useQuiz, type QuizQuestion } from "../composables/useQuiz";
 import { getPredefinedQuiz } from "../../../data/quizzes";
 import { fireCelebrationConfetti } from "../composables/useConfetti";
+import { dispatchQuizPassed } from "../composables/useXp";
 
 /**
  * Quiz — An interactive, accessible, and self-contained system-design quiz
@@ -132,6 +133,12 @@ function handleSubmitQuiz() {
   const finalScore = submitQuiz();
   if (finalScore.passed) {
     void fireCelebrationConfetti();
+    // Notify the opt-in XP system (Task 3.2.1) — 25 XP per quiz, once each.
+    dispatchQuizPassed(resolvedQuizId.value, {
+      percentage: finalScore.percentage,
+      score: finalScore.score,
+      total: finalScore.total,
+    });
   }
   return finalScore;
 }

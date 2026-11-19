@@ -45,6 +45,12 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<CodeCopyButton>`](#codecopybutton)             | [`useCodeCopy.ts`](./composables/useCodeCopy.ts)                   | `CodeCopyButton.spec.ts`       | Accessible copy button injected into js/ts/py/go code blocks with live status      |
 | [`<SuggestEdit>`](#suggestedit)                   | [`useSuggestEdit.ts`](./composables/useSuggestEdit.ts)             | `SuggestEdit.spec.ts`          | Footer link that deep-links to the page source on GitHub for quick edits           |
 | [`<ShortcutsHelp>`](#shortcutshelp)               | [`useKeyboardShortcuts.ts`](./composables/useKeyboardShortcuts.ts) | `ShortcutsHelp.spec.ts`        | Global g-h/g-s/? keyboard shortcuts with an accessible help dialog                 |
+| [`<XPBadge>`](#xpbadge)                           | [`useXp.ts`](./composables/useXp.ts)                               | `XPBadge.spec.ts`              | Opt-in XP badge: 10/page, 25/quiz pass, 50/viz; once per item, local-only          |
+| [`<StreakBadge>`](#streakbadge)                   | [`useStreak.ts`](./composables/useStreak.ts)                       | `StreakBadge.spec.ts`          | Opt-in daily-visit streak badge with best tracking; resets after a missed day      |
+| [`<AchievementBadge>`](#achievementbadge)         | [`useAchievements.ts`](./composables/useAchievements.ts)           | `AchievementBadge.spec.ts`     | Opt-in achievement panel: 5 badges derived from XP, quizzes, progress, vizzes      |
+| [`<ProfilePage>`](#profilepage)                   | [`useProfile.ts`](./composables/useProfile.ts)                     | `ProfilePage.spec.ts`          | Local-only /profile page: XP, badges, recent activity, JSON export                 |
+| [`<ContributionHeatmap>`](#contributionheatmap)   | [`useHeatmap.ts`](./composables/useHeatmap.ts)                     | `ContributionHeatmap.spec.ts`  | Opt-in 90-day local contribution heatmap from stored activity                      |
+| [`<LeaderboardPanel>`](#leaderboardpanel)         | [`useLeaderboard.ts`](./composables/useLeaderboard.ts)             | `LeaderboardPanel.spec.ts`     | Opt-in local-only rank ladder; cookie flag, XP-derived tiers                       |
 
 ---
 
@@ -675,6 +681,112 @@ Global keyboard shortcuts mounted at `layout-bottom` (Task 3.1.10): **`g h`** na
 <!-- Mounted globally at layout-bottom; no author action needed. -->
 <ShortcutsHelp />
 ```
+
+---
+
+### `<XPBadge>`
+
+A small floating badge mounted at `layout-bottom` for the opt-in XP system (Task 3.2.1). XP is **off by default** — visitors click "Enable XP" to join; turning it off keeps earned XP. Awards: **10 XP** per page read (completion), **25 XP** per quiz passed, **50 XP** per visualizer interaction. Each item is rewarded **once** (keyed `page:<path>`, `quiz:<id>`, `viz:<id>`), so XP cannot be farmed by re-reading or re-submitting. All state is local (`sdm:xp` + `sdm:xp:enabled`) — no server or leaderboard.
+
+#### Example
+
+```html
+<!-- Mounted globally at layout-bottom; no author action needed. -->
+<XPBadge />
+```
+
+#### Behavior
+
+[`useXp.ts`](./composables/useXp.ts) exposes frozen `XP_AWARDS`, pure helpers (`makeAwardId`, `normalizeXpState`, `applyXpAward`, `vizIdFromEventTarget`), dispatch helpers (`dispatchQuizPassed`, `dispatchVizCompleted`), and the reactive `useXp()` store. It listens to existing app signals rather than reimplementing tracking: `sdm:completion-changed` (page read), a new `sdm:quiz-passed` event dispatched from `<Quiz>` on a passing score, and a new `sdm:viz-completed` event plus a delegated `[data-viz]` interaction listener (all 11 visualizers carry `data-viz`). Every award emits `sdm:xp-changed`, which the badge shows as a gentle `+XP` live-region toast (reduced-motion aware). The badge is added to `PRINT_HIDE_SELECTORS` so it never appears on paper. Tests: `useXp.spec.ts` (32) and `XPBadge.spec.ts` (9), plus a `Quiz.spec.ts` case for the new event.
+
+---
+
+### `<StreakBadge>`
+
+A small floating badge (stacked above the XP badge on the left) for the opt-in daily-visit streak (Task 3.2.2). Like XP, tracking is **off by default** (`sdm:streak:enabled`); opting in records today's visit immediately. Visiting on consecutive local days grows the streak; a missed day resets it to 1 while the historical `best` is preserved. Re-visiting on the same day is a no-op (idempotent).
+
+```html
+<!-- Mounted globally at layout-bottom; no author action needed. -->
+<StreakBadge />
+```
+
+#### Behavior
+
+[`useStreak.ts`](./composables/useStreak.ts) keeps all logic pure and injectable: `getLocalDayKey`, `previousDayKey` (DST-safe calendar-day arithmetic, local `YYYY-MM-DD` keys — consistent with `useFlashcards`), `isValidDayKey`, `normalizeStreakState`, and `recordVisit(state, todayKey)` which returns a NEW state and never mutates the input. The reactive `useStreak()` store hydrates `sdm:streak` + the opt-in flag lazily, records the daily visit on mount (and on enable), and emits `sdm:streak-changed` for a live-region toast. Tests inject explicit day keys rather than faking the clock. The badge is added to `PRINT_HIDE_SELECTORS` (committed print CSS regenerated, sync guard green). Tests: `useStreak.spec.ts` (28) and `StreakBadge.spec.ts` (9).
+
+---
+
+### `<AchievementBadge>`
+
+A small floating badge (stacked above the streak badge on the left) that opens an achievement panel (Task 3.2.3). Opt-in is **off by default** via its own `sdm:achievements:enabled` flag; unlocking progress is derived from existing local state rather than a separate tracking system:
+
+| Badge            | Unlocked when                                                                                |
+| :--------------- | :------------------------------------------------------------------------------------------- |
+| 🌱 First Steps   | 1 page read (an XP `page:` award)                                                            |
+| 🏆 Completionist | Every page seen in a module is completed (heuristic from XP `page:` awards + `sdm:progress`) |
+| 🧠 Quiz Whiz     | 10 perfect (100%) quizzes from `sdm:quiz:records`                                            |
+| 🎛️ Visualizer    | 25 viz interactions (repeat interactions count)                                              |
+| 🌍 Polyglot      | Pages read across 3+ module categories                                                       |
+
+**Note on "25 vizzes":** the site has only 11 distinct visualizers (`VIZ_TOTAL`), and XP is once-per-viz, so "25" is interpreted as **25 viz interactions** rather than 25 distinct vizzes. Every viz interaction (via `[data-viz]` pointer/keyboard or `sdm:viz-completed`) increments a counter; the goal caps at 25.
+
+```html
+<!-- Mounted globally at layout-bottom; no author action needed. -->
+<AchievementBadge />
+```
+
+#### Behavior
+
+[`useAchievements.ts`](./composables/useAchievements.ts) exposes the frozen `ACHIEVEMENT_DEFINITIONS` catalog, pure helpers (`normalizeAchievementsState`, `moduleFromPagePath`, `countCategories`, `evaluateAchievements`), read/write helpers, and the reactive `useAchievements()` store. It re-evaluates on `sdm:xp-changed`, `sdm:completion-changed`, `sdm:quiz-passed` and viz interactions, and emits `sdm:achievements-changed` when new badges unlock (shown as a live-region toast). "Completionist" is necessarily a heuristic: the project ships no static module manifest, so a module is considered complete when every distinct page seen in that module's XP awards is also present in `sdm:progress.completed`. The badge is added to `PRINT_HIDE_SELECTORS` (committed print CSS regenerated, sync guard green). Tests: `useAchievements.spec.ts` (29) and `AchievementBadge.spec.ts` (10).
+
+---
+
+### `<ProfilePage>`
+
+A local-only profile page at **`/profile`** (Task 3.2.4). Route shell is [`profile.md`](../../profile.md) (`layout: page`, wrapped in `<ClientOnly>` because the data is read from localStorage and a static SSG render would otherwise cause a hydration mismatch). Shows six summary stats (XP, streak/best, badges, quizzes passed, pages completed, viz interactions), all five achievement badges with unlock dates, a merged recent-activity feed, and a JSON export. A "Profile" nav link is in `.vitepress/config.ts`.
+
+#### Example
+
+```md
+<!-- profile.md -->
+<ClientOnly>
+  <ProfilePage />
+</ClientOnly>
+```
+
+#### Behavior
+
+[`useProfile.ts`](./composables/useProfile.ts) aggregates the stores already in localStorage — `readXpState()`, `readStreakState()`, `readAchievementsState()`, `readQuizStorage()`, `sdm:progress`, and `sdm:completed:*` keys — via pure helpers (`buildActivity`, `buildProfileData`, `buildExportPayload`) that merge timestamped records into a newest-first feed (capped at 30, de-duplicated across progress/page-completion mirrors) and build a versioned JSON payload. `exportJson()` uses `Blob` + `URL.createObjectURL` + a temporary anchor in a click handler, with SSR guards. The page is content, so it is **not** print-hidden (only its export controls are hidden in `@media print`). Tests: `useProfile.spec.ts` (14) and `ProfilePage.spec.ts` (9).
+
+---
+
+### `<ContributionHeatmap>`
+
+An optional GitHub-style 90-day activity heatmap (Task 3.2.5), rendered as a section inside the profile page. **Off by default** (`sdm:heatmap:enabled`); enabling reads _all_ raw activity timestamps from the existing local stores (XP awards, achievement unlocks, quiz completions, page completions, last visit) — unlike the 30-event `buildActivity` feed, nothing is capped. Renders a 90-cell grid with intensity levels 0–4, per-day tooltips, totals / active days / longest run, and an accessible `role="img"` label.
+
+```html
+<!-- Embedded in profile.md under <ClientOnly>; globally registered. -->
+<ContributionHeatmap />
+```
+
+#### Behavior
+
+[`useHeatmap.ts`](./composables/useHeatmap.ts) exposes pure `buildDayKeys(todayKey, days)` (DST-safe calendar-day arithmetic), `intensityFor(count)`, `buildHeatmap(timestamps, todayKey, days)` and `readRawActivityTimestamps()`. Dates are injected into the pure helpers so tests never fake the clock. The store is SSR-safe, independently opt-in, and emits `sdm:heatmap-changed` on enable. Tests: `useHeatmap.spec.ts` (20) and `ContributionHeatmap.spec.ts` (8).
+
+---
+
+### `<LeaderboardPanel>`
+
+A **local-only** rank ladder (Task 3.2.6), disabled by default and opt-in via cookie. There is no server and no multi-profile system here, so a global/competitive board is impossible — instead this honestly shows this browser's own XP-derived tier (Novice → Learner → Explorer → Scholar → Master), the current tier highlighted, an accessible progress bar to the next tier, and local bests (streak / badges). The panel explicitly states "local-only, no global ranking" and never invents competitors.
+
+```html
+<!-- Embedded in profile.md under <ClientOnly>; globally registered. -->
+<LeaderboardPanel />
+```
+
+#### Behavior
+
+[`useLeaderboard.ts`](./composables/useLeaderboard.ts) exposes the frozen `RANK_TIERS` catalog, pure `resolveRank(xp)` (boundaries, progress, top-tier handling), cookie helpers (`readLeaderboardCookie` / `writeLeaderboardCookie`, SSR-guarded), and the reactive `useLeaderboard()` store. Opt-in is off by default: `sdm:leaderboard:enabled` in localStorage is the source of truth, mirrored to a dependency-free `sdm_leaderboard=1` cookie (`Max-Age` 1 year, `SameSite=Lax`) to honor the "via cookie" wording — nothing is sent to any server, and a stale cookie cannot override an explicit localStorage `false`. Emits `sdm:leaderboard-changed` on enable. Tests: `useLeaderboard.spec.ts` (22) and `LeaderboardPanel.spec.ts` (8).
 
 ---
 

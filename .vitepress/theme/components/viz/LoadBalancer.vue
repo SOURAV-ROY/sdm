@@ -1,6 +1,7 @@
 <template>
   <div
     class="lb-visualizer"
+    data-viz="load-balancer"
     role="region"
     aria-label="Load Balancer Interactive Visualizer"
   >

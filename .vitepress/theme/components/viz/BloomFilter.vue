@@ -1,6 +1,7 @@
 <template>
   <div
     class="bloom-viz"
+    data-viz="bloom-filter"
     role="region"
     aria-label="Interactive Bloom Filter and Count-Min Sketch Simulator"
   >

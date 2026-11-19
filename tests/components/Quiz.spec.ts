@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import Quiz from "../../.vitepress/theme/components/Quiz.vue";
 import type { QuizQuestion } from "../../.vitepress/theme/composables/useQuiz";
+import { QUIZ_PASSED_EVENT } from "../../.vitepress/theme/composables/useXp";
 
 describe("<Quiz /> Component", () => {
   const sampleQuestions: QuizQuestion[] = [
@@ -226,6 +227,45 @@ describe("<Quiz /> Component", () => {
     const explanations = wrapper.findAll(".sdm-quiz__explanation");
     expect(explanations).toHaveLength(3);
     expect(explanations[0].text()).toContain("A records map hostnames to IPv4");
+  });
+
+  it("dispatches sdm:quiz-passed with the quiz id when a quiz is passed (Task 3.2.1)", async () => {
+    const spy = vi.spyOn(window, "dispatchEvent");
+    const wrapper = mount(Quiz, {
+      props: {
+        quizId: "xp-quiz",
+        questions: sampleQuestions,
+        shuffle: false,
+        passingScore: 66,
+      },
+    });
+
+    await wrapper
+      .findAll(".sdm-quiz__question")[0]
+      .findAll(".sdm-quiz__option")[1]
+      .trigger("click");
+    await wrapper
+      .findAll(".sdm-quiz__question")[1]
+      .findAll(".sdm-quiz__option")[0]
+      .trigger("click");
+    const q3 = wrapper
+      .findAll(".sdm-quiz__question")[2]
+      .findAll(".sdm-quiz__option");
+    await q3[0].trigger("click");
+    await q3[2].trigger("click");
+    await wrapper.find(".sdm-quiz__submit-btn").trigger("click");
+
+    const passed = spy.mock.calls
+      .map((call) => call[0])
+      .find((e) => e instanceof CustomEvent && e.type === QUIZ_PASSED_EVENT) as
+      | CustomEvent
+      | undefined;
+    expect(passed).toBeDefined();
+    expect(passed?.detail).toMatchObject({
+      quizId: "xp-quiz",
+      percentage: 100,
+    });
+    spy.mockRestore();
   });
 
   it("allows retaking the quiz via reset button", async () => {
