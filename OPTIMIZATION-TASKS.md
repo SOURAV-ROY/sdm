@@ -14,12 +14,12 @@
 | ----- | --------------------------------- | ----------- | ------------ | ----------- |
 | 1     | Quick Wins (Components + Mermaid) | 1.1.1–1.4.5 | 21/21 (100%) | 🟢 Complete |
 | 2     | Animations & Interactivity        | 2.1.1–2.3.4 | 24/24 (100%) | 🟢 Complete |
-| 3     | Learning Effectiveness            | 3.1.1–3.3.5 | 5/21 (24%)   | 🟢 High     |
+| 3     | Learning Effectiveness            | 3.1.1–3.3.5 | 10/21 (48%)  | 🟢 High     |
 | 4     | Architecture & Performance        | 4.1.1–4.4.5 | 1/29 (3%)    | 🔵 Medium   |
 | 5     | Testing Infrastructure            | 5.1.1–5.5.7 | 26/51 (51%)  | 🟣 Critical |
 | 6     | Documentation & DX                | 6.1–6.10    | 0/10 (0%)    | ⚪ Ongoing  |
 
-> **Current Test Status (verified 2026-11-17):** 59 test files · **773 tests passing** · **92.95% line coverage / 82.9% branch coverage** · 0 bundle budget violations (<300 KB/route).
+> **Current Test Status (verified 2026-11-17):** 68 test files · **932 tests passing** · **93.41% line coverage / 83.81% branch coverage** · 0 bundle budget violations (<300 KB/route).
 >
 > _Counts reflect the actual `- [x]` / `- [ ]` checkboxes in this file and a live `npm test` / `npm run test:coverage` run. The old `1–10`, `11–22`… ranges came from the earlier 64-task `optimization-guide.md` plan and are no longer used._
 
@@ -160,7 +160,7 @@ The following 12 custom components and 7 composables have been built, styled, an
   - **Done (2026-11-11):** Created `scripts/check-links.mjs` (npm script `check:links`) supporting anchor slugification (standard and GitHub-style leading hyphens for emojis), relative & root-relative resolution, and frontmatter verification. Verified 919 links across 124 markdown files with 0 broken links (re-checked 2026-11-17). Added comprehensive unit test suite in `tests/scripts/check-links.spec.ts` (20 tests).
 - [x] **Task 1.4.5** — Document new components in `.vitepress/theme/COMPONENTS.md`
   - Complete authoring reference covering all custom components, composables, props, slots, events, and markdown usage examples.
-  - **Done (2026-11-11):** Created `.vitepress/theme/COMPONENTS.md` documenting all 12 custom components (`<ConceptCard>`, `<TradeOffTable>`, `<MathFormula>`, `<EstimationCalculator>`, `<Quiz>`, `<CodePlayground>`, `<ProgressTracker>`, `<TimelineStep>`, `<RelatedConcepts>`, `<DifficultyBadge>`, `<MermaidBlock>`, `<MermaidToolbar>`), architectural principles (SSR safety, zero bloat, WAI-ARIA, prefers-reduced-motion), and local development tooling instructions.
+  - **Done (2026-11-11):** Created `.vitepress/theme/COMPONENTS.md` documenting all 12 custom components (`<ConceptCard>`, `<TradeOffTable>`, `<MathFormula>`, `<EstimationCalculator>`, `<Quiz>`, `<CodePlayground>`, `<ProgressTracker>`, `<TimelineStep>`, `<RelatedConcepts>`, `<DifficultyBadge>`, `<MermaidBlock>`, `<MermaidToolbar>`), architectural principles (SSR safety, zero bloat, WAI-ARIA, prefers-reduced-motion), and local development tooling instructions. _The catalog has since grown with the Phase 2–3 components and visualizers; see the current matrix in `COMPONENTS.md` (which now includes `<SearchSynonyms>`)._
 
 **✅ Phase 1 Done When:** All 12 custom components built and globally registered (10 core + 2 Mermaid), ≥1 example each, no SSR warnings, Lighthouse ≥90. _See the §1.2 integration note for the Mermaid rollout caveat._
 
@@ -254,7 +254,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 - [x] **Task 2.3.4** — **Cursor-following gradient on the hero section**
   - Implemented `calculateHeroGradient()` and `initHeroGradient()` in `useHeroGradient.ts` with CSS custom properties `--hero-mouse-x`, `--hero-mouse-y`, and `--hero-glow-opacity` driving a 600px radial glow pseudo-element on `.VPHero`. Features 60fps `requestAnimationFrame` updates, pointer enter/leave opacity fade, touch event bypass, and reduced-motion disabling. Verified with 6 unit tests.
 
-**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz (`<LoadBalancer>` in 01, `<ConsistentHashRing>` & `<LoadBalancer>` in 02, `<Replication>`, `<Sharding>`, `<CAP>` in 03, `<CacheSim>`, `<BloomFilter>`, `<CDN>` in 04, `<MQ>` in 05, `<Raft>` in 06); reduced-motion respected across all components; mobile touch gestures work smoothly without sticky transforms. All 59 test files and 773 unit/component tests pass (verified 2026-11-17).
+**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz (`<LoadBalancer>` in 01, `<ConsistentHashRing>` & `<LoadBalancer>` in 02, `<Replication>`, `<Sharding>`, `<CAP>` in 03, `<CacheSim>`, `<BloomFilter>`, `<CDN>` in 04, `<MQ>` in 05, `<Raft>` in 06); reduced-motion respected across all components; mobile touch gestures work smoothly without sticky transforms. All 68 test files and 932 unit/component tests pass (verified 2026-11-17).
 
 ---
 
@@ -278,12 +278,17 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
   - **Done:** Implemented `<ReadingTime>` (`components/ReadingTime.vue`) + `useReadingTime.ts` composable. Automatically extracts page prose words (stripping frontmatter, HTML, and markdown tags) and computes reading duration using the $\lceil \text{words} / 200\,\text{wpm} \rceil$ formula. Injected globally into VitePress `Layout` via `doc-before` slot so it appears automatically at the top of every documentation page. Features SVG stopwatch icon, word count indicator, compact variant, print-stylesheet auto-hide, and automatic exclusion on homepage. Verified with 15 composable tests in `useReadingTime.spec.ts` + 6 component tests in `ReadingTime.spec.ts`.
 - [x] **Task 3.1.5** — **Difficulty filter toggle (sidebar) — beginner/advanced visibility**
   - **Done:** Implemented `<DifficultyFilter>` (`components/DifficultyFilter.vue`) + `useDifficultyFilter.ts` composable. Injected into `VPSidebar` via `sidebar-nav-before` slot directly above sidebar navigation. Features 4 filter pills (`All`, `🌱 Beginner`, `⚡ Intermediate`, `🔥 Advanced`), `localStorage` persistence under `sdm:difficulty-filter`, real-time chapter match count badge (`visible/total`), and dynamic sidebar item filtering (applying `.sdm-diff-hidden` and `.sdm-diff-group-hidden` to non-matching topics and empty module groups). Verified with 11 composable tests in `useDifficultyFilter.spec.ts` + 5 component tests in `DifficultyFilter.spec.ts`.
-- [ ] **Task 3.1.6** — Search highlighting + synonym dictionary
+- [x] **Task 3.1.6** — Search highlighting + synonym dictionary
   - "consistent hashing" → "consistent hash ring", "consistent hash"
-- [ ] **Task 3.1.7** — Code copy buttons on all ` ```js|ts|py|go ` blocks
-- [ ] **Task 3.1.8** — "Suggest an edit" link on every page (deep-links to GitHub edit)
-- [ ] **Task 3.1.9** — Print-friendly CSS (hide nav, sidebars; widen content)
-- [ ] **Task 3.1.10** — Keyboard shortcuts (`g h` = home, `g s` = search, `?` = help)
+  - **Done (2026-11-17):** Added `.vitepress/theme/composables/useSearch.ts` with a frozen 12-group synonym dictionary (`SEARCH_SYNONYM_GROUPS`), normalization/expansion/tokenization helpers, and highlight utilities (`buildHighlightRegex`, `highlightSearchTerms`, `splitHighlightSegments`, `useSearchSynonyms`). Wired self-contained `processSearchTerm` + `tokenizeWithSynonyms` into `themeConfig.search.options.miniSearch` in `config.ts` — both hooks run at index time and query time, so either spelling retrieves the same pages. VitePress serializes config functions via `toString()`/`new Function`, so the two wired functions are code-generated from the dictionary and a dedicated test verifies the serialization round-trip. Added `<SearchSynonyms>` (`components/SearchSynonyms.vue`) to `sidebar-nav-before` as a collapsible search-tips panel, globally registered in `index.ts`. Brand-aligned `<mark>` highlight colors via `--vp-local-search-highlight-bg/text` plus `.VPLocalSearchBox mark` polish in `custom.css`. Documented in `COMPONENTS.md`. Verified with 34 composable tests + 9 component tests (including alias→canonical bidirectionality, phrase-token dedup, regex escaping and the VitePress serialization round-trip).
+- [x] **Task 3.1.7** — Code copy buttons on all ` ```js|ts|py|go ` blocks
+  - **Done (2026-11-17):** VitePress 1.6 already injects a bare hover-only `<button class="copy">` into every fence, so a second button would duplicate it. Added `.vitepress/theme/composables/useCodeCopy.ts` with the frozen `COPYABLE_LANGUAGES` set (`js/javascript/jsx`, `ts/typescript/tsx`, `py/python`, `go`), fence-info parsing (`extractCodeLanguage` handles `js{1,3}` / `ts title="…"`), `injectCodeCopyButton` which swaps the bare button for `<CodeCopyButton>` only on target languages (other languages keep VitePress's built-in as a safe fallback), and a clipboard helper with textarea fallback + 3-state copy machine. The existing `markdown.config` hook in `config.ts` now wraps `md.renderer.rules.fence`; `<CodeCopyButton>` (`components/CodeCopyButton.vue`) is globally registered in `index.ts`. The button is always visible, has an accessible name, state icon + label, and an `aria-live="polite"` status region linked by `aria-describedby` (SSR-stable ID via Vue 3.5 `useId()`), with reduced-motion and print styles. Verified in the production build: `js` blocks render the new component while `json` blocks still carry the built-in button. Documented in `COMPONENTS.md`. 23 composable tests + 8 component tests cover language detection/aliases, markup injection/fallback, clipboard success + rejection fallback, cooldown/reset, a11y attributes and all three UI states.
+- [x] **Task 3.1.8** — "Suggest an edit" link on every page (deep-links to GitHub edit)
+  - **Done (2026-11-17):** Added `.vitepress/theme/composables/useSuggestEdit.ts` with the canonical repo/branch constants (`SOURAV-ROY/sdm`, `sourav`) and pure, testable URL helpers (`normalizeSourcePath`, `encodeSourcePath` with per-segment encoding, `buildGitHubEditUrl`, `buildSuggestEditInfo`, `useSuggestEdit`). Built `<SuggestEdit>` (`components/SuggestEdit.vue`) which uses VitePress `page.filePath` — the exact repo-root-relative source path — to deep-link to `https://github.com/SOURAV-ROY/sdm/edit/sourav/<file>`, with `target="_blank"`, `rel="noopener noreferrer"`, accessible title/aria-label, decorative icon, reduced-motion/print styles, and a safe `useData()` guard for SSR/Vitest. Globally registered in `index.ts` and mounted at `doc-footer-before` alongside `PageCompletion`. Two pages with `prev: false, next: false` hide VitePress's doc footer entirely, so they include `<SuggestEdit />` explicitly. Verified in the production build: **120/123 HTML pages** carry the link (all doc pages; only 404, home and roadmap — which have no doc footer — do not), e.g. `networking.html` → `.../edit/sourav/01-foundations/networking.md`. Documented in `COMPONENTS.md`. 20 composable tests + 7 component tests cover path normalization/encoding, URL construction + overrides, empty inputs, reactivity, external-link attributes and a11y.
+- [x] **Task 3.1.9** — Print-friendly CSS (hide nav, sidebars; widen content)
+  - **Done (2026-11-17):** VitePress 1.6 ships no print stylesheet, so all print layout CSS is authored here. Added `.vitepress/theme/composables/usePrintStyle.ts` as the single source of truth: frozen selector manifests (`PRINT_HIDE_SELECTORS` with 29 entries — nav, both sidebars, footer, aside/TOC, prev/next, and every floating widget; `PRINT_PADDING_RESET_SELECTORS`, `PRINT_CONTENT_SELECTORS`, `PRINT_SOLID_TEXT_SELECTORS`, `PRINT_NEUTRAL_SELECTORS`) + `buildPrintCss()` which generates the full `@media print` block. The generated CSS is committed to `custom.css` between `/* PRINT-STYLES:START */` / `/* PRINT-STYLES:END */` markers. It sets a 16mm `@page` margin, hides screen-only chrome, removes fixed-nav padding, widens `.VPDoc` content to `max-width: none`, forces a white/black palette, makes gradient text solid, neutralizes dark table headers/callouts/code blocks to transparent/black, strips motion/effects, constrains images/SVGs, prints external link targets, and avoids orphaned headings/split code blocks. Verified in real Chrome via `browse.emulate({ media: 'print' })`: nav/sidebar/outline/prev-next/math-copy/progress all compute to `display:none`, content `max-width:none`, body `#fff` (matchMedia('print') true). Documented in `COMPONENTS.md`. 23 composable tests cover the manifests, generator output, reactive summary, and a **CSS sync guard** that reads `custom.css` and asserts the marked block matches `buildPrintCss()` verbatim (happy-dom cannot emulate print media, so the generator + sync guard is the reliable test strategy).
+- [x] **Task 3.1.10** — Keyboard shortcuts (`g h` = home, `g s` = search, `?` = help)
+  - **Done (2026-11-17):** Added `.vitepress/theme/composables/useKeyboardShortcuts.ts` with the frozen `KEYBOARD_SHORTCUTS` manifest and pure, tested helpers (`isEditingContent`, `normalizeKey`, `matchShortcut`, the `KeyChordTracker` two-key state machine, `dispatchSearchHotkey`) plus a reactive `useKeyboardShortcuts()` installer with `onMounted`/`onBeforeUnmount` window-keydown cleanup. Built `<ShortcutsHelp>` (`components/ShortcutsHelp.vue`) mounted globally at `layout-bottom`: `g h` navigates home via `useRouter().go("/")`, `g s` opens VitePress local search by dispatching the same Cmd/Ctrl+K keydown VitePress's own `onKeyStroke` listens for (the `showSearch` ref is private, and this is the technique VitePress itself uses), and `?` opens an accessible help dialog. Shortcuts pause while typing in inputs; the `g` prefix shows a hint and times out after 1.5 s. The dialog uses `<Teleport to="body">`, `role="dialog"`/`aria-modal`, labelled title, close-button focus on open, body-scroll lock, backdrop/Escape close, `focus-visible`, and reduced-motion/print styles. Verified in real Chrome via `browse.press`: `?` opened the dialog (focus on close), `Escape` closed it, `g h` navigated to `/`, `g s` opened `.VPLocalSearchBox`, with the hint appearing/disappearing correctly. Documented in `COMPONENTS.md`. 26 composable tests + 9 component tests cover the manifest, key matching, chord arming/cancel/reset, hotkey dispatch, typing guards, listener cleanup, dialog a11y and scroll lock.
 
 ### 3.2 Gamification (gentle, opt-in)
 
@@ -366,7 +371,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 ## 🟣 PHASE 5 — Testing Infrastructure (Week 5) ⚠️ CRITICAL
 
-> **Outcome:** Confidence to refactor. `npm test` is now a real Vitest suite (773 tests, 59 files) — the remaining gaps are E2E coverage, the CI pipeline, and content-quality gates.
+> **Outcome:** Confidence to refactor. `npm test` is now a real Vitest suite (932 tests, 68 files) — the remaining gaps are E2E coverage, the CI pipeline, and content-quality gates.
 
 ### 5.1 Test Stack Setup
 
@@ -383,7 +388,7 @@ npm install -D markdownlint-cli markdown-link-check
 - [x] **Task 5.1.4** — Add `.markdownlint.json` aligned with Prettier
   - **Done (2026-11-11):** `.markdownlint.json` + `.markdownlintignore` exist; `lint:md` / `lint:md:fix` scripts added; verified clean across 124 markdown files (see Task 1.4.3).
 - [x] **Task 5.1.5** — Update `package.json` scripts:
-  - **Done (2026-09-10, updated 2026-11-17):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. `npm test` now reports **773 tests across 59 spec files** (verified 2026-11-17) and `npm run build` completes cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
+  - **Done (2026-09-10, updated 2026-11-17):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. `npm test` now reports **932 tests across 68 spec files** (verified 2026-11-17) and `npm run build` completes cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
 
 ### 5.2 Unit Tests (Vitest)
 
@@ -414,7 +419,7 @@ npm install -D markdownlint-cli markdown-link-check
 
 **Acceptance:** ≥80% line coverage on `components/` and `composables/`.
 
-- **Status:** **Exceeded (92.95% line coverage, 82.9% branch coverage, 773 unit tests passing across 59 test files — verified 2026-11-17 via `npm run test:coverage`).**
+- **Status:** **Exceeded (93.41% line coverage, 83.81% branch coverage, 932 unit tests passing across 68 test files — verified 2026-11-17 via `npm run test:coverage`).**
 
 ### 5.3 E2E Tests (Playwright)
 
@@ -469,7 +474,7 @@ npm install -D markdownlint-cli markdown-link-check
 
 ## 🏆 High-ROI Next 5 Milestones — What to Build Next
 
-_Refreshed 2026-11-17._ The component library, Mermaid tooling, bundle monitoring and the 773-test unit suite are complete; the previous list here was four-fifths stale (the hashing ring, rate limiter, link checker and cache simulator all shipped in Phases 1–2). The highest ROI remaining steps are:
+_Refreshed 2026-11-17._ The component library, Mermaid tooling, bundle monitoring and the 932-test unit suite are complete; the previous list here was four-fifths stale (the hashing ring, rate limiter, link checker and cache simulator all shipped in Phases 1–2). The highest ROI remaining steps are:
 
 1. 🎭 **Playwright E2E & A11y Suite** (`playwright.config.ts`, `e2e/`, `@axe-core/playwright`) — browser smoke tests for navigation, Cmd+K search, dark-mode persistence, quiz flow and responsive breakpoints. _No `playwright.config.ts` or `e2e/` exists yet._
 2. 🧪 **CI Pipeline** (`.github/workflows/ci.yml`) — `lint`, `unit` (coverage upload), `e2e`, `links`, `lighthouse`, `build` and `deploy` jobs. _No workflow file exists yet._
@@ -581,7 +586,7 @@ sdm/
 │       ├── index.ts
 │       ├── *.json                       (10 curriculum quizzes, 5 questions each)
 │       └── SCHEMA.md                    (planned — Task 6.3)
-├── tests/                               (59 spec files, 773 tests)
+├── tests/                               (68 spec files, 932 tests)
 │   ├── components/
 │   ├── composables/
 │   └── scripts/
@@ -626,7 +631,7 @@ sdm/
 
 ---
 
-**Total Tasks:** 156 tracked sub-tasks across 6 phases (77 completed, 79 upcoming — re-counted 2026-11-17)
-**Test Suite:** 773 unit tests passing across 59 test files (92.95% line coverage, 82.9% branch coverage — verified 2026-11-17)
+**Total Tasks:** 156 tracked sub-tasks across 6 phases (82 completed, 74 upcoming — re-counted 2026-11-17)
+**Test Suite:** 932 unit tests passing across 68 test files (93.41% line coverage, 83.81% branch coverage — verified 2026-11-17)
 **Estimated Effort Remaining:** 4–5 weeks (1 developer) — Phase 4, E2E/CI and Phase 6 are still open
 **Last Updated:** 2026-11-17

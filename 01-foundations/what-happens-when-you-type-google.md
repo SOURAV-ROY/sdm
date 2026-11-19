@@ -128,3 +128,6 @@ graph TD
 ```
 
 The Google homepage is now visibly rendered on your screen in a fraction of a second!
+
+<!-- This page opts out of prev/next, which hides VitePress' doc footer. Place the edit link explicitly. -->
+<SuggestEdit />
