@@ -47,6 +47,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<ShortcutsHelp>`](#shortcutshelp)               | [`useKeyboardShortcuts.ts`](./composables/useKeyboardShortcuts.ts) | `ShortcutsHelp.spec.ts`        | Global g-h/g-s/? keyboard shortcuts with an accessible help dialog                 |
 | [`<XPBadge>`](#xpbadge)                           | [`useXp.ts`](./composables/useXp.ts)                               | `XPBadge.spec.ts`              | Opt-in XP badge: 10/page, 25/quiz pass, 50/viz; once per item, local-only          |
 | [`<StreakBadge>`](#streakbadge)                   | [`useStreak.ts`](./composables/useStreak.ts)                       | `StreakBadge.spec.ts`          | Opt-in daily-visit streak badge with best tracking; resets after a missed day      |
+| [`<AchievementBadge>`](#achievementbadge)         | [`useAchievements.ts`](./composables/useAchievements.ts)           | `AchievementBadge.spec.ts`     | Opt-in achievement panel: 5 badges derived from XP, quizzes, progress, vizzes      |
 
 ---
 
@@ -709,6 +710,31 @@ A small floating badge (stacked above the XP badge on the left) for the opt-in d
 #### Behavior
 
 [`useStreak.ts`](./composables/useStreak.ts) keeps all logic pure and injectable: `getLocalDayKey`, `previousDayKey` (DST-safe calendar-day arithmetic, local `YYYY-MM-DD` keys — consistent with `useFlashcards`), `isValidDayKey`, `normalizeStreakState`, and `recordVisit(state, todayKey)` which returns a NEW state and never mutates the input. The reactive `useStreak()` store hydrates `sdm:streak` + the opt-in flag lazily, records the daily visit on mount (and on enable), and emits `sdm:streak-changed` for a live-region toast. Tests inject explicit day keys rather than faking the clock. The badge is added to `PRINT_HIDE_SELECTORS` (committed print CSS regenerated, sync guard green). Tests: `useStreak.spec.ts` (28) and `StreakBadge.spec.ts` (9).
+
+---
+
+### `<AchievementBadge>`
+
+A small floating badge (stacked above the streak badge on the left) that opens an achievement panel (Task 3.2.3). Opt-in is **off by default** via its own `sdm:achievements:enabled` flag; unlocking progress is derived from existing local state rather than a separate tracking system:
+
+| Badge            | Unlocked when                                                                                |
+| :--------------- | :------------------------------------------------------------------------------------------- |
+| 🌱 First Steps   | 1 page read (an XP `page:` award)                                                            |
+| 🏆 Completionist | Every page seen in a module is completed (heuristic from XP `page:` awards + `sdm:progress`) |
+| 🧠 Quiz Whiz     | 10 perfect (100%) quizzes from `sdm:quiz:records`                                            |
+| 🎛️ Visualizer    | 25 viz interactions (repeat interactions count)                                              |
+| 🌍 Polyglot      | Pages read across 3+ module categories                                                       |
+
+**Note on "25 vizzes":** the site has only 11 distinct visualizers (`VIZ_TOTAL`), and XP is once-per-viz, so "25" is interpreted as **25 viz interactions** rather than 25 distinct vizzes. Every viz interaction (via `[data-viz]` pointer/keyboard or `sdm:viz-completed`) increments a counter; the goal caps at 25.
+
+```html
+<!-- Mounted globally at layout-bottom; no author action needed. -->
+<AchievementBadge />
+```
+
+#### Behavior
+
+[`useAchievements.ts`](./composables/useAchievements.ts) exposes the frozen `ACHIEVEMENT_DEFINITIONS` catalog, pure helpers (`normalizeAchievementsState`, `moduleFromPagePath`, `countCategories`, `evaluateAchievements`), read/write helpers, and the reactive `useAchievements()` store. It re-evaluates on `sdm:xp-changed`, `sdm:completion-changed`, `sdm:quiz-passed` and viz interactions, and emits `sdm:achievements-changed` when new badges unlock (shown as a live-region toast). "Completionist" is necessarily a heuristic: the project ships no static module manifest, so a module is considered complete when every distinct page seen in that module's XP awards is also present in `sdm:progress.completed`. The badge is added to `PRINT_HIDE_SELECTORS` (committed print CSS regenerated, sync guard green). Tests: `useAchievements.spec.ts` (29) and `AchievementBadge.spec.ts` (10).
 
 ---
 

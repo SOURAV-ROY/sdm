@@ -27,6 +27,7 @@ import SuggestEdit from "./components/SuggestEdit.vue";
 import ShortcutsHelp from "./components/ShortcutsHelp.vue";
 import XPBadge from "./components/XPBadge.vue";
 import StreakBadge from "./components/StreakBadge.vue";
+import AchievementBadge from "./components/AchievementBadge.vue";
 import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
 import LoadBalancer from "./components/viz/LoadBalancer.vue";
 import RateLimiter from "./components/viz/RateLimiter.vue";
@@ -71,6 +72,7 @@ export default {
         h(ShortcutsHelp),
         h(XPBadge),
         h(StreakBadge),
+        h(AchievementBadge),
       ],
       "sidebar-nav-before": () => [h(DifficultyFilter), h(SearchSynonyms)],
       "home-features-after": () => h(HomeContent),
@@ -95,6 +97,7 @@ export default {
     app.component("ShortcutsHelp", ShortcutsHelp);
     app.component("XPBadge", XPBadge);
     app.component("StreakBadge", StreakBadge);
+    app.component("AchievementBadge", AchievementBadge);
     app.component("Flashcards", Flashcards);
     app.component("FlashcardReview", Flashcards);
     app.component("TimelineStep", TimelineStep);

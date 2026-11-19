@@ -14,12 +14,12 @@
 | ----- | --------------------------------- | ----------- | ------------ | ----------- |
 | 1     | Quick Wins (Components + Mermaid) | 1.1.1–1.4.5 | 21/21 (100%) | 🟢 Complete |
 | 2     | Animations & Interactivity        | 2.1.1–2.3.4 | 24/24 (100%) | 🟢 Complete |
-| 3     | Learning Effectiveness            | 3.1.1–3.3.5 | 12/21 (57%)  | 🟢 High     |
+| 3     | Learning Effectiveness            | 3.1.1–3.3.5 | 13/21 (62%)  | 🟢 High     |
 | 4     | Architecture & Performance        | 4.1.1–4.4.5 | 1/29 (3%)    | 🔵 Medium   |
 | 5     | Testing Infrastructure            | 5.1.1–5.5.7 | 26/51 (51%)  | 🟣 Critical |
 | 6     | Documentation & DX                | 6.1–6.10    | 0/10 (0%)    | ⚪ Ongoing  |
 
-> **Current Test Status (verified 2026-11-19):** 72 test files · **1011 tests passing** · **93.6% line coverage / 84.13% branch coverage** · 0 bundle budget violations (<300 KB/route).
+> **Current Test Status (verified 2026-11-19):** 74 test files · **1050 tests passing** · **93.51% line coverage / 84.02% branch coverage** · 0 bundle budget violations (<300 KB/route).
 >
 > _Counts reflect the actual `- [x]` / `- [ ]` checkboxes in this file and a live `npm test` / `npm run test:coverage` run. The old `1–10`, `11–22`… ranges came from the earlier 64-task `optimization-guide.md` plan and are no longer used._
 
@@ -254,7 +254,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 - [x] **Task 2.3.4** — **Cursor-following gradient on the hero section**
   - Implemented `calculateHeroGradient()` and `initHeroGradient()` in `useHeroGradient.ts` with CSS custom properties `--hero-mouse-x`, `--hero-mouse-y`, and `--hero-glow-opacity` driving a 600px radial glow pseudo-element on `.VPHero`. Features 60fps `requestAnimationFrame` updates, pointer enter/leave opacity fade, touch event bypass, and reduced-motion disabling. Verified with 6 unit tests.
 
-**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz (`<LoadBalancer>` in 01, `<ConsistentHashRing>` & `<LoadBalancer>` in 02, `<Replication>`, `<Sharding>`, `<CAP>` in 03, `<CacheSim>`, `<BloomFilter>`, `<CDN>` in 04, `<MQ>` in 05, `<Raft>` in 06); reduced-motion respected across all components; mobile touch gestures work smoothly without sticky transforms. All 72 test files and 1011 unit/component tests pass (verified 2026-11-19).
+**✅ Phase 2 Done When:** Every module 01–06 has at least 1 interactive viz (`<LoadBalancer>` in 01, `<ConsistentHashRing>` & `<LoadBalancer>` in 02, `<Replication>`, `<Sharding>`, `<CAP>` in 03, `<CacheSim>`, `<BloomFilter>`, `<CDN>` in 04, `<MQ>` in 05, `<Raft>` in 06); reduced-motion respected across all components; mobile touch gestures work smoothly without sticky transforms. All 74 test files and 1050 unit/component tests pass (verified 2026-11-19).
 
 ---
 
@@ -296,12 +296,13 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
   - **Done (2026-11-19):** Added `.vitepress/theme/composables/useXp.ts` with frozen `XP_AWARDS` ({page:10, quiz:25, viz:50}), pure tested helpers (`makeAwardId`, `isXpSource`, `normalizeXpState`, `applyXpAward` — idempotent/deduped, `vizIdFromEventTarget`, `dispatchQuizPassed`/`dispatchVizCompleted`) and a reactive, SSR-safe `useXp()` store (localStorage keys `sdm:xp` + opt-in `sdm:xp:enabled`, default OFF, lifecycle-guarded listeners). XP hooks into existing signals instead of reimplementing tracking: `sdm:completion-changed` for page reads; a new `sdm:quiz-passed` event dispatched from `Quiz.vue` on a passing score; and a new `sdm:viz-completed` event plus a delegated `[data-viz]` pointer/keyboard listener — `data-viz` was added to all 11 viz roots. Each item is rewarded once (`page:<path>`, `quiz:<id>`, `viz:<id>`) so XP cannot be farmed; every award emits `sdm:xp-changed`. Built `<XPBadge>` (`components/XPBadge.vue`), mounted globally at `layout-bottom`, with an Enable/Off toggle, total + item count, reset, and a gentle `+XP` aria-live toast; added to `PRINT_HIDE_SELECTORS` (committed `custom.css` regenerated, sync guard green). Verified in real Chrome: badge starts "Enable XP", opt-in persists, viz click awarded 50 XP, a second click stayed at 50 (dedup), `sdm:quiz-passed` added 25 and `sdm:completion-changed` added 10 → 85 XP with all three award ids. Documented in `COMPONENTS.md`. 32 composable tests + 9 component tests + 1 new `Quiz.spec.ts` case cover rates, dedup, immutability, malformed-JSON/SSR safety, all event hooks, opt-in gating, reset, and badge a11y/toast.
 - [x] **Task 3.2.2** — Streak counter (daily visit, resets if a day is missed)
   - **Done (2026-11-19):** Added `.vitepress/theme/composables/useStreak.ts` with a pure, fully testable daily-visit store: frozen `EMPTY_STREAK_STATE`, local-day helpers (`getLocalDayKey`, DST-safe `previousDayKey`, `isValidDayKey` — consistent with `useFlashcards`), defensive `normalizeStreakState`, and `recordVisit(state, todayKey)` which returns a NEW state (same day → no-op; consecutive day → count + 1; missed day → reset to 1 while keeping `best`). Reactive `useStreak()` hydrates `sdm:streak` + opt-in flag `sdm:streak:enabled` lazily (default OFF), records today's visit on mount and on enable, emits `sdm:streak-changed`, and is SSR-safe with `getCurrentInstance()`-guarded lifecycle. Built `<StreakBadge>` (`components/StreakBadge.vue`) mounted globally at `layout-bottom` (stacked above XPBadge), with Enable/Off toggle, current + best streak, reset, and a gentle `aria-live` toast; added `.sdm-streak-badge` to `PRINT_HIDE_SELECTORS` (committed `custom.css` regenerated, sync guard green). Verified in real Chrome: starts "Enable streak", opt-in records 1 day, reload is idempotent (stays 1), seeding yesterday's visit then reloading grows 4→5, and seeding a 5-day-old visit resets to 1 while keeping best=9. Documented in `COMPONENTS.md`. 28 composable tests + 9 component tests cover date math (incl. leap year/month rollover), state normalization/malformed JSON/SSR safety, first/repeat/consecutive/missed visits, best tracking, immutability, opt-in gating, mount recording, enable/disable/reset and badge a11y/toast.
-- [ ] **Task 3.2.3** — Achievement badges
+- [x] **Task 3.2.3** — Achievement badges
   - "First Steps" (read 1 page)
   - "Completionist" (100% one module)
   - "Quiz Whiz" (10 perfect quizzes)
   - "Visualizer" (interact with 25 vizzes)
   - "Polyglot" (read pages in 3+ categories)
+  - **Done (2026-11-19):** Added `.vitepress/theme/composables/useAchievements.ts` with the frozen `ACHIEVEMENT_DEFINITIONS` catalog and pure, tested helpers (`normalizeAchievementsState`, `moduleFromPagePath`, `countCategories`, `evaluateAchievements`) plus a reactive SSR-safe `useAchievements()` store (key `sdm:achievements`, independent opt-in `sdm:achievements:enabled`, default OFF). Achievements are derived from existing local state, not a second tracker: First Steps from XP `page:` awards, Quiz Whiz from `sdm:quiz:records` (percentage===100), Polyglot from distinct module categories in XP awards, Visualizer from a viz-interaction counter, and Completionist heuristically from XP `page:` awards + `sdm:progress` (no static module manifest exists). **"25 vizzes" interpretation:** only 11 distinct vizzes exist and XP is once-per-viz, so the goal is 25 viz interactions (repeat counts) — documented in `COMPONENTS.md`. Re-evaluates on `sdm:xp-changed` / `sdm:completion-changed` / `sdm:quiz-passed` / viz interactions and emits `sdm:achievements-changed`. Built `<AchievementBadge>` (`components/AchievementBadge.vue`) mounted globally at `layout-bottom` (stacked above StreakBadge) with an accessible panel listing all five badges, progress counts, locked/unlocked icons, toast and reset; added `.sdm-achievements` to `PRINT_HIDE_SELECTORS` (CSS regenerated, sync guard green). Verified in real Chrome: starts "Enable achievements", opt-in shows 0/5 with all five named, and seeding page awards across 3 modules + 10 perfect quizzes + 25 viz events unlocked all five (5/5). Documented in `COMPONENTS.md`. 29 composable tests + 10 component tests cover the catalog, normalization/malformed JSON/SSR safety, category/quiz counting, all five unlock rules with progress capping, opt-in gating, refresh/event re-evaluation, viz interactions, reset and badge a11y/toast.
 - [ ] **Task 3.2.4** — Profile page `/profile` (local-only, no server)
   - XP, badges, recent activity, export JSON
 - [ ] **Task 3.2.5** — Optional GitHub-style "contribution heatmap" of last 90 days
@@ -373,7 +374,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 ## 🟣 PHASE 5 — Testing Infrastructure (Week 5) ⚠️ CRITICAL
 
-> **Outcome:** Confidence to refactor. `npm test` is now a real Vitest suite (1011 tests, 72 files) — the remaining gaps are E2E coverage, the CI pipeline, and content-quality gates.
+> **Outcome:** Confidence to refactor. `npm test` is now a real Vitest suite (1050 tests, 74 files) — the remaining gaps are E2E coverage, the CI pipeline, and content-quality gates.
 
 ### 5.1 Test Stack Setup
 
@@ -390,7 +391,7 @@ npm install -D markdownlint-cli markdown-link-check
 - [x] **Task 5.1.4** — Add `.markdownlint.json` aligned with Prettier
   - **Done (2026-11-11):** `.markdownlint.json` + `.markdownlintignore` exist; `lint:md` / `lint:md:fix` scripts added; verified clean across 124 markdown files (see Task 1.4.3).
 - [x] **Task 5.1.5** — Update `package.json` scripts:
-  - **Done (2026-09-10, updated 2026-11-17):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. `npm test` now reports **1011 tests across 72 spec files** (verified 2026-11-19) and `npm run build` completes cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
+  - **Done (2026-09-10, updated 2026-11-17):** Replaced placeholder `test` script with full Vitest workflow. Added `test`, `test:watch`, `test:ui`, `test:coverage`, `test:components`, `test:composables`, and `check:all`. `npm test` now reports **1050 tests across 74 spec files** (verified 2026-11-19) and `npm run build` completes cleanly with 0 failures. Devdeps added: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `@vue/test-utils@^2.4.6`, `happy-dom@^15.11.7`.
 
 ### 5.2 Unit Tests (Vitest)
 
@@ -421,7 +422,7 @@ npm install -D markdownlint-cli markdown-link-check
 
 **Acceptance:** ≥80% line coverage on `components/` and `composables/`.
 
-- **Status:** **Exceeded (93.6% line coverage, 84.13% branch coverage, 1011 unit tests passing across 72 test files — verified 2026-11-19 via `npm run test:coverage`).**
+- **Status:** **Exceeded (93.51% line coverage, 84.02% branch coverage, 1050 unit tests passing across 74 test files — verified 2026-11-19 via `npm run test:coverage`).**
 
 ### 5.3 E2E Tests (Playwright)
 
@@ -476,7 +477,7 @@ npm install -D markdownlint-cli markdown-link-check
 
 ## 🏆 High-ROI Next 5 Milestones — What to Build Next
 
-_Refreshed 2026-11-17._ The component library, Mermaid tooling, bundle monitoring and the 1011-test unit suite are complete; the previous list here was four-fifths stale (the hashing ring, rate limiter, link checker and cache simulator all shipped in Phases 1–2). The highest ROI remaining steps are:
+_Refreshed 2026-11-17._ The component library, Mermaid tooling, bundle monitoring and the 1050-test unit suite are complete; the previous list here was four-fifths stale (the hashing ring, rate limiter, link checker and cache simulator all shipped in Phases 1–2). The highest ROI remaining steps are:
 
 1. 🎭 **Playwright E2E & A11y Suite** (`playwright.config.ts`, `e2e/`, `@axe-core/playwright`) — browser smoke tests for navigation, Cmd+K search, dark-mode persistence, quiz flow and responsive breakpoints. _No `playwright.config.ts` or `e2e/` exists yet._
 2. 🧪 **CI Pipeline** (`.github/workflows/ci.yml`) — `lint`, `unit` (coverage upload), `e2e`, `links`, `lighthouse`, `build` and `deploy` jobs. _No workflow file exists yet._
@@ -588,7 +589,7 @@ sdm/
 │       ├── index.ts
 │       ├── *.json                       (10 curriculum quizzes, 5 questions each)
 │       └── SCHEMA.md                    (planned — Task 6.3)
-├── tests/                               (72 spec files, 1011 tests)
+├── tests/                               (74 spec files, 1050 tests)
 │   ├── components/
 │   ├── composables/
 │   └── scripts/
@@ -633,7 +634,7 @@ sdm/
 
 ---
 
-**Total Tasks:** 156 tracked sub-tasks across 6 phases (84 completed, 72 upcoming — re-counted 2026-11-19)
-**Test Suite:** 1011 unit tests passing across 72 test files (93.6% line coverage, 84.13% branch coverage — verified 2026-11-19)
+**Total Tasks:** 156 tracked sub-tasks across 6 phases (85 completed, 71 upcoming — re-counted 2026-11-19)
+**Test Suite:** 1050 unit tests passing across 74 test files (93.51% line coverage, 84.02% branch coverage — verified 2026-11-19)
 **Estimated Effort Remaining:** 4–5 weeks (1 developer) — Phase 4, E2E/CI and Phase 6 are still open
 **Last Updated:** 2026-11-17
