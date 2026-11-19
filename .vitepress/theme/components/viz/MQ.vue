@@ -1,6 +1,7 @@
 <template>
   <div
     class="mq-visualizer"
+    data-viz="message-queue"
     role="region"
     aria-label="Interactive Message Queue Simulator"
   >

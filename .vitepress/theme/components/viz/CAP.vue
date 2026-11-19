@@ -1,6 +1,7 @@
 <template>
   <div
     class="cap-viz"
+    data-viz="cap-theorem"
     role="region"
     aria-label="Interactive CAP and PACELC Theorem Visualizer"
   >

@@ -1,6 +1,7 @@
 <template>
   <div
     class="consistent-hash-viz"
+    data-viz="consistent-hash-ring"
     role="region"
     aria-label="Interactive Consistent Hashing Ring Visualizer"
   >

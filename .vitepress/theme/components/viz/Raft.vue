@@ -1,6 +1,7 @@
 <template>
   <div
     class="raft-viz"
+    data-viz="raft-consensus"
     role="region"
     aria-label="Interactive Raft Consensus Visualizer"
   >

@@ -1,6 +1,7 @@
 <template>
   <div
     class="rate-limiter-viz"
+    data-viz="rate-limiter"
     role="region"
     aria-label="Interactive Rate Limiter Simulator"
   >

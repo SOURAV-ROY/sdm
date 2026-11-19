@@ -1,6 +1,7 @@
 <template>
   <div
     class="cdn-viz"
+    data-viz="cdn-routing"
     role="region"
     aria-label="Interactive CDN Edge Routing Simulator"
   >
