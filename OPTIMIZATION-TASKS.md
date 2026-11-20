@@ -1,3 +1,8 @@
+---
+# Internal task checklist — keep it out of the reader-facing search index.
+search: false
+---
+
 # 🚀 System Design Mastery — Optimization & Interactivity Task List
 
 > **Goal:** Transform the VitePress documentation site into a **highly interactive, animated, and effective** learning platform for system design and software architecture.
@@ -338,6 +343,7 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 - [x] **Task 4.1.2** — Per-route JS budget: <300 KB
   - **Done (2026-09-10, updated 2026-11-19):** Enforced via `scripts/check-bundle-size.mjs` (invoked via `npm run check:bundle` and `npm run check:all`). Inspects all production assets in `.vitepress/dist/assets/` and exits non-zero if any chunk exceeds its budget. 100% compliant across all 249 generated assets (largest JS route is 293.8 KB, under the 300 KB JS budget).
   - **Fixed (2026-11-19) — CSS false positive:** the checker compared _raw_ CSS against the JS-oriented 300 KB threshold, so the theme CSS (grown to 311.7 KB raw after the gamification components) tripped the budget even though it gzips to just **48.5 KB** on the wire. Reworked `scripts/check-bundle-size.mjs` to budget JS raw (<300 KB, per Tasks 1.2.6/4.1.2) and CSS on **gzip** size (<100 KB by default, new `--css-budget=` flag), with a clearer report showing both. Added `tests/scripts/check-bundle-size.spec.ts` (10 tests) including a regression test that a 320 KB raw CSS file (gzip <5 KB) no longer fails. `npm run check:all` is green.
+  - **Fixed (2026-11-20) — `vitepress build` warnings:** (1) `State` was imported as a runtime value in `useFlashcards.ts` but only used as a type (and re-exported), causing Rollup's "imported but never used" warning — it is now a type-only import/export and the one test that used the runtime re-export imports `State` from `ts-fsrs` directly. (2) The generated local-search index chunk had grown to 2,084 KB and exceeded VitePress's 2,000 KB `chunkSizeWarningLimit`; added `search: false` frontmatter to the four internal/meta docs (`README.md`, `OPTIMIZATION-TASKS.md`, `optimization-guide.md`, `optimization-implementation-plan.md`), dropping it to **1,866 KB**. Extended `check-bundle-size.mjs` with a separate lazy-chunk budget (2,000 KB, `--chunk-budget=`) so `assets/chunks/` is now covered by `check:bundle` too. Added `tests/build-hygiene.spec.ts` (6 tests) + 4 new chunk-budget tests; `npm run build` is now warning-free.
 - [ ] **Task 4.1.3** — Image optimization: convert PNGs in `/public` to WebP + AVIF
   - Use `vite-plugin-imagemin` or pre-build script
 - [ ] **Task 4.1.4** — Code-splitting for heavy components (Mermaid, viz simulators)

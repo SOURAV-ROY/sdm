@@ -9,8 +9,8 @@ import {
   FLASHCARDS_STORAGE_KEY,
   FLASHCARDS_DAILY_KEY,
   Rating,
-  State,
 } from "../../.vitepress/theme/composables/useFlashcards";
+import { State } from "ts-fsrs";
 import type { FlashcardItem } from "../../data/flashcards";
 
 const MOCK_ITEMS: FlashcardItem[] = [

@@ -1,10 +1,12 @@
 import { ref, computed } from "vue";
-import { fsrs, createEmptyCard, Rating, State } from "ts-fsrs";
+import { fsrs, createEmptyCard, Rating, type State } from "ts-fsrs";
 import type { Card } from "ts-fsrs";
 import { FLASHCARDS_DATA, type FlashcardItem } from "../../../data/flashcards";
 
-export { Rating, State };
-export type { Card, FlashcardItem };
+// `State` is only used as a type (see `as State` below). Importing/re-exporting
+// it as a value made Rollup report "State is imported but never used".
+export { Rating };
+export type { Card, FlashcardItem, State };
 
 export const FLASHCARDS_STORAGE_KEY = "sdm:flashcards:cards";
 export const FLASHCARDS_DAILY_KEY = "sdm:flashcards:daily";

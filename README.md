@@ -1,3 +1,8 @@
+---
+# The actual home page (`/`) is indexed; this repo README is developer-facing.
+search: false
+---
+
 # 🏗️ System Design Mastery — Comprehensive Guide
 
 > **Master system design from fundamentals to real-world architectures.** A complete, structured, free, and open-source learning platform for software engineers to confidently design large-scale distributed systems used at companies like Google, Netflix, Uber, Amazon, Meta, and Microsoft.

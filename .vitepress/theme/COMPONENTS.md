@@ -873,6 +873,7 @@ To ensure smooth authoring and verification of documentation:
 - **`npm run test:components`**: Runs Vitest component unit tests under `tests/components/`.
 - **`npm run test:composables`**: Runs Vitest composable unit tests under `tests/composables/`.
 - **`npm run check:all`**: Comprehensive pre-push suite running format check, markdown lint, link verification, unit tests, and bundle budget assertion.
+- **`npm run check:bundle`**: Asserts per-route JS (<300 KB raw), theme CSS (<100 KB gzip) and lazy chunks in `assets/chunks/` (<2,000 KB raw, `--chunk-budget=` to override). The chunk budget mirrors VitePress's `chunkSizeWarningLimit` and covers the generated local-search index and Mermaid chunks that `vitepress build` warns about.
 
 ### VS Code Integration
 
