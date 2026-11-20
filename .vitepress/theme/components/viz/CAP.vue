@@ -76,6 +76,14 @@
           >
         </div>
 
+        <p :id="triangleDescriptionId" class="sdm-sr-only">
+          CAP triangle. Current weights: Consistency {{ weights.c }} percent,
+          Availability {{ weights.a }} percent, Partition tolerance
+          {{ weights.p }} percent. Archetype {{ archetype }}.
+          {{ highlightedCount }} databases currently match these coordinates.
+          The database list below offers the same information as text.
+        </p>
+
         <div
           class="svg-container"
           tabindex="0"
@@ -89,6 +97,7 @@
             class="triangle-svg"
             role="img"
             aria-label="CAP Simplex Triangle Diagram"
+            :aria-describedby="triangleDescriptionId"
           >
             <defs>
               <linearGradient id="edge-cp" x1="50%" y1="0%" x2="100%" y2="100%">
@@ -427,7 +436,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, useId } from "vue";
 import {
   type CAPArchetype,
   type CAPWeights,
@@ -441,6 +450,9 @@ import {
   simulatePartitionBehavior,
 } from "../../composables/useCAP";
 import { activateOnKeydown } from "../../composables/useVizKeyboard";
+
+// Task 3.3.4 — stable id for the hidden SVG description.
+const triangleDescriptionId = `sdm-cap-${useId()}`;
 
 // Active weights state (default: CP preset)
 const weights = ref<CAPWeights>({ c: 45, a: 10, p: 45 });

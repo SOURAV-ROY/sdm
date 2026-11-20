@@ -35,6 +35,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | — (all 11 vizzes)                                 | [`useVizKeyboard.ts`](./composables/useVizKeyboard.ts)               | `useVizKeyboard.spec.ts`, `VizKeyboard.spec.ts`                  | Keyboard-equivalent controls, roving arrow keys, and an a11y audit                 |
 | — (all animated sources)                          | [`useReducedMotionAudit.ts`](./composables/useReducedMotionAudit.ts) | `useReducedMotionAudit.spec.ts`, `SystemDesignParticles.spec.ts` | Source audit proving every animation has a reduced-motion fallback                 |
 | — (all colour pairs)                              | [`useColorContrast.ts`](./composables/useColorContrast.ts)           | `useColorContrast.spec.ts`                                       | WCAG AA contrast maths, per-component pair audit, hardcoded-colour guard           |
+| — (all diagrams)                                  | [`useDiagramA11y.ts`](./composables/useDiagramA11y.ts)               | `useDiagramA11y.spec.ts`, `VizDiagramA11y.spec.ts`               | Accessible names + `aria-describedby` hidden descriptions for every diagram        |
 | [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                               | `CAP.spec.ts`                                                    | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split   |
 | [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                             | `Raft.spec.ts`                                                   | Distributed consensus step-through, term counters, leader elections & quorum logs  |
 | [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                               | `CDN.spec.ts`                                                    | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency    |
@@ -511,6 +512,18 @@ All new components now meet WCAG 2.1 AA (4.5:1 body text, 3:1 large text / UI). 
 - **Code & roadmap** — Shiki's `--shiki-light` / `--shiki-dark` inline variables are overridden for the three sub-AA token colours, and the roadmap level/accent tokens were darkened for the light surface.
 
 The new [`useColorContrast.ts`](./composables/useColorContrast.ts) supplies WCAG luminance/ratio maths (with alpha compositing), `auditColorPairs` and a source guard `findForbiddenTextColors`. Its 20 tests cover canonical WCAG examples, an explicit light+dark manifest of every shipped colour pair, and a scan of the theme source asserting no low-contrast hardcoded text colours remain. Verified in Chrome: zero contrast violations on the load-balancing, distributed-databases (CAP) and roadmap pages in both light and dark themes (the only remaining audit hits are SVG `<text>` elements, which paint via `fill`, not `color`).
+
+---
+
+### Diagram screen-reader labels (Task 3.3.4)
+
+Every diagram now has both an accessible name and a plain-text description linked with `aria-describedby`:
+
+- **Mermaid diagrams** — the markdown fence renderer prepends a visually hidden `<p class="sdm-sr-only">` generated from the diagram source (`parseMermaidText` + `diagramToDescription`, now including sequence participants/messages). A client-side `MutationObserver` re-applies `role="img"`, `aria-label` and `aria-describedby` to each `.mermaid` container after the plugin asynchronously replaces the fence, and hides the inner SVG so it is announced once. Works without JS too: the description text is in the SSR HTML.
+- **Hand-built SVG visualizers** — the CAP triangle, CDN world map and consistent-hash ring carry `role="img"`, a label and a live hidden description of their current state. The home-page canvas topology and the contribution heatmap grid do the same.
+- **`<MermaidBlock>`** — its slotted SVG is labelled in `onMounted` with a stable `useId()`-based description that stays in sync when the diagram source changes.
+
+The new [`useDiagramA11y.ts`](./composables/useDiagramA11y.ts) provides deterministic id generation, HTML injection, the client-side labeling pass and `auditDiagramLabels()`. Tests: `useDiagramA11y.spec.ts` (17), `VizDiagramA11y.spec.ts` (9), extended `MermaidBlock.spec.ts` (14) and `SystemDesignParticles.spec.ts` (4). Verified in Chrome: all 11 Mermaid diagrams on the load-balancing page expose `role="img"`, `aria-label`, a resolvable `aria-describedby` and hidden non-empty text.
 
 ---
 

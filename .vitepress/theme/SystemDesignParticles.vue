@@ -4,12 +4,31 @@
     class="system-particles-container"
     :class="{ 'particles-active': isActive }"
   >
-    <canvas ref="canvasRef"></canvas>
+    <p :id="diagramDescriptionId" class="sdm-sr-only">
+      Animated system-design topology: clients connect through DNS and a CDN to
+      a load balancer, which fans requests out to gateway services, caches,
+      databases, queues and background workers. The graphic is illustrative; the
+      documentation describes each component in text.
+    </p>
+    <canvas
+      ref="canvasRef"
+      role="img"
+      aria-label="Illustrative system architecture topology"
+      :aria-describedby="diagramDescriptionId"
+    ></canvas>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, computed, nextTick } from "vue";
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  computed,
+  nextTick,
+  useId,
+} from "vue";
 import { useData } from "vitepress";
 import { useReducedMotion } from "./composables/useReducedMotion";
 
@@ -27,6 +46,8 @@ const isActive = computed(() => shouldRender.value);
 
 const containerRef = ref(null);
 const canvasRef = ref(null);
+// Task 3.3.4 — stable id for the hidden canvas description.
+const diagramDescriptionId = `sdm-particles-${useId()}`;
 
 // ─── mutable module-level state (reset-safe) ───────────────────────────────
 let ctx = null;

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { reactive } from "vue";
 import SystemDesignParticles from "../../.vitepress/theme/SystemDesignParticles.vue";
+import { auditDiagramLabels } from "../../.vitepress/theme/composables/useDiagramA11y";
 
 const mockFrontmatter = reactive<{ value: { layout?: string } }>({
   value: { layout: "home" },
@@ -105,6 +106,21 @@ describe("SystemDesignParticles — reduced motion", () => {
     expect(wrapper.find(".system-particles-container").exists()).toBe(true);
     expect(wrapper.find(".particles-active").exists()).toBe(true);
     await flush();
+    wrapper.unmount();
+  });
+
+  it("gives the topology canvas a name and hidden description", async () => {
+    mockReducedMotion(true);
+    mockCanvasAndFrame();
+    const wrapper = mount(SystemDesignParticles);
+    await flush();
+
+    const canvas = wrapper.find("canvas");
+    expect(canvas.attributes("role")).toBe("img");
+    const id = canvas.attributes("aria-describedby");
+    expect(id).toBeTruthy();
+    expect(wrapper.find(`[id="${id}"]`).text()).toContain("topology");
+    expect(auditDiagramLabels(wrapper.element)).toEqual([]);
     wrapper.unmount();
   });
 

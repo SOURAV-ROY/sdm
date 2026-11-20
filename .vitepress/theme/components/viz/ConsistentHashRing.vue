@@ -98,10 +98,20 @@
     </div>
 
     <!-- ── Interactive Ring SVG ────────────────────────────────────────── -->
+    <p :id="ringDescriptionId" class="sdm-sr-only">
+      Consistent hashing ring with {{ servers.length }} physical servers and
+      {{ servers.length * vNodesCount }} virtual nodes.
+      {{ computedKeys.length }}
+      request keys are placed on the ring and each is routed clockwise to its
+      assigned server. The server table below lists the exact ownership shares.
+    </p>
     <div class="svg-container" ref="svgContainerRef">
       <svg
         viewBox="0 0 560 560"
         class="ring-svg"
+        role="img"
+        aria-label="Consistent Hashing Ring"
+        :aria-describedby="ringDescriptionId"
         @pointermove="onPointerMove"
         @pointerup="onPointerUp"
         @pointercancel="onPointerUp"
@@ -366,7 +376,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, useId } from "vue";
 import {
   angleToPoint,
   pointToAngle,
@@ -398,6 +408,8 @@ const newKeyInput = ref<string>("");
 const latestRemapMessage = ref<string>("");
 const draggingServerId = ref<string | null>(null);
 const svgContainerRef = ref<HTMLElement | null>(null);
+// Task 3.3.4 — stable id for the hidden SVG description.
+const ringDescriptionId = `sdm-ring-${useId()}`;
 
 // ── Computed Ring Nodes & Mappings ───────────────────────────────────────────
 const virtualNodes = computed(() =>

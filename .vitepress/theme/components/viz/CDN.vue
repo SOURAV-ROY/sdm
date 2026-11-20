@@ -92,12 +92,19 @@
     </div>
 
     <!-- ── Interactive SVG World Map ────────────────────────────────────── -->
+    <p :id="mapDescriptionId" class="sdm-sr-only">
+      World map of CDN edge locations. Client in {{ activeClient.city }},
+      {{ activeClient.country }} is routed to the nearest point of presence,
+      {{ metrics.nearestPoP.city }}. Delivery mode is {{ cacheMode }}; effective
+      latency {{ activeLatency }} milliseconds.
+    </p>
     <div class="map-card">
       <svg
         viewBox="0 0 800 400"
         class="world-map-svg"
         role="img"
         aria-label="World Map with Edge PoP Locations"
+        :aria-describedby="mapDescriptionId"
       >
         <defs>
           <linearGradient id="edge-flow" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -363,7 +370,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, useId } from "vue";
 import {
   getEdgePoPs,
   getClientLocations,
@@ -379,6 +386,9 @@ const CACHE_MODES: readonly CacheMode[] = Object.freeze([
   "miss",
   "bypass",
 ]);
+
+// Task 3.3.4 — stable id for the hidden SVG description.
+const mapDescriptionId = `sdm-cdn-${useId()}`;
 
 const pops = getEdgePoPs();
 const clientOptions = getClientLocations();
