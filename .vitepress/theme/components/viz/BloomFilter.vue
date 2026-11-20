@@ -646,7 +646,7 @@ onMounted(() => {
 }
 
 .btn-add {
-  background: #10b981;
+  background: #047857;
   color: #ffffff;
   border-color: #10b981;
 }
@@ -666,14 +666,14 @@ onMounted(() => {
 }
 
 .btn-burst {
-  background: #8b5cf6;
+  background: #6d28d9;
   color: #ffffff;
   border-color: #8b5cf6;
 }
 
 .btn-reset:hover {
   border-color: #ef4444;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 /* ── Telemetry Bar ─────────────────────────────────────────────────── */
@@ -769,7 +769,7 @@ onMounted(() => {
 }
 
 .bit-cell.bit-active .bit-val {
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .bit-cell.bit-highlighted {
@@ -805,19 +805,19 @@ onMounted(() => {
 .verdict-definitely-not {
   background: rgba(16, 185, 129, 0.1);
   border-color: rgba(16, 185, 129, 0.3);
-  color: #065f46;
+  color: var(--sdm-text-success);
 }
 
 .verdict-true-positive {
   background: rgba(59, 130, 246, 0.1);
   border-color: rgba(59, 130, 246, 0.3);
-  color: #1e40af;
+  color: var(--sdm-text-info);
 }
 
 .verdict-false-positive {
   background: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.35);
-  color: #92400e;
+  color: var(--sdm-text-warning);
 }
 
 /* ── Inserted Tape ─────────────────────────────────────────────────── */
@@ -882,7 +882,7 @@ onMounted(() => {
   border-radius: 4px;
   background: rgba(16, 185, 129, 0.08);
   border: 1px solid #10b981;
-  color: #065f46;
+  color: var(--sdm-text-success);
 }
 
 .tape-empty {
@@ -932,11 +932,11 @@ onMounted(() => {
 .td-cell.cell-active {
   background: rgba(59, 130, 246, 0.08);
   font-weight: 700;
-  color: #1e40af;
+  color: var(--sdm-text-info);
 }
 
 .td-cell.cell-queried {
-  background: #3b82f6;
+  background: #2563eb;
   color: #ffffff;
   font-weight: 800;
 }

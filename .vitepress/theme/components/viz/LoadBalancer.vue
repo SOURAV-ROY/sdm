@@ -480,7 +480,7 @@ onBeforeUnmount(() => {
 }
 
 .algo-tab.active {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
   font-weight: 600;
@@ -535,13 +535,13 @@ onBeforeUnmount(() => {
 }
 
 .btn-primary {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
 }
 
 .btn-primary:hover {
-  background: var(--vp-c-brand-2);
+  background: var(--sdm-brand-solid-hover);
 }
 
 .btn-secondary {
@@ -551,7 +551,7 @@ onBeforeUnmount(() => {
 }
 
 .btn-active-auto {
-  background: #ef4444 !important;
+  background: #dc2626 !important;
   color: #ffffff !important;
   border-color: #ef4444 !important;
 }

@@ -736,13 +736,13 @@ function resetToCanonical() {
 }
 
 .btn-primary {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   color: #ffffff;
   border-color: var(--vp-c-brand-1);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--vp-c-brand-2);
+  background: var(--sdm-brand-solid-hover);
   color: #ffffff;
 }
 

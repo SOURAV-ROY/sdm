@@ -465,15 +465,15 @@ function getOpBannerClass(status: string): string {
 }
 
 .pill-hits strong {
-  color: #10b981;
+  color: var(--sdm-text-success);
 }
 
 .pill-misses strong {
-  color: #f59e0b;
+  color: var(--sdm-text-warning);
 }
 
 .pill-evicts strong {
-  color: #ef4444;
+  color: var(--sdm-text-danger);
 }
 
 /* ── Policy Tabs ─────────────────────────────────────────────────────── */
@@ -505,7 +505,7 @@ function getOpBannerClass(status: string): string {
 }
 
 .policy-tab.active {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
   font-weight: 600;
@@ -598,13 +598,13 @@ function getOpBannerClass(status: string): string {
 }
 
 .btn-primary {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--vp-c-brand-2);
+  background: var(--sdm-brand-solid-hover);
 }
 
 .btn-secondary {
@@ -614,7 +614,7 @@ function getOpBannerClass(status: string): string {
 }
 
 .btn-preset {
-  background: #6366f1;
+  background: #4f46e5;
   color: #ffffff;
   border-color: #6366f1;
 }
@@ -646,19 +646,19 @@ function getOpBannerClass(status: string): string {
 .banner-hit {
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid #10b981;
-  color: #047857;
+  color: var(--sdm-text-success);
 }
 
 .banner-miss {
   background: rgba(245, 158, 11, 0.12);
   border: 1px solid #f59e0b;
-  color: #b45309;
+  color: var(--sdm-text-warning);
 }
 
 .banner-evict {
   background: rgba(239, 68, 68, 0.12);
   border: 1px solid #ef4444;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .banner-info {
@@ -765,7 +765,7 @@ function getOpBannerClass(status: string): string {
 
 .tag-victim {
   background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .slot-body {
@@ -831,17 +831,17 @@ function getOpBannerClass(status: string): string {
 
 .log-hit .log-badge {
   background: rgba(16, 185, 129, 0.15);
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .log-miss .log-badge {
   background: rgba(245, 158, 11, 0.15);
-  color: #b45309;
+  color: var(--sdm-text-warning);
 }
 
 .log-evicted .log-badge {
   background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .log-reason {

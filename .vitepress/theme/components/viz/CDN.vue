@@ -494,19 +494,19 @@ function buildArcPath(x1: number, y1: number, x2: number, y2: number): string {
 
 .pill-hit {
   background: rgba(16, 185, 129, 0.12);
-  color: #059669;
+  color: var(--sdm-text-success);
   border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 .pill-miss {
   background: rgba(245, 158, 11, 0.12);
-  color: #d97706;
+  color: var(--sdm-text-warning);
   border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
 .pill-bypass {
   background: rgba(239, 68, 68, 0.12);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
 

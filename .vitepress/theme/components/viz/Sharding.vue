@@ -481,7 +481,7 @@ onMounted(() => {
   border-radius: 8px;
   margin-bottom: 1.25rem;
   font-size: 0.85rem;
-  color: #065f46;
+  color: var(--sdm-text-success);
 }
 
 .migration-icon {

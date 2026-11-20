@@ -596,11 +596,11 @@ onBeforeUnmount(() => {
 }
 
 .pill-allowed strong {
-  color: #10b981;
+  color: var(--sdm-text-success);
 }
 
 .pill-denied strong {
-  color: #ef4444;
+  color: var(--sdm-text-danger);
 }
 
 /* ── Tabs ────────────────────────────────────────────────────────────── */
@@ -632,7 +632,7 @@ onBeforeUnmount(() => {
 }
 
 .algo-tab.active {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
   font-weight: 600;
@@ -714,13 +714,13 @@ onBeforeUnmount(() => {
 }
 
 .btn-primary {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
 }
 
 .btn-primary:hover {
-  background: var(--vp-c-brand-2);
+  background: var(--sdm-brand-solid-hover);
 }
 
 .btn-secondary {
@@ -730,7 +730,7 @@ onBeforeUnmount(() => {
 }
 
 .btn-auto-active {
-  background: #ef4444 !important;
+  background: #dc2626 !important;
   color: #ffffff !important;
 }
 
@@ -751,13 +751,13 @@ onBeforeUnmount(() => {
 .status-200 {
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid #10b981;
-  color: #047857;
+  color: var(--sdm-text-success);
 }
 
 .status-429 {
   background: rgba(239, 68, 68, 0.12);
   border: 1px solid #ef4444;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .status-code {
@@ -955,12 +955,12 @@ onBeforeUnmount(() => {
 
 .log-allowed .log-code-badge {
   background: rgba(16, 185, 129, 0.15);
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .log-denied .log-code-badge {
   background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .log-text {

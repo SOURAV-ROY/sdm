@@ -329,11 +329,11 @@ onBeforeUnmount(() => {
 }
 
 .pill-lag strong {
-  color: #f59e0b;
+  color: var(--sdm-text-warning);
 }
 
 .pill-dlq strong {
-  color: #ef4444;
+  color: var(--sdm-text-danger);
 }
 
 /* ── Explainer ───────────────────────────────────────────────────────── */
@@ -418,17 +418,17 @@ onBeforeUnmount(() => {
 }
 
 .btn-primary {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
 }
 
 .btn-primary:hover {
-  background: var(--vp-c-brand-2);
+  background: var(--sdm-brand-solid-hover);
 }
 
 .btn-auto-active {
-  background: #ef4444 !important;
+  background: #dc2626 !important;
   color: #ffffff !important;
 }
 
@@ -625,7 +625,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   font-size: 13px;
   font-weight: 600;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
   margin-bottom: 8px;
 }
 
@@ -653,7 +653,7 @@ onBeforeUnmount(() => {
 
 .dlq-order {
   font-weight: 600;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .dlq-part {

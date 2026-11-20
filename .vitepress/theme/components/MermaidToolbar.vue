@@ -152,7 +152,7 @@ const copyClass = computed(() => {
 }
 
 .mermaid-toolbar__btn--err {
-  color: #ef4444;
+  color: var(--sdm-text-danger);
 }
 
 .mermaid-toolbar__sep {

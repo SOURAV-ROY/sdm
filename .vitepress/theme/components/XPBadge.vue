@@ -124,7 +124,7 @@ const sourceLabel: Record<string, string> = {
 }
 
 .sdm-xp-badge__bolt {
-  color: #f59e0b;
+  color: var(--sdm-text-warning);
 }
 
 .sdm-xp-badge__total {
@@ -170,7 +170,7 @@ const sourceLabel: Record<string, string> = {
   margin-bottom: 6px;
   border-radius: 6px;
   padding: 4px 8px;
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   color: #fff;
   font-size: 11px;
   white-space: nowrap;

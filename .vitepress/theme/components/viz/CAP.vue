@@ -652,25 +652,25 @@ function focusDb(db: DatabaseProfile) {
 
 .pill-cp {
   background: rgba(56, 189, 248, 0.15);
-  color: #0284c7;
+  color: var(--sdm-text-sky);
   border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
 .pill-ap {
   background: rgba(52, 211, 153, 0.15);
-  color: #059669;
+  color: var(--sdm-text-success);
   border: 1px solid rgba(52, 211, 153, 0.3);
 }
 
 .pill-ca {
   background: rgba(244, 63, 94, 0.15);
-  color: #e11d48;
+  color: var(--sdm-text-danger);
   border: 1px solid rgba(244, 63, 94, 0.3);
 }
 
 .pill-tunable {
   background: rgba(168, 85, 247, 0.15);
-  color: #7c3aed;
+  color: var(--sdm-text-violet);
   border: 1px solid rgba(168, 85, 247, 0.3);
 }
 
@@ -729,12 +729,12 @@ function focusDb(db: DatabaseProfile) {
 }
 
 .tag-cp {
-  background: #0284c7;
+  background: #0369a1;
   color: #ffffff;
 }
 
 .tag-ap {
-  background: #059669;
+  background: #047857;
   color: #ffffff;
 }
 
@@ -990,15 +990,15 @@ function focusDb(db: DatabaseProfile) {
 }
 
 .text-c {
-  color: #0284c7;
+  color: var(--sdm-text-sky);
 }
 
 .text-a {
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .text-p {
-  color: #d97706;
+  color: var(--sdm-text-warning);
 }
 
 .slider-val {
@@ -1113,17 +1113,17 @@ function focusDb(db: DatabaseProfile) {
 
 .badge-cp {
   background: rgba(56, 189, 248, 0.2);
-  color: #0284c7;
+  color: var(--sdm-text-sky);
 }
 
 .badge-ap {
   background: rgba(52, 211, 153, 0.2);
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .badge-ca {
   background: rgba(244, 63, 94, 0.2);
-  color: #e11d48;
+  color: var(--sdm-text-danger);
 }
 
 .pacelc-badge {
@@ -1352,7 +1352,7 @@ function focusDb(db: DatabaseProfile) {
   font-size: 0.68rem;
   font-weight: 700;
   background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
   border: 1px solid rgba(239, 68, 68, 0.3);
   padding: 0.2rem 0.5rem;
   border-radius: 9999px;

@@ -34,6 +34,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                                    | `MermaidToolbar.spec.ts`                                         | Action bar hosting zoom percentage, copy trigger, and text fallback switch         |
 | — (all 11 vizzes)                                 | [`useVizKeyboard.ts`](./composables/useVizKeyboard.ts)               | `useVizKeyboard.spec.ts`, `VizKeyboard.spec.ts`                  | Keyboard-equivalent controls, roving arrow keys, and an a11y audit                 |
 | — (all animated sources)                          | [`useReducedMotionAudit.ts`](./composables/useReducedMotionAudit.ts) | `useReducedMotionAudit.spec.ts`, `SystemDesignParticles.spec.ts` | Source audit proving every animation has a reduced-motion fallback                 |
+| — (all colour pairs)                              | [`useColorContrast.ts`](./composables/useColorContrast.ts)           | `useColorContrast.spec.ts`                                       | WCAG AA contrast maths, per-component pair audit, hardcoded-colour guard           |
 | [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                               | `CAP.spec.ts`                                                    | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split   |
 | [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                             | `Raft.spec.ts`                                                   | Distributed consensus step-through, term counters, leader elections & quorum logs  |
 | [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                               | `CDN.spec.ts`                                                    | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency    |
@@ -497,6 +498,19 @@ Every animation in the site collapses to a static state when the OS reports `pre
 3. **JavaScript animation** — `SystemDesignParticles.vue` (home-page canvas) uses `useReducedMotion()` to skip its `requestAnimationFrame` loop entirely: reduced-motion users get one static topology frame, pointer ripples/pulses are disabled, and a live preference change stops/restarts the loop with a static repaint. Other JS motion composables (`useConfetti`, `useCardTilt`, `useHeroGradient`, `useDarkModeTransition`, `useScrollAnimation`, `useTimelineStep`) were already guarded.
 
 The new [`useReducedMotionAudit.ts`](./composables/useReducedMotionAudit.ts) provides pure source-level helpers (`hasMotionDeclarations`, `extractReducedMotionBlocks`, `hasStaticMotionOverride`, `auditCssMotion`, `auditJsMotion`). Its spec scans the whole theme plus `roadmap.html` on every test run and fails if any animated file lacks a working fallback; `MEASUREMENT_RAF_ALLOWLIST` documents the one `requestAnimationFrame` use that only measures layout (`ReadingProgressBar.vue`, whose transition is covered in CSS). Behavioral coverage in `SystemDesignParticles.spec.ts` proves the reduced-motion path schedules exactly one frame while normal motion keeps the loop running. Tests: `useReducedMotionAudit.spec.ts` (16) and `SystemDesignParticles.spec.ts` (3).
+
+---
+
+### WCAG AA colour contrast (Task 3.3.3)
+
+All new components now meet WCAG 2.1 AA (4.5:1 body text, 3:1 large text / UI). A real-browser audit of representative pages in both themes drove the fixes, which are centralised in [`custom.css`](./custom.css):
+
+- **Theme tokens** — `--vp-c-text-3` raised to `#5c6672` / `#a6a6ae` (was 2.87:1 / 3.2:1), `--vp-c-brand-1` darkened to `#03694b` in light mode so branded text stays AA on the translucent brand tint, and `--vp-c-bg-mute` is now defined per theme (VitePress has no such token, so visualizer cards fell back to `#f8fafc` in dark mode with light text on it).
+- **Semantic text tokens** — `--sdm-text-success|warning|danger|info|sky|violet` with light and dark values replace the hardcoded emerald/amber/red/blue/violet text colours that were failing (89 declarations across the component library).
+- **Solid button fills** — `--sdm-brand-solid` / `--sdm-brand-solid-hover` are dark in both themes so white button text is always ≥5.48:1; other white-on-colour buttons were darkened (`#10b981 → #047857`, `#ef4444 → #dc2626`, `#3b82f6 → #2563eb`, etc.).
+- **Code & roadmap** — Shiki's `--shiki-light` / `--shiki-dark` inline variables are overridden for the three sub-AA token colours, and the roadmap level/accent tokens were darkened for the light surface.
+
+The new [`useColorContrast.ts`](./composables/useColorContrast.ts) supplies WCAG luminance/ratio maths (with alpha compositing), `auditColorPairs` and a source guard `findForbiddenTextColors`. Its 20 tests cover canonical WCAG examples, an explicit light+dark manifest of every shipped colour pair, and a scan of the theme source asserting no low-contrast hardcoded text colours remain. Verified in Chrome: zero contrast violations on the load-balancing, distributed-databases (CAP) and roadmap pages in both light and dark themes (the only remaining audit hits are SVG `<text>` elements, which paint via `fill`, not `color`).
 
 ---
 

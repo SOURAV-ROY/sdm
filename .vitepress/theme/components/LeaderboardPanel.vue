@@ -231,7 +231,7 @@ const tiers = computed(() => RANK_TIERS);
 .sdm-leaderboard__you-tag {
   border-radius: 999px;
   padding: 1px 7px;
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   color: #fff;
   font-size: 10px;
 }

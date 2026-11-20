@@ -482,11 +482,11 @@ defineExpose({
 .sdm-flashcards__stat-pill--due {
   background: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.4);
-  color: #b45309;
+  color: var(--sdm-text-warning);
 }
 
 :root.dark .sdm-flashcards__stat-pill--due {
-  color: #fbbf24;
+  color: var(--sdm-text-warning);
 }
 
 .sdm-flashcards__progress-track {
@@ -547,7 +547,7 @@ defineExpose({
 
 .sdm-flashcards__cat-btn.is-active,
 .sdm-flashcards__mode-btn.is-active {
-  background: var(--vp-c-brand-1, #10b981);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1, #10b981);
   color: #ffffff;
   font-weight: 500;
@@ -653,19 +653,19 @@ defineExpose({
 .badge--new {
   background: rgba(59, 130, 246, 0.12);
   border-color: rgba(59, 130, 246, 0.4);
-  color: #2563eb;
+  color: var(--sdm-text-info);
 }
 
 .badge--due {
   background: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.4);
-  color: #d97706;
+  color: var(--sdm-text-warning);
 }
 
 .badge--learned {
   background: rgba(16, 185, 129, 0.12);
   border-color: rgba(16, 185, 129, 0.4);
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .sdm-flashcards__card-body {
@@ -808,25 +808,25 @@ defineExpose({
 .sdm-flashcards__rate-btn--again:hover {
   border-color: #ef4444;
   background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  color: var(--sdm-text-danger);
 }
 
 .sdm-flashcards__rate-btn--hard:hover {
   border-color: #f59e0b;
   background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
+  color: var(--sdm-text-warning);
 }
 
 .sdm-flashcards__rate-btn--good:hover {
   border-color: #10b981;
   background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
+  color: var(--sdm-text-success);
 }
 
 .sdm-flashcards__rate-btn--easy:hover {
   border-color: #3b82f6;
   background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
+  color: var(--sdm-text-info);
 }
 
 /* Footer Navigation */
@@ -859,7 +859,7 @@ defineExpose({
 }
 
 .sdm-flashcards__flip-action-btn {
-  background: var(--vp-c-brand-1, #10b981);
+  background: var(--sdm-brand-solid);
   color: #ffffff;
   border-color: var(--vp-c-brand-1, #10b981);
 }
