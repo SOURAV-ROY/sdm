@@ -512,7 +512,7 @@ defineExpose({
 }
 
 .sdm-playground__preset-btn.is-active {
-  background: var(--vp-c-brand-1, #646cff);
+  background: var(--sdm-brand-solid);
   color: white;
   border-color: var(--vp-c-brand-1, #646cff);
 }
@@ -604,7 +604,7 @@ defineExpose({
 
 .sdm-playground__run-btn {
   padding: 10px 24px;
-  background: var(--vp-c-brand-1, #646cff);
+  background: var(--sdm-brand-solid);
   color: white;
   border: none;
   border-radius: 8px;
@@ -670,7 +670,7 @@ defineExpose({
 
 .sdm-playground__error-badge {
   font-size: 0.78rem;
-  color: #ef4444;
+  color: var(--sdm-text-danger);
   font-weight: 500;
 }
 
@@ -697,7 +697,7 @@ defineExpose({
 }
 
 .sdm-playground__output.has-error {
-  color: #ef4444;
+  color: var(--sdm-text-danger);
 }
 
 @media (max-width: 640px) {
@@ -731,12 +731,15 @@ defineExpose({
   }
 }
 
+/* Task 3.3.2: skip the infinite spin and all hover/panel transitions. */
 @media (prefers-reduced-motion: reduce) {
+  .sdm-playground,
   .sdm-playground *,
   .sdm-playground *::before,
   .sdm-playground *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>

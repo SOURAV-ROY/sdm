@@ -11,6 +11,7 @@ import {
   extractCodeLanguage,
   injectCodeCopyButton,
 } from "./theme/composables/useCodeCopy";
+import { injectDiagramDescription } from "./theme/composables/useDiagramA11y";
 
 function toDisplayName(dirName: string): string {
   return dirName
@@ -192,6 +193,12 @@ export default withMermaid(
             const html = defaultFence(tokens, idx, options, env, self);
             const token = tokens[idx];
             const lang = extractCodeLanguage(token.info);
+
+            // Task 3.3.4 — Mermaid diagrams get an accessible name and a
+            // visually hidden plain-text description generated from source.
+            if (lang === "mermaid") {
+              return injectDiagramDescription(html, token.content, "Diagram");
+            }
             return injectCodeCopyButton(html, token.content, lang);
           };
         }

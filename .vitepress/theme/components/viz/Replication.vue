@@ -377,12 +377,12 @@ function resetCluster() {
 
 .pill-strong {
   border-color: #10b981;
-  color: #047857;
+  color: var(--sdm-text-success);
 }
 
 .pill-eventual {
   border-color: #f59e0b;
-  color: #b45309;
+  color: var(--sdm-text-warning);
 }
 
 .latency-note {
@@ -481,6 +481,12 @@ function resetCluster() {
   width: 120px;
 }
 
+/* Task 3.3.5: visible focus indicator for the custom-styled inputs. */
+.sim-input:focus-visible {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft, rgba(16, 185, 129, 0.25));
+}
+
 .val-input {
   width: 100px;
 }
@@ -498,30 +504,30 @@ function resetCluster() {
 }
 
 .btn-primary {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--vp-c-brand-2);
+  background: var(--sdm-brand-solid-hover);
 }
 
 .btn-failover {
   background: rgba(239, 68, 68, 0.12);
   border-color: #ef4444;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .btn-failover:hover:not(:disabled) {
-  background: #ef4444;
+  background: #dc2626;
   color: #ffffff;
 }
 
 .btn-recover {
   background: rgba(16, 185, 129, 0.12);
   border-color: #10b981;
-  color: #047857;
+  color: var(--sdm-text-success);
 }
 
 .btn-ghost {
@@ -602,12 +608,12 @@ function resetCluster() {
 
 .replica-badge {
   background: rgba(59, 130, 246, 0.15);
-  color: #2563eb;
+  color: var(--sdm-text-info);
 }
 
 .failed-badge {
   background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .region-tag {
@@ -631,7 +637,7 @@ function resetCluster() {
 }
 
 .lag-warning {
-  color: #f59e0b;
+  color: var(--sdm-text-warning);
 }
 
 .node-data-preview {
@@ -736,5 +742,15 @@ function resetCluster() {
   color: var(--vp-c-text-3);
   font-style: italic;
   padding: 6px 0;
+}
+
+/* Task 3.3.2: reduced-motion fallback (incl. the promotePulse animation). */
+@media (prefers-reduced-motion: reduce) {
+  .replication-viz,
+  .replication-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>

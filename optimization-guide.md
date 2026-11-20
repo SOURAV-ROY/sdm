@@ -1,3 +1,8 @@
+---
+# Internal optimization guide — not part of the learning content index.
+search: false
+---
+
 # 🚀 SDM Optimization — Your Complete Guide
 
 ## 📍 Where You Are Right Now

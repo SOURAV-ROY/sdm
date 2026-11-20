@@ -146,13 +146,13 @@ onBeforeUnmount(reset);
 }
 
 .sdm-code-copy__button--copied {
-  color: #059669;
+  color: var(--sdm-text-success);
   border-color: #10b981;
   background: rgba(16, 185, 129, 0.08);
 }
 
 .sdm-code-copy__button--error {
-  color: #dc2626;
+  color: var(--sdm-text-danger);
   border-color: #ef4444;
 }
 

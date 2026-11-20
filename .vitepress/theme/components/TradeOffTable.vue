@@ -502,7 +502,7 @@ const expandableCount = computed(
 }
 
 .tradeoff-table__toggle[aria-expanded="true"] {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   color: #fff;
   border-color: var(--vp-c-brand-1);
 }

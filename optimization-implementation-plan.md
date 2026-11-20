@@ -1,3 +1,8 @@
+---
+# Internal implementation plan — not part of the learning content index.
+search: false
+---
+
 # 🚀 SDM Full Optimization — Implementation Plan
 
 ## Overview

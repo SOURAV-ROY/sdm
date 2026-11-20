@@ -208,7 +208,7 @@ defineExpose({
 }
 
 .sdm-difficulty-filter__reset:hover {
-  background-color: var(--vp-c-brand-1, #10b981);
+  background-color: var(--sdm-brand-solid);
   color: #ffffff;
   border-color: var(--vp-c-brand-1, #10b981);
 }
@@ -344,37 +344,37 @@ defineExpose({
 .sdm-difficulty-filter__btn.btn--beginner.is-active {
   background-color: rgba(16, 185, 129, 0.12);
   border-color: rgba(16, 185, 129, 0.45);
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 :root.dark .sdm-difficulty-filter__btn.btn--beginner.is-active {
   background-color: rgba(16, 185, 129, 0.18);
   border-color: rgba(16, 185, 129, 0.5);
-  color: #34d399;
+  color: var(--sdm-text-success);
 }
 
 .sdm-difficulty-filter__btn.btn--intermediate.is-active {
   background-color: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.45);
-  color: #d97706;
+  color: var(--sdm-text-warning);
 }
 
 :root.dark .sdm-difficulty-filter__btn.btn--intermediate.is-active {
   background-color: rgba(245, 158, 11, 0.18);
   border-color: rgba(245, 158, 11, 0.5);
-  color: #fbbf24;
+  color: var(--sdm-text-warning);
 }
 
 .sdm-difficulty-filter__btn.btn--advanced.is-active {
   background-color: rgba(239, 68, 68, 0.12);
   border-color: rgba(239, 68, 68, 0.45);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 :root.dark .sdm-difficulty-filter__btn.btn--advanced.is-active {
   background-color: rgba(239, 68, 68, 0.18);
   border-color: rgba(239, 68, 68, 0.5);
-  color: #f87171;
+  color: var(--sdm-text-danger);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -133,7 +133,7 @@ describe("read/write state and opt-in", () => {
 
   it("is safe when localStorage is unavailable (SSR)", () => {
     const original = window.localStorage;
-    // @ts-expect-error deliberately remove for the SSR check
+    // @ts-ignore deliberately remove for the SSR check
     delete window.localStorage;
     try {
       expect(readXpState()).toEqual({ total: 0, awards: {} });

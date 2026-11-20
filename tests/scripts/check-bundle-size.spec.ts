@@ -19,11 +19,13 @@ import os from "node:os";
 import path from "node:path";
 import {
   DEFAULT_BUDGET_KB,
+  DEFAULT_CHUNK_BUDGET_KB,
   DEFAULT_CSS_BUDGET_KB,
   assetKind,
   buildReport,
   kb,
   readAssets,
+  readChunkAssets,
 } from "../../scripts/check-bundle-size.mjs";
 
 const RAW_BIG_CSS = "a".repeat(320 * 1024); // 320 KB raw, compresses tiny
@@ -53,6 +55,8 @@ describe("defaults", () => {
   it("uses documented budgets", () => {
     expect(DEFAULT_BUDGET_KB).toBe(300);
     expect(DEFAULT_CSS_BUDGET_KB).toBe(100);
+    // Matches Rollup's chunkSizeWarningLimit in .vitepress/config.ts.
+    expect(DEFAULT_CHUNK_BUDGET_KB).toBe(2000);
   });
 });
 
@@ -141,6 +145,64 @@ describe("readAssets", () => {
       expect(assets).toHaveLength(1);
       expect(assets[0].kind).toBe("css");
       expect(assets[0].gzipKb).toBeLessThan(5);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("lazy chunk budget (search index / Mermaid)", () => {
+  function fixtureWithChunk(bytes: number): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bundle-chunks-"));
+    fs.mkdirSync(path.join(dir, "chunks"));
+    fs.writeFileSync(path.join(dir, "app.js"), "x".repeat(10 * 1024));
+    fs.writeFileSync(
+      path.join(dir, "chunks", "localSearchIndex.js"),
+      "x".repeat(bytes)
+    );
+    return dir;
+  }
+
+  it("reads chunks with a chunks/ prefix and a distinct kind", () => {
+    const dir = fixtureWithChunk(64 * 1024);
+    try {
+      const chunks = readChunkAssets(dir);
+      expect(chunks).toHaveLength(1);
+      expect(chunks[0].name).toBe("chunks/localSearchIndex.js");
+      expect(chunks[0].kind).toBe("chunk");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not apply the 300 KB route budget to lazy chunks", () => {
+    const dir = fixtureWithChunk(400 * 1024);
+    try {
+      const report = buildReport(dir, 300, 100);
+      expect(report.overBudget).toHaveLength(0);
+      expect(report.fileCount).toBe(2);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("flags a lazy chunk above the 2000 KB warning threshold", () => {
+    const dir = fixtureWithChunk(2100 * 1024);
+    try {
+      const report = buildReport(dir, 300, 100);
+      expect(report.overBudget.map((f) => f.name)).toEqual([
+        "chunks/localSearchIndex.js",
+      ]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("honours a custom --chunk-budget override", () => {
+    const dir = fixtureWithChunk(400 * 1024);
+    try {
+      expect(buildReport(dir, 300, 100, 300).overBudget).toHaveLength(1);
+      expect(buildReport(dir, 300, 100, 500).overBudget).toHaveLength(0);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

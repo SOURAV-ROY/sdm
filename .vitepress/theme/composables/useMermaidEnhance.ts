@@ -231,6 +231,38 @@ export function parseMermaidText(src: string): MermaidTextDiagram {
     ) {
       continue; // skip header
     }
+    // Sequence diagrams use different syntax: `participant X as Label` and
+    // `Alice->>Bob: message`. Parse both so the a11y description is useful.
+    if (result.type === "sequence") {
+      const participant =
+        /^(?:participant|actor)\s+([A-Za-z0-9_]+)(?:\s+as\s+(.+))?$/i.exec(
+          line
+        );
+      if (participant) {
+        ensureNode(
+          participant[1],
+          participant[2]?.trim() || participant[1],
+          "participant"
+        );
+        continue;
+      }
+      const message =
+        /^([A-Za-z0-9_]+)\s*(?:-->>|->>|-->|->)\s*([A-Za-z0-9_]+)\s*:\s*(.+)$/.exec(
+          line
+        );
+      if (message) {
+        ensureNode(message[1]);
+        ensureNode(message[2]);
+        result.edges.push({
+          from: message[1],
+          to: message[2],
+          label: message[3].trim(),
+          arrow: "->>",
+        });
+        continue;
+      }
+    }
+
     const em = line.match(edgeRe);
     if (em) {
       const [, fromId, , edgeLabel, toId] = em;

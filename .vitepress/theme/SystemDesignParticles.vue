@@ -4,15 +4,39 @@
     class="system-particles-container"
     :class="{ 'particles-active': isActive }"
   >
-    <canvas ref="canvasRef"></canvas>
+    <p :id="diagramDescriptionId" class="sdm-sr-only">
+      Animated system-design topology: clients connect through DNS and a CDN to
+      a load balancer, which fans requests out to gateway services, caches,
+      databases, queues and background workers. The graphic is illustrative; the
+      documentation describes each component in text.
+    </p>
+    <canvas
+      ref="canvasRef"
+      role="img"
+      aria-label="Illustrative system architecture topology"
+      :aria-describedby="diagramDescriptionId"
+    ></canvas>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, computed, nextTick } from "vue";
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  computed,
+  nextTick,
+  useId,
+} from "vue";
 import { useData } from "vitepress";
+import { useReducedMotion } from "./composables/useReducedMotion";
 
 const { frontmatter } = useData();
+
+// Task 3.3.2: the canvas RAF loop is skipped entirely for reduced-motion
+// users — they get a single static topology render instead of drifting nodes.
+const { isReduced } = useReducedMotion();
 
 // Computed: are we on the home page?
 const shouldRender = computed(() => frontmatter.value.layout === "home");
@@ -22,6 +46,8 @@ const isActive = computed(() => shouldRender.value);
 
 const containerRef = ref(null);
 const canvasRef = ref(null);
+// Task 3.3.4 — stable id for the hidden canvas description.
+const diagramDescriptionId = `sdm-particles-${useId()}`;
 
 // ─── mutable module-level state (reset-safe) ───────────────────────────────
 let ctx = null;
@@ -177,11 +203,14 @@ const handleResize = () => {
   } else {
     updateNodePositions();
   }
+
+  // The RAF loop is off for reduced motion, so repaint the static frame here.
+  if (isReduced.value) draw();
 };
 
 // ─── Events ────────────────────────────────────────────────────────────────
 const handleMouseMove = (e) => {
-  if (!containerRef.value || !isActive.value) return;
+  if (!containerRef.value || !isActive.value || isReduced.value) return;
   const rect = containerRef.value.getBoundingClientRect();
   mouse.x = e.clientX - rect.left;
   mouse.y = e.clientY - rect.top;
@@ -195,7 +224,7 @@ const handleMouseLeave = () => {
 };
 
 const handleCanvasClick = (e) => {
-  if (!containerRef.value || !isActive.value) return;
+  if (!containerRef.value || !isActive.value || isReduced.value) return;
   const rect = containerRef.value.getBoundingClientRect();
   const clickX = e.clientX - rect.left;
   const clickY = e.clientY - rect.top;
@@ -263,8 +292,23 @@ const draw = () => {
   ctx.clearRect(0, 0, width, height);
   drawGrid();
 
-  // Update nodes
+  const reduced = isReduced.value;
+  if (reduced) {
+    // No transient motion state is kept for reduced-motion users.
+    ripples.length = 0;
+    pulses.length = 0;
+  }
+
+  // Update nodes — freeze at their base positions for reduced-motion users.
   nodes.forEach((n) => {
+    if (reduced) {
+      n.x = n.baseX;
+      n.y = n.baseY;
+      n.hoverScale = 0;
+      n.pulseRadius = 0;
+      return;
+    }
+
     n.angleX += n.speedX;
     n.angleY += n.speedY;
     n.x = n.baseX + Math.sin(n.angleX) * n.amplitude;
@@ -282,7 +326,7 @@ const draw = () => {
     }
   });
 
-  // Ripples
+  // Ripples (arrays are empty for reduced-motion users)
   for (let i = ripples.length - 1; i >= 0; i--) {
     const rip = ripples[i];
     rip.radius += rip.speed;
@@ -454,7 +498,8 @@ const draw = () => {
     );
   });
 
-  animationFrameId = requestAnimationFrame(draw);
+  // Task 3.3.2: render exactly one static frame for reduced-motion users.
+  animationFrameId = reduced ? null : requestAnimationFrame(draw);
 };
 
 // ─── Start / Stop helpers ──────────────────────────────────────────────────
@@ -539,6 +584,17 @@ watch(isActive, (active) => {
     stopAnimation();
   }
 });
+
+// Task 3.3.2: react to a live OS preference change without a reload.
+watch(isReduced, (reduced) => {
+  if (!isActive.value) return;
+  if (reduced) {
+    stopAnimation();
+    draw(); // one final static frame
+  } else if (!animationFrameId) {
+    startAnimation();
+  }
+});
 </script>
 
 <style scoped>
@@ -566,5 +622,12 @@ canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* Task 3.3.2: the static canvas frame needs no compositor promotion. */
+@media (prefers-reduced-motion: reduce) {
+  .system-particles-container.particles-active {
+    will-change: auto;
+  }
 }
 </style>

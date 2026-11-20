@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useId } from "vue";
 import { HEATMAP_CHANGED_EVENT, useHeatmap } from "../composables/useHeatmap";
 
 const { enabled, data, refresh, enable, disable, reset } = useHeatmap();
+
+// Task 3.3.4 — stable id for the hidden heatmap description.
+const heatmapDescriptionId = `sdm-heatmap-${useId()}`;
 
 const justEnabled = ref(false);
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -75,10 +78,17 @@ const weekdayLabels = computed(() => ["Mon", "Wed", "Fri"]);
         >
       </div>
 
+      <p :id="heatmapDescriptionId" class="sdm-sr-only">
+        Contribution heatmap for the last 90 days: {{ data.total }} total
+        contributions across {{ data.activeDays }} active days, with a longest
+        streak of {{ data.longestRun }} days. Darker cells mean more activity on
+        that day.
+      </p>
       <div
         class="sdm-heatmap__grid"
         role="img"
         :aria-label="`Contribution heatmap: ${data.total} contributions over 90 days`"
+        :aria-describedby="heatmapDescriptionId"
       >
         <div class="sdm-heatmap__weekdays" aria-hidden="true">
           <span v-for="label in weekdayLabels" :key="label">{{ label }}</span>

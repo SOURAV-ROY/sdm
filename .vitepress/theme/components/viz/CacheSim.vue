@@ -28,7 +28,13 @@
     </div>
 
     <!-- ── Policy Selector Tabs ────────────────────────────────────────── -->
-    <div class="policy-tabs" role="tablist">
+    <div
+      class="policy-tabs"
+      role="tablist"
+      aria-label="Cache eviction policies"
+      ref="policyTabsRef"
+      @keydown="onPolicyTabsKeydown"
+    >
       <button
         v-for="p in policies"
         :key="p.id"
@@ -235,6 +241,7 @@ import {
   type CacheEntry,
   type OpResult,
 } from "../../composables/useCacheSim";
+import { handleRovingKeydown } from "../../composables/useVizKeyboard";
 
 interface HistoryItem extends OpResult {
   id: number;
@@ -299,6 +306,17 @@ function syncState() {
   misses.value = sim.value.misses;
   evictions.value = sim.value.evictions;
   hitRate.value = sim.value.hitRate;
+}
+
+/** Arrow / Home / End navigation between policy tabs (WAI-ARIA APG). */
+const policyTabsRef = ref<HTMLElement | null>(null);
+function onPolicyTabsKeydown(event: KeyboardEvent) {
+  handleRovingKeydown(event, {
+    container: policyTabsRef.value ?? event.currentTarget,
+    currentIndex: policies.findIndex((p) => p.id === currentPolicy.value),
+    count: policies.length,
+    onSelect: (index) => selectPolicy(policies[index].id),
+  });
 }
 
 function selectPolicy(p: CachePolicy) {
@@ -447,15 +465,15 @@ function getOpBannerClass(status: string): string {
 }
 
 .pill-hits strong {
-  color: #10b981;
+  color: var(--sdm-text-success);
 }
 
 .pill-misses strong {
-  color: #f59e0b;
+  color: var(--sdm-text-warning);
 }
 
 .pill-evicts strong {
-  color: #ef4444;
+  color: var(--sdm-text-danger);
 }
 
 /* ── Policy Tabs ─────────────────────────────────────────────────────── */
@@ -487,7 +505,7 @@ function getOpBannerClass(status: string): string {
 }
 
 .policy-tab.active {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
   font-weight: 600;
@@ -559,6 +577,12 @@ function getOpBannerClass(status: string): string {
   outline: none;
 }
 
+/* Task 3.3.5: visible focus indicator for the custom-styled inputs. */
+.input-field:focus-visible {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft, rgba(16, 185, 129, 0.25));
+}
+
 .key-input {
   width: 70px;
 }
@@ -580,13 +604,13 @@ function getOpBannerClass(status: string): string {
 }
 
 .btn-primary {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--vp-c-brand-2);
+  background: var(--sdm-brand-solid-hover);
 }
 
 .btn-secondary {
@@ -596,7 +620,7 @@ function getOpBannerClass(status: string): string {
 }
 
 .btn-preset {
-  background: #6366f1;
+  background: #4f46e5;
   color: #ffffff;
   border-color: #6366f1;
 }
@@ -628,19 +652,19 @@ function getOpBannerClass(status: string): string {
 .banner-hit {
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid #10b981;
-  color: #047857;
+  color: var(--sdm-text-success);
 }
 
 .banner-miss {
   background: rgba(245, 158, 11, 0.12);
   border: 1px solid #f59e0b;
-  color: #b45309;
+  color: var(--sdm-text-warning);
 }
 
 .banner-evict {
   background: rgba(239, 68, 68, 0.12);
   border: 1px solid #ef4444;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .banner-info {
@@ -747,7 +771,7 @@ function getOpBannerClass(status: string): string {
 
 .tag-victim {
   background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .slot-body {
@@ -813,17 +837,17 @@ function getOpBannerClass(status: string): string {
 
 .log-hit .log-badge {
   background: rgba(16, 185, 129, 0.15);
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .log-miss .log-badge {
   background: rgba(245, 158, 11, 0.15);
-  color: #b45309;
+  color: var(--sdm-text-warning);
 }
 
 .log-evicted .log-badge {
   background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .log-reason {
@@ -835,5 +859,15 @@ function getOpBannerClass(status: string): string {
   color: var(--vp-c-text-3);
   font-style: italic;
   padding: 6px 0;
+}
+
+/* Task 3.3.2: reduced-motion fallback for every transition in this viz. */
+@media (prefers-reduced-motion: reduce) {
+  .cache-sim-viz,
+  .cache-sim-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>

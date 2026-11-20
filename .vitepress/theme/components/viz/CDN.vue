@@ -44,6 +44,8 @@
           class="segmented-control"
           role="radiogroup"
           aria-label="Delivery Mode"
+          ref="cacheModeGroupRef"
+          @keydown="onCacheModeKeydown"
         >
           <button
             type="button"
@@ -90,12 +92,19 @@
     </div>
 
     <!-- ── Interactive SVG World Map ────────────────────────────────────── -->
+    <p :id="mapDescriptionId" class="sdm-sr-only">
+      World map of CDN edge locations. Client in {{ activeClient.city }},
+      {{ activeClient.country }} is routed to the nearest point of presence,
+      {{ metrics.nearestPoP.city }}. Delivery mode is {{ cacheMode }}; effective
+      latency {{ activeLatency }} milliseconds.
+    </p>
     <div class="map-card">
       <svg
         viewBox="0 0 800 400"
         class="world-map-svg"
         role="img"
         aria-label="World Map with Edge PoP Locations"
+        :aria-describedby="mapDescriptionId"
       >
         <defs>
           <linearGradient id="edge-flow" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -361,7 +370,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, useId } from "vue";
 import {
   getEdgePoPs,
   getClientLocations,
@@ -369,13 +378,35 @@ import {
   calculateLatencyComparison,
   type ClientLocation,
 } from "../../composables/useCDN";
+import { handleRovingKeydown } from "../../composables/useVizKeyboard";
+
+type CacheMode = "hit" | "miss" | "bypass";
+const CACHE_MODES: readonly CacheMode[] = Object.freeze([
+  "hit",
+  "miss",
+  "bypass",
+]);
+
+// Task 3.3.4 — stable id for the hidden SVG description.
+const mapDescriptionId = `sdm-cdn-${useId()}`;
 
 const pops = getEdgePoPs();
 const clientOptions = getClientLocations();
 const origin = getDefaultOrigin();
 
 const selectedClientId = ref<string>("client-tokyo");
-const cacheMode = ref<"hit" | "miss" | "bypass">("hit");
+const cacheMode = ref<CacheMode>("hit");
+
+/** Arrow / Home / End navigation between delivery-mode radios (WAI-ARIA APG). */
+const cacheModeGroupRef = ref<HTMLElement | null>(null);
+function onCacheModeKeydown(event: KeyboardEvent) {
+  handleRovingKeydown(event, {
+    container: cacheModeGroupRef.value ?? event.currentTarget,
+    currentIndex: CACHE_MODES.indexOf(cacheMode.value),
+    count: CACHE_MODES.length,
+    onSelect: (index) => (cacheMode.value = CACHE_MODES[index]),
+  });
+}
 const isTransmitting = ref<boolean>(false);
 
 const activeClient = computed<ClientLocation>(() => {
@@ -473,19 +504,19 @@ function buildArcPath(x1: number, y1: number, x2: number, y2: number): string {
 
 .pill-hit {
   background: rgba(16, 185, 129, 0.12);
-  color: #059669;
+  color: var(--sdm-text-success);
   border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 .pill-miss {
   background: rgba(245, 158, 11, 0.12);
-  color: #d97706;
+  color: var(--sdm-text-warning);
   border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
 .pill-bypass {
   background: rgba(239, 68, 68, 0.12);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
@@ -857,11 +888,13 @@ function buildArcPath(x1: number, y1: number, x2: number, y2: number): string {
   gap: 0.55rem;
 }
 
+/* Task 3.3.2: no route pulses or transitions when motion is reduced. */
 @media (prefers-reduced-motion: reduce) {
-  .pop-pulse,
-  .client-pulse,
-  .route-path.animating {
-    animation: none;
+  .cdn-viz,
+  .cdn-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>

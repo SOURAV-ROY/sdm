@@ -623,7 +623,7 @@ defineExpose({
 
 .sdm-quiz__option.is-selected .sdm-quiz__indicator {
   border-color: var(--vp-c-brand-1, #10b981);
-  background: var(--vp-c-brand-1, #10b981);
+  background: var(--sdm-brand-solid);
   color: white;
 }
 
@@ -647,17 +647,17 @@ defineExpose({
 }
 
 .sdm-quiz__tag--correct {
-  color: #059669;
+  color: var(--sdm-text-success);
   background: rgba(16, 185, 129, 0.2);
 }
 
 .sdm-quiz__tag--incorrect {
-  color: #dc2626;
+  color: var(--sdm-text-danger);
   background: rgba(239, 68, 68, 0.2);
 }
 
 .sdm-quiz__tag--missed {
-  color: #059669;
+  color: var(--sdm-text-success);
   background: rgba(16, 185, 129, 0.12);
   font-weight: 600;
 }
@@ -707,7 +707,7 @@ defineExpose({
 
 .sdm-quiz__submit-btn {
   padding: 10px 22px;
-  background: var(--vp-c-brand-1, #10b981);
+  background: var(--sdm-brand-solid);
   color: white;
   border: none;
   border-radius: 8px;
@@ -759,7 +759,7 @@ defineExpose({
   justify-content: center;
   width: 64px;
   height: 64px;
-  background: var(--vp-c-brand-1, #10b981);
+  background: var(--sdm-brand-solid);
   color: white;
   border-radius: 50%;
   font-weight: 700;
@@ -823,12 +823,15 @@ defineExpose({
   }
 }
 
+/* Task 3.3.2: skip all quiz feedback transitions/spinner entirely. */
 @media (prefers-reduced-motion: reduce) {
+  .sdm-quiz,
   .sdm-quiz *,
   .sdm-quiz *::before,
   .sdm-quiz *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>

@@ -329,11 +329,11 @@ onBeforeUnmount(() => {
 }
 
 .pill-lag strong {
-  color: #f59e0b;
+  color: var(--sdm-text-warning);
 }
 
 .pill-dlq strong {
-  color: #ef4444;
+  color: var(--sdm-text-danger);
 }
 
 /* ── Explainer ───────────────────────────────────────────────────────── */
@@ -400,6 +400,13 @@ onBeforeUnmount(() => {
   outline: none;
 }
 
+/* Task 3.3.5: replace the removed default outline with a visible focus ring. */
+.mq-input:focus-visible,
+.mq-dropdown:focus-visible {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft, rgba(16, 185, 129, 0.25));
+}
+
 .toolbar-aux {
   display: flex;
   gap: 6px;
@@ -418,17 +425,17 @@ onBeforeUnmount(() => {
 }
 
 .btn-primary {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
 }
 
 .btn-primary:hover {
-  background: var(--vp-c-brand-2);
+  background: var(--sdm-brand-solid-hover);
 }
 
 .btn-auto-active {
-  background: #ef4444 !important;
+  background: #dc2626 !important;
   color: #ffffff !important;
 }
 
@@ -625,7 +632,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   font-size: 13px;
   font-weight: 600;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
   margin-bottom: 8px;
 }
 
@@ -653,7 +660,7 @@ onBeforeUnmount(() => {
 
 .dlq-order {
   font-weight: 600;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .dlq-part {
@@ -668,5 +675,15 @@ onBeforeUnmount(() => {
   font-size: 11px;
   color: var(--vp-c-text-3);
   font-style: italic;
+}
+
+/* Task 3.3.2: reduced-motion fallback for every transition in this viz. */
+@media (prefers-reduced-motion: reduce) {
+  .mq-visualizer,
+  .mq-visualizer * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
