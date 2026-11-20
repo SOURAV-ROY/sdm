@@ -878,11 +878,13 @@ function buildArcPath(x1: number, y1: number, x2: number, y2: number): string {
   gap: 0.55rem;
 }
 
+/* Task 3.3.2: no route pulses or transitions when motion is reduced. */
 @media (prefers-reduced-motion: reduce) {
-  .pop-pulse,
-  .client-pulse,
-  .route-path.animating {
-    animation: none;
+  .cdn-viz,
+  .cdn-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>

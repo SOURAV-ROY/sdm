@@ -869,4 +869,22 @@ footer {
   z-index: 1;
   transition: color 0.3s ease;
 }
+
+/* Task 3.3.2: reduced-motion fallback — skip the fadeUp reveal and all
+   hover/theme transitions while keeping every level fully visible. */
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-page,
+  .roadmap-page *,
+  .roadmap-page *::before,
+  .roadmap-page *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .roadmap-page .level {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
 </style>

@@ -854,12 +854,13 @@ onBeforeUnmount(() => {
   }
 }
 
+/* Task 3.3.2: no travelling dots or bar transitions when motion is reduced. */
 @media (prefers-reduced-motion: reduce) {
-  .flow-dot.moving {
+  .lb-visualizer,
+  .lb-visualizer * {
     animation: none !important;
-  }
-  .server-bar-fill {
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>

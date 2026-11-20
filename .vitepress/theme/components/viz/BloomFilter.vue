@@ -974,4 +974,14 @@ onMounted(() => {
   background: var(--vp-c-bg-mute, #f8fafc);
   font-weight: 700;
 }
+
+/* Task 3.3.2: reduced-motion fallback for every transition in this viz. */
+@media (prefers-reduced-motion: reduce) {
+  .bloom-viz,
+  .bloom-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>

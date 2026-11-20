@@ -645,6 +645,25 @@
           border-color 0.3s ease,
           box-shadow 0.3s ease;
       }
+
+      /* Task 3.3.2: reduced-motion fallback — skip the fadeUp reveal and
+         every hover/theme transition while keeping all levels visible. */
+      @media (prefers-reduced-motion: reduce) {
+        html,
+        body,
+        body *,
+        body *::before,
+        body *::after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+
+        .level {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
     </style>
   </head>
   <body>

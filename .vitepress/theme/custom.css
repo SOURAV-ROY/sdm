@@ -880,7 +880,11 @@ html {
   scroll-margin-top: calc(var(--vp-nav-height, 64px) + 24px) !important;
 }
 
-/* ── Task 2.1.8: Respect prefers-reduced-motion ────────────────────── */
+/* ── Task 2.1.8 / 3.3.2: Respect prefers-reduced-motion ───────────────
+   Global safety net: every animation/transition/scroll animation on the
+   site collapses to an instantaneous state. Individual animated components
+   additionally declare their own scoped fallback (verified by the
+   useReducedMotionAudit spec). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

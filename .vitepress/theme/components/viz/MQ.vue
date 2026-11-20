@@ -669,4 +669,14 @@ onBeforeUnmount(() => {
   color: var(--vp-c-text-3);
   font-style: italic;
 }
+
+/* Task 3.3.2: reduced-motion fallback for every transition in this viz. */
+@media (prefers-reduced-motion: reduce) {
+  .mq-visualizer,
+  .mq-visualizer * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>

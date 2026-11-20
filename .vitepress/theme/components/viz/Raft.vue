@@ -926,4 +926,14 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 0.5rem;
 }
+
+/* Task 3.3.2: reduced-motion fallback for every transition in this viz. */
+@media (prefers-reduced-motion: reduce) {
+  .raft-viz,
+  .raft-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>

@@ -973,4 +973,14 @@ onBeforeUnmount(() => {
   font-style: italic;
   padding: 6px 0;
 }
+
+/* Task 3.3.2: reduced-motion fallback for every transition in this viz. */
+@media (prefers-reduced-motion: reduce) {
+  .rate-limiter-viz,
+  .rate-limiter-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>

@@ -194,4 +194,14 @@ defineExpose({
     display: none !important;
   }
 }
+
+/* Task 3.3.2: reduced-motion fallback for the pill's hover transition. */
+@media (prefers-reduced-motion: reduce) {
+  .sdm-reading-time,
+  .sdm-reading-time * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>

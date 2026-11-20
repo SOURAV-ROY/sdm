@@ -1412,9 +1412,13 @@ function focusDb(db: DatabaseProfile) {
   line-height: 1.5;
 }
 
+/* Task 3.3.2: static triangle + no transitions when motion is reduced. */
 @media (prefers-reduced-motion: reduce) {
-  .pin-halo {
-    animation: none;
+  .cap-viz,
+  .cap-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>

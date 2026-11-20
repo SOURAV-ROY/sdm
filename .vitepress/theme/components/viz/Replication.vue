@@ -737,4 +737,14 @@ function resetCluster() {
   font-style: italic;
   padding: 6px 0;
 }
+
+/* Task 3.3.2: reduced-motion fallback (incl. the promotePulse animation). */
+@media (prefers-reduced-motion: reduce) {
+  .replication-viz,
+  .replication-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>

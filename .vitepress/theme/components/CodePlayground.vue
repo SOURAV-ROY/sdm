@@ -731,12 +731,15 @@ defineExpose({
   }
 }
 
+/* Task 3.3.2: skip the infinite spin and all hover/panel transitions. */
 @media (prefers-reduced-motion: reduce) {
+  .sdm-playground,
   .sdm-playground *,
   .sdm-playground *::before,
   .sdm-playground *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>

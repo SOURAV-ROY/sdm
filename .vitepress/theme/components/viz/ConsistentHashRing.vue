@@ -966,10 +966,13 @@ function resetToCanonical() {
   }
 }
 
+/* Task 3.3.2: no ring transitions when motion is reduced. */
 @media (prefers-reduced-motion: reduce) {
-  .dist-segment,
-  .server-arc {
+  .consistent-hash-viz,
+  .consistent-hash-viz * {
+    animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
