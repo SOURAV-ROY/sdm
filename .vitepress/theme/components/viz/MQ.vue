@@ -400,6 +400,13 @@ onBeforeUnmount(() => {
   outline: none;
 }
 
+/* Task 3.3.5: replace the removed default outline with a visible focus ring. */
+.mq-input:focus-visible,
+.mq-dropdown:focus-visible {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft, rgba(16, 185, 129, 0.25));
+}
+
 .toolbar-aux {
   display: flex;
   gap: 6px;

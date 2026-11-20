@@ -36,6 +36,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | — (all animated sources)                          | [`useReducedMotionAudit.ts`](./composables/useReducedMotionAudit.ts) | `useReducedMotionAudit.spec.ts`, `SystemDesignParticles.spec.ts` | Source audit proving every animation has a reduced-motion fallback                 |
 | — (all colour pairs)                              | [`useColorContrast.ts`](./composables/useColorContrast.ts)           | `useColorContrast.spec.ts`                                       | WCAG AA contrast maths, per-component pair audit, hardcoded-colour guard           |
 | — (all diagrams)                                  | [`useDiagramA11y.ts`](./composables/useDiagramA11y.ts)               | `useDiagramA11y.spec.ts`, `VizDiagramA11y.spec.ts`               | Accessible names + `aria-describedby` hidden descriptions for every diagram        |
+| — (all interactive pages)                         | [`useTabOrder.ts`](./composables/useTabOrder.ts)                     | `useTabOrder.spec.ts`, `InteractiveTabOrder.spec.ts`             | DOM-order tab audit, no positive tabindex, visible focus rings                     |
 | [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                               | `CAP.spec.ts`                                                    | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split   |
 | [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                             | `Raft.spec.ts`                                                   | Distributed consensus step-through, term counters, leader elections & quorum logs  |
 | [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                               | `CDN.spec.ts`                                                    | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency    |
@@ -524,6 +525,14 @@ Every diagram now has both an accessible name and a plain-text description linke
 - **`<MermaidBlock>`** — its slotted SVG is labelled in `onMounted` with a stable `useId()`-based description that stays in sync when the diagram source changes.
 
 The new [`useDiagramA11y.ts`](./composables/useDiagramA11y.ts) provides deterministic id generation, HTML injection, the client-side labeling pass and `auditDiagramLabels()`. Tests: `useDiagramA11y.spec.ts` (17), `VizDiagramA11y.spec.ts` (9), extended `MermaidBlock.spec.ts` (14) and `SystemDesignParticles.spec.ts` (4). Verified in Chrome: all 11 Mermaid diagrams on the load-balancing page expose `role="img"`, `aria-label`, a resolvable `aria-describedby` and hidden non-empty text.
+
+---
+
+### Tab-order sanity (Task 3.3.5)
+
+Focus moves in DOM order on every interactive page: there are no positive `tabindex` values, no focus stops inside hidden/`aria-hidden`/inert subtrees, and every custom control that is focusable is reachable with Tab. The new [`useTabOrder.ts`](./composables/useTabOrder.ts) supplies `collectTabOrder()`, `isTabbable()`, `isNaturalTabOrder()` and `auditTabOrder()`; its source guard also rejects positive `tabindex` anywhere in the theme and requires every `outline: none` to be paired with a local `:focus-visible` style.
+
+Four viz inputs (`MQ`, `CacheSim`, `LoadBalancer`, `Replication`) had removed the browser's default outline without a replacement; they now get a brand-coloured `:focus-visible` ring. Tests: `useTabOrder.spec.ts` (10) and `InteractiveTabOrder.spec.ts` (40) covering all 11 visualizers plus Quiz, Flashcards, calculators, playground, timeline, sidebar filters, completion card and MermaidBlock. Verified in Chrome by pressing Tab 70–80 times on the home, load-balancing, CAP and profile pages: the skip link comes first, focus follows DOM order, no positive tabindex or hidden focus stops occur, and every focused element shows a visible outline or focus ring (CAP's SVG dots use a 3px stroke highlight).
 
 ---
 

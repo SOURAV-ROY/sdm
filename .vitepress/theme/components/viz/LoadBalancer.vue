@@ -581,6 +581,12 @@ onBeforeUnmount(() => {
   outline: none;
 }
 
+/* Task 3.3.5: visible focus indicator for the IP selector. */
+.ip-dropdown:focus-visible {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft, rgba(16, 185, 129, 0.25));
+}
+
 /* ── Flow Diagram ────────────────────────────────────────────────────── */
 .diagram-canvas {
   display: flex;

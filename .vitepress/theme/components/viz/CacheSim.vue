@@ -577,6 +577,12 @@ function getOpBannerClass(status: string): string {
   outline: none;
 }
 
+/* Task 3.3.5: visible focus indicator for the custom-styled inputs. */
+.input-field:focus-visible {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft, rgba(16, 185, 129, 0.25));
+}
+
 .key-input {
   width: 70px;
 }
