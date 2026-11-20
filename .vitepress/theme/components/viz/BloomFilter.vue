@@ -11,7 +11,13 @@
         <span class="viz-badge">Probabilistic Data Structures</span>
         <h4 class="viz-title">Bloom Filter & Count-Min Sketch</h4>
       </div>
-      <div class="mode-tabs" role="tablist" aria-label="Visualizer Mode">
+      <div
+        class="mode-tabs"
+        role="tablist"
+        aria-label="Visualizer Mode"
+        ref="modeTabsRef"
+        @keydown="onModeTabsKeydown"
+      >
         <button
           type="button"
           class="mode-tab"
@@ -418,8 +424,27 @@ import {
   type BloomQueryResult,
   type CMSQueryResult,
 } from "../../composables/useBloomFilter";
+import { handleRovingKeydown } from "../../composables/useVizKeyboard";
 
-const viewMode = ref<"bloom" | "cms" | "compare">("bloom");
+type ViewMode = "bloom" | "cms" | "compare";
+const VIEW_MODES: readonly ViewMode[] = Object.freeze([
+  "bloom",
+  "cms",
+  "compare",
+]);
+
+const viewMode = ref<ViewMode>("bloom");
+
+/** Arrow / Home / End navigation between mode tabs (WAI-ARIA APG). */
+const modeTabsRef = ref<HTMLElement | null>(null);
+function onModeTabsKeydown(event: KeyboardEvent) {
+  handleRovingKeydown(event, {
+    container: modeTabsRef.value ?? event.currentTarget,
+    currentIndex: VIEW_MODES.indexOf(viewMode.value),
+    count: VIEW_MODES.length,
+    onSelect: (index) => (viewMode.value = VIEW_MODES[index]),
+  });
+}
 
 // ── Bloom Filter State ────────────────────────────────────────────────
 const bf = reactive(new BloomFilterModel(32, 3));
@@ -621,7 +646,7 @@ onMounted(() => {
 }
 
 .btn-add {
-  background: #10b981;
+  background: #047857;
   color: #ffffff;
   border-color: #10b981;
 }
@@ -641,14 +666,14 @@ onMounted(() => {
 }
 
 .btn-burst {
-  background: #8b5cf6;
+  background: #6d28d9;
   color: #ffffff;
   border-color: #8b5cf6;
 }
 
 .btn-reset:hover {
   border-color: #ef4444;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 /* ── Telemetry Bar ─────────────────────────────────────────────────── */
@@ -744,7 +769,7 @@ onMounted(() => {
 }
 
 .bit-cell.bit-active .bit-val {
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .bit-cell.bit-highlighted {
@@ -780,19 +805,19 @@ onMounted(() => {
 .verdict-definitely-not {
   background: rgba(16, 185, 129, 0.1);
   border-color: rgba(16, 185, 129, 0.3);
-  color: #065f46;
+  color: var(--sdm-text-success);
 }
 
 .verdict-true-positive {
   background: rgba(59, 130, 246, 0.1);
   border-color: rgba(59, 130, 246, 0.3);
-  color: #1e40af;
+  color: var(--sdm-text-info);
 }
 
 .verdict-false-positive {
   background: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.35);
-  color: #92400e;
+  color: var(--sdm-text-warning);
 }
 
 /* ── Inserted Tape ─────────────────────────────────────────────────── */
@@ -857,7 +882,7 @@ onMounted(() => {
   border-radius: 4px;
   background: rgba(16, 185, 129, 0.08);
   border: 1px solid #10b981;
-  color: #065f46;
+  color: var(--sdm-text-success);
 }
 
 .tape-empty {
@@ -907,11 +932,11 @@ onMounted(() => {
 .td-cell.cell-active {
   background: rgba(59, 130, 246, 0.08);
   font-weight: 700;
-  color: #1e40af;
+  color: var(--sdm-text-info);
 }
 
 .td-cell.cell-queried {
-  background: #3b82f6;
+  background: #2563eb;
   color: #ffffff;
   font-weight: 800;
 }
@@ -948,5 +973,15 @@ onMounted(() => {
 .compare-table th {
   background: var(--vp-c-bg-mute, #f8fafc);
   font-weight: 700;
+}
+
+/* Task 3.3.2: reduced-motion fallback for every transition in this viz. */
+@media (prefers-reduced-motion: reduce) {
+  .bloom-viz,
+  .bloom-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>

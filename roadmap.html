@@ -40,7 +40,8 @@
         --surface: #111118;
         --surface-2: #161622;
         --border: #1e1e2e;
-        --accent: #7c6af7;
+        /* Task 3.3.3: #7c6af7 was 4.29:1 as text; #8f80ff is 5.48:1. */
+        --accent: #8f80ff;
         --accent-soft: rgba(124, 106, 247, 0.15);
         --accent-border: rgba(124, 106, 247, 0.3);
         --accent2: #2ef8c0;
@@ -53,7 +54,8 @@
         --warn-border: rgba(248, 188, 106, 0.3);
         --warn: #f8bc6a;
         --text: #e2e2f0;
-        --muted: #6b6b8a;
+        /* Task 3.3.3: raised from #6b6b8a (3.85:1) to AA. */
+        --muted: #9a9abb;
         --heading-grad-start: #fff;
         --grid-line: rgba(124, 106, 247, 0.04);
         --chip-bg: rgba(255, 255, 255, 0.04);
@@ -68,20 +70,21 @@
         --surface: #ffffff;
         --surface-2: #f1f3f9;
         --border: #e4e6ef;
+        /* Task 3.3.3: darker level/badge accents for AA on light surfaces. */
         --accent: #5b4ce6;
         --accent-soft: rgba(91, 76, 230, 0.12);
         --accent-border: rgba(91, 76, 230, 0.32);
-        --accent2: #0fa37c;
+        --accent2: #0b7257;
         --accent2-soft: rgba(15, 163, 124, 0.12);
         --accent2-border: rgba(15, 163, 124, 0.32);
-        --accent3: #d9553f;
+        --accent3: #a83220;
         --accent3-soft: rgba(217, 85, 63, 0.12);
         --accent3-border: rgba(217, 85, 63, 0.32);
         --warn-soft: rgba(196, 130, 30, 0.14);
         --warn-border: rgba(196, 130, 30, 0.36);
-        --warn: #b8771a;
+        --warn: #8a5510;
         --text: #1a1a2e;
-        --muted: #6a6a85;
+        --muted: #5a5a75;
         --heading-grad-start: #1a1a2e;
         --grid-line: rgba(91, 76, 230, 0.06);
         --chip-bg: rgba(0, 0, 0, 0.04);
@@ -644,6 +647,25 @@
           color 0.3s ease,
           border-color 0.3s ease,
           box-shadow 0.3s ease;
+      }
+
+      /* Task 3.3.2: reduced-motion fallback — skip the fadeUp reveal and
+         every hover/theme transition while keeping all levels visible. */
+      @media (prefers-reduced-motion: reduce) {
+        html,
+        body,
+        body *,
+        body *::before,
+        body *::after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+
+        .level {
+          opacity: 1 !important;
+          transform: none !important;
+        }
       }
     </style>
   </head>

@@ -565,11 +565,11 @@ const displayModules = computed(() => {
 
 .prog-tracker__reset:hover {
   border-color: #ef4444;
-  color: #ef4444;
+  color: var(--sdm-text-danger);
 }
 
 .prog-tracker__reset--armed {
-  background: #ef4444;
+  background: #dc2626;
   color: #fff;
   border-color: #ef4444;
   animation: prog-tracker-pulse 1.2s ease-in-out infinite;

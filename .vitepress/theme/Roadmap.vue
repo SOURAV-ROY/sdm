@@ -313,31 +313,33 @@ const systems = computed<System[]>(() => [
   --rdm-surface-2: #f1f3f9;
   --rdm-border: #e4e6ef;
   --rdm-text: #1a1a2e;
-  --rdm-muted: #6a6a85;
+  /* Task 3.3.3: raised from #6a6a85 to keep muted labels >= 4.5:1. */
+  --rdm-muted: #5a5a75;
 
   /* Accents — slightly darker / more saturated for white BG */
   --rdm-accent: #5b4ce6;
   --rdm-accent-soft: rgba(91, 76, 230, 0.1);
   --rdm-accent-border: rgba(91, 76, 230, 0.3);
-  --rdm-accent2: #0fa37c;
+  /* Task 3.3.3: darkened for >=4.5:1 on the light surface. */
+  --rdm-accent2: #0b7257;
   --rdm-accent2-soft: rgba(15, 163, 124, 0.12);
   --rdm-accent2-border: rgba(15, 163, 124, 0.3);
-  --rdm-accent3: #d9553f;
+  --rdm-accent3: #a83220;
   --rdm-accent3-soft: rgba(217, 85, 63, 0.1);
   --rdm-accent3-border: rgba(217, 85, 63, 0.3);
-  --rdm-warn: #b8771a;
+  --rdm-warn: #8a5510;
   --rdm-warn-soft: rgba(184, 119, 26, 0.12);
   --rdm-warn-border: rgba(184, 119, 26, 0.3);
 
-  /* Per-level ring colors — readable on white */
-  --rdm-l1: #0fa37c;
+  /* Per-level ring colors — AA (>=4.5:1) on white */
+  --rdm-l1: #0b7257;
   --rdm-l2: #5b4ce6;
-  --rdm-l3: #b8771a;
-  --rdm-l4: #d9553f;
-  --rdm-l5: #1c8f6e;
+  --rdm-l3: #8a5510;
+  --rdm-l4: #a83220;
+  --rdm-l5: #0f6b52;
   --rdm-l6: #8a3ed8;
   --rdm-l7: #c8326b;
-  --rdm-l8: #b8861a;
+  --rdm-l8: #8a6410;
 
   /* Surfaces / chips / gradient stops */
   --rdm-grid-line: rgba(91, 76, 230, 0.06);
@@ -357,9 +359,11 @@ const systems = computed<System[]>(() => [
   --rdm-surface-2: #161622;
   --rdm-border: #1e1e2e;
   --rdm-text: #e2e2f0;
-  --rdm-muted: #6b6b8a;
+  /* Task 3.3.3: #6b6b8a was 3.85:1 on the dark surface. */
+  --rdm-muted: #a6a6c0;
 
-  --rdm-accent: #7c6af7;
+  /* #7c6af7 was 4.29:1 as text; #8f80ff is 5.48:1. */
+  --rdm-accent: #8f80ff;
   --rdm-accent-soft: rgba(124, 106, 247, 0.15);
   --rdm-accent-border: rgba(124, 106, 247, 0.3);
   --rdm-accent2: #2ef8c0;
@@ -868,5 +872,23 @@ footer {
   position: relative;
   z-index: 1;
   transition: color 0.3s ease;
+}
+
+/* Task 3.3.2: reduced-motion fallback — skip the fadeUp reveal and all
+   hover/theme transitions while keeping every level fully visible. */
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-page,
+  .roadmap-page *,
+  .roadmap-page *::before,
+  .roadmap-page *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .roadmap-page .level {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 </style>

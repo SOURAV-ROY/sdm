@@ -7,8 +7,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import MermaidBlock from "../../.vitepress/theme/components/MermaidBlock.vue";
+import { auditDiagramLabels } from "../../.vitepress/theme/composables/useDiagramA11y";
 
 // ─── navigator.clipboard stub ─────────────────────────────────────────────────
 // The component guards against missing clipboard API, so we don't strictly
@@ -144,5 +145,38 @@ describe("MermaidBlock — text view toggle", () => {
     expect(wrapper.find(".mermaid-block__text-view").exists()).toBe(true);
     await toggleBtn.trigger("click");
     expect(wrapper.find(".mermaid-block__text-view").exists()).toBe(false);
+  });
+});
+
+// ─── Screen-reader labels (Task 3.3.4) ─────────────────────────────────────
+
+describe("MermaidBlock — diagram screen-reader labels", () => {
+  function mountWithSvg() {
+    return mount(MermaidBlock, {
+      props: { code: SIMPLE_CODE, title: "Request flow" },
+      slots: { default: '<svg viewBox="0 0 10 10"></svg>' },
+    });
+  }
+
+  it("renders a hidden description linked by aria-describedby on the SVG", async () => {
+    const wrapper = mountWithSvg();
+    await flushPromises();
+    const hidden = wrapper.find(".sdm-sr-only");
+    expect(hidden.exists()).toBe(true);
+    expect(hidden.text()).toContain("Diagram type: flowchart");
+
+    const id = hidden.attributes("id");
+    expect(id).toBeTruthy();
+
+    const svg = wrapper.find("svg");
+    expect(svg.attributes("role")).toBe("img");
+    expect(svg.attributes("aria-label")).toContain("Request flow");
+    expect(svg.attributes("aria-describedby")).toBe(id);
+    expect(svg.attributes("focusable")).toBe("false");
+  });
+
+  it("passes the diagram-label audit", () => {
+    const wrapper = mountWithSvg();
+    expect(auditDiagramLabels(wrapper.element)).toEqual([]);
   });
 });

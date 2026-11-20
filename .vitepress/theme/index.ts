@@ -52,6 +52,7 @@ import { initCardTilt } from "./composables/useCardTilt";
 import { initDarkModeTransition } from "./composables/useDarkModeTransition";
 import { initHeroGradient } from "./composables/useHeroGradient";
 import { buildMermaidConfig } from "./composables/useMermaidEnhance";
+import { labelRenderedDiagrams } from "./composables/useDiagramA11y";
 import { h } from "vue";
 
 /**
@@ -151,11 +152,28 @@ export default {
       initParallaxHero();
       initDarkModeTransition();
 
+      // Task 3.3.4 — Mermaid renders its SVG asynchronously, so keep
+      // annotating labelled containers as they appear (and on route change).
+      let diagramObserver: MutationObserver | null = null;
+      const initDiagramA11y = () => {
+        labelRenderedDiagrams(document);
+        if (typeof MutationObserver !== "undefined" && !diagramObserver) {
+          diagramObserver = new MutationObserver(() => {
+            labelRenderedDiagrams(document);
+          });
+          diagramObserver.observe(document.body, {
+            childList: true,
+            subtree: true,
+          });
+        }
+      };
+
       const initPagePolish = () => {
         initHeadingFadeIn();
         initSidebarStagger();
         initHeroGradient();
         initCardTilt();
+        initDiagramA11y();
       };
 
       if (document.readyState === "loading") {
@@ -179,6 +197,7 @@ export default {
           initParallaxHero();
           initHeroGradient();
           initCardTilt();
+          initDiagramA11y();
         }, 60);
       };
     }

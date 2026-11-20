@@ -314,7 +314,7 @@ const recentTitles = computed(() =>
   margin-bottom: 6px;
   border-radius: 6px;
   padding: 4px 8px;
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   color: #fff;
   font-size: 11px;
   white-space: nowrap;

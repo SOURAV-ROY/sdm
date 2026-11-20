@@ -51,11 +51,36 @@ html {
   --sdm-doc-max-width: 1180px;
   --sdm-doc-max-width-wide: 1360px;
 
-  /* Brand Colors - Light Mode (Premium Emerald Palette) */
-  --vp-c-brand-1: #047857;
+  /* Brand Colors - Light Mode (Premium Emerald Palette)
+     Task 3.3.3: brand-1 is darkened to #03694b so branded text keeps
+     >= 4.5:1 even on the translucent brand-soft tint (5.48:1). */
+  --vp-c-brand-1: #03694b;
   --vp-c-brand-2: #10b981;
   --vp-c-brand-3: #34d399;
   --vp-c-brand-soft: rgba(16, 185, 129, 0.14);
+
+  /* Muted text — VitePress ships #929295 (2.87:1 on soft surfaces). */
+  --vp-c-text-3: #5c6672;
+
+  /* VitePress does not define --vp-c-bg-mute; visualizers relied on the
+     #f8fafc hardcoded fallback even in dark mode (light text on light card). */
+  --vp-c-bg-mute: #f6f6f7;
+
+  /* Solid brand fill for buttons with white text (AA in BOTH themes).
+     `--vp-c-brand-1` is lighter in dark mode for text-on-dark contrast,
+     so it cannot double as a white-text button background. */
+  --sdm-brand-solid: #03694b;
+  --sdm-brand-solid-hover: #047857;
+
+  /* Task 3.3.3 — semantic text colours, AA on white / soft surfaces:
+     success 5.48:1, warning 5.02:1, danger 6.47:1, info 6.70:1,
+     sky 5.93:1, violet 7.10:1. */
+  --sdm-text-success: #03694b;
+  --sdm-text-warning: #b45309;
+  --sdm-text-danger: #b91c1c;
+  --sdm-text-info: #1d4ed8;
+  --sdm-text-sky: #0369a1;
+  --sdm-text-violet: #6d28d9;
 
   /* Search highlighting (Task 3.1.6) — brand-aligned match marks */
   --vp-local-search-highlight-bg: #d1fae5;
@@ -64,13 +89,13 @@ html {
   /* "Get Started" brand button - explicit to prevent color flash on load */
   --vp-button-brand-border: transparent;
   --vp-button-brand-text: #ffffff;
-  --vp-button-brand-bg: #047857;
+  --vp-button-brand-bg: #03694b;
   --vp-button-brand-hover-border: transparent;
   --vp-button-brand-hover-text: #ffffff;
-  --vp-button-brand-hover-bg: #059669;
+  --vp-button-brand-hover-bg: #047857;
   --vp-button-brand-active-border: transparent;
   --vp-button-brand-active-text: #ffffff;
-  --vp-button-brand-active-bg: #10b981;
+  --vp-button-brand-active-bg: #047857;
 }
 
 .dark {
@@ -80,20 +105,56 @@ html {
   --vp-c-brand-3: #6ee7b7;
   --vp-c-brand-soft: rgba(52, 211, 153, 0.14);
 
+  /* VitePress dark text-3 (#6a6a71) is 3.2:1 — raise it to AA (7.1:1). */
+  --vp-c-text-3: #a6a6ae;
+  --vp-c-bg-mute: #26272d;
+
+  /* White text on this solid fill is 5.48:1 in dark mode too. */
+  --sdm-brand-solid: #03694b;
+  --sdm-brand-solid-hover: #047857;
+
+  /* Dark-mode counterparts — AA on #1b1b1f / #202127 surfaces. */
+  --sdm-text-success: #6ee7b7;
+  --sdm-text-warning: #fcd34d;
+  --sdm-text-danger: #fca5a5;
+  --sdm-text-info: #93c5fd;
+  --sdm-text-sky: #7dd3fc;
+  --sdm-text-violet: #c4b5fd;
+
   /* Search highlighting (Task 3.1.6) — readable marks in dark mode */
   --vp-local-search-highlight-bg: #065f46;
   --vp-local-search-highlight-text: #d1fae5;
 
-  /* "Get Started" brand button - dark mode explicit colors */
+  /* "Get Started" brand button - dark mode explicit colors
+     Task 3.3.3: #6ee7b7 with white text was 1.9:1; use the AA-safe
+     #047857 (5.48:1) for every state. */
   --vp-button-brand-border: transparent;
   --vp-button-brand-text: #ffffff;
   --vp-button-brand-bg: #047857;
   --vp-button-brand-hover-border: transparent;
   --vp-button-brand-hover-text: #ffffff;
-  --vp-button-brand-hover-bg: #059669;
+  --vp-button-brand-hover-bg: #047857;
   --vp-button-brand-active-border: transparent;
   --vp-button-brand-active-text: #ffffff;
-  --vp-button-brand-active-bg: #6ee7b7;
+  --vp-button-brand-active-bg: #047857;
+}
+
+/* ── Task 3.3.3: WCAG AA overrides for Shiki inline code tokens ──────────
+   VitePress/Shiki writes `--shiki-light` / `--shiki-dark` custom properties
+   in inline styles. Three of the shipped values fall below 4.5:1 on the
+   code surface, so override the variables themselves (with !important to
+   win against the inline declaration) without changing the token mapping. */
+.vp-doc code span[style*="--shiki-light:#D73A49" i] {
+  --shiki-light: #b31d28 !important;
+}
+.vp-doc code span[style*="--shiki-light:#E36209" i] {
+  --shiki-light: #9a3412 !important;
+}
+.vp-doc code span[style*="--shiki-light:#6A737D" i] {
+  --shiki-light: #4b5563 !important;
+}
+.vp-doc code span[style*="--shiki-dark:#6A737D" i] {
+  --shiki-dark: #a6a6ae !important;
 }
 
 .VPHomeHero .name {
@@ -880,7 +941,24 @@ html {
   scroll-margin-top: calc(var(--vp-nav-height, 64px) + 24px) !important;
 }
 
-/* ── Task 2.1.8: Respect prefers-reduced-motion ────────────────────── */
+/* ── Task 3.3.4: visually-hidden diagram descriptions ───────────────── */
+.sdm-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Task 2.1.8 / 3.3.2: Respect prefers-reduced-motion ───────────────
+   Global safety net: every animation/transition/scroll animation on the
+   site collapses to an instantaneous state. Individual animated components
+   additionally declare their own scoped fallback (verified by the
+   useReducedMotionAudit spec). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

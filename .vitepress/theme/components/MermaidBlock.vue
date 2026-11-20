@@ -6,8 +6,10 @@ import {
   onBeforeUnmount,
   ref,
   watch,
+  useId,
 } from "vue";
 import MermaidToolbar from "./MermaidToolbar.vue";
+import { buildDiagramDescriptor } from "../composables/useDiagramA11y";
 import {
   diagramToDescription,
   parseMermaidText,
@@ -62,6 +64,22 @@ const svgRef = ref<SVGSVGElement | null>(null);
 // ─── Parse the diagram source for the a11y view ──────────────────────────
 const parsed = computed<MermaidTextDiagram>(() => parseMermaidText(props.code));
 const descriptionLines = computed(() => diagramToDescription(parsed.value));
+
+// Task 3.3.4 — a hidden, always-present description linked by aria-describedby.
+// useId() keeps the id stable across SSR and hydration.
+const descriptionId = `sdm-mermaid-${useId()}`;
+const diagramLabel = computed(
+  () => buildDiagramDescriptor(props.code, props.title).label
+);
+const diagramDescription = computed(() => descriptionLines.value.join(" "));
+
+function applyDiagramA11y() {
+  if (!svgRef.value) return;
+  svgRef.value.setAttribute("role", "img");
+  svgRef.value.setAttribute("aria-label", diagramLabel.value);
+  svgRef.value.setAttribute("aria-describedby", descriptionId);
+  svgRef.value.setAttribute("focusable", "false");
+}
 
 // ─── Copy button ─────────────────────────────────────────────────────────
 async function copyCode() {
@@ -160,6 +178,7 @@ onMounted(async () => {
   svg.addEventListener("pointerup", onPointerUp);
   svg.addEventListener("pointercancel", onPointerUp);
   applyTransform();
+  applyDiagramA11y();
   cleanupProgressive = initProgressiveMermaid(svg);
 });
 
@@ -174,6 +193,7 @@ onBeforeUnmount(() => {
 });
 
 watch(zoomLevel, applyTransform);
+watch([diagramLabel, diagramDescription], applyDiagramA11y);
 
 function toggleText() {
   showText.value = !showText.value;
@@ -182,6 +202,9 @@ function toggleText() {
 
 <template>
   <div ref="rootRef" class="mermaid-block">
+    <!-- Task 3.3.4: screen-reader description for the rendered SVG. -->
+    <p :id="descriptionId" class="sdm-sr-only">{{ diagramDescription }}</p>
+
     <details
       v-if="collapsible"
       class="mermaid-block__details"

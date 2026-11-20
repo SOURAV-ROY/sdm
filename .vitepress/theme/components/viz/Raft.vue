@@ -454,13 +454,13 @@ onUnmounted(() => {
 }
 
 .play-btn.active {
-  background: #3b82f6;
+  background: #2563eb;
   color: #ffffff;
   border-color: #3b82f6;
 }
 
 .action-btn {
-  background: #0284c7;
+  background: #0369a1;
   color: #ffffff;
   border-color: #0284c7;
 }
@@ -471,7 +471,7 @@ onUnmounted(() => {
 
 .danger-btn {
   background: rgba(239, 68, 68, 0.1);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
   border-color: rgba(239, 68, 68, 0.3);
 }
 
@@ -482,23 +482,23 @@ onUnmounted(() => {
 
 .warn-btn {
   background: rgba(245, 158, 11, 0.1);
-  color: #d97706;
+  color: var(--sdm-text-warning);
   border-color: rgba(245, 158, 11, 0.3);
 }
 
 .warn-btn:hover {
-  background: #d97706;
+  background: #b45309;
   color: #ffffff;
 }
 
 .success-btn {
   background: rgba(16, 185, 129, 0.1);
-  color: #059669;
+  color: var(--sdm-text-success);
   border-color: rgba(16, 185, 129, 0.3);
 }
 
 .success-btn:hover {
-  background: #059669;
+  background: #047857;
   color: #ffffff;
 }
 
@@ -528,7 +528,7 @@ onUnmounted(() => {
   border-radius: 8px;
   margin-bottom: 1.25rem;
   font-size: 0.85rem;
-  color: #92400e;
+  color: var(--sdm-text-warning);
   gap: 1rem;
   flex-wrap: wrap;
 }
@@ -544,7 +544,7 @@ onUnmounted(() => {
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: #d97706;
+  background: #b45309;
   color: #ffffff;
   border: none;
   cursor: pointer;
@@ -621,22 +621,22 @@ onUnmounted(() => {
 
 .pill-leader {
   background: rgba(245, 158, 11, 0.2);
-  color: #b45309;
+  color: var(--sdm-text-warning);
 }
 
 .pill-candidate {
   background: rgba(139, 92, 246, 0.2);
-  color: #6d28d9;
+  color: var(--sdm-text-violet);
 }
 
 .pill-follower {
   background: rgba(16, 185, 129, 0.15);
-  color: #047857;
+  color: var(--sdm-text-success);
 }
 
 .pill-crashed {
   background: rgba(239, 68, 68, 0.2);
-  color: #b91c1c;
+  color: var(--sdm-text-danger);
 }
 
 .node-meta-row {
@@ -663,12 +663,12 @@ onUnmounted(() => {
 
 .tag-majority {
   background: rgba(16, 185, 129, 0.15);
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .tag-minority {
   background: rgba(245, 158, 11, 0.15);
-  color: #d97706;
+  color: var(--sdm-text-warning);
 }
 
 /* Log Tape */
@@ -712,7 +712,7 @@ onUnmounted(() => {
 .log-entry-pill.committed {
   border-color: #10b981;
   background: rgba(16, 185, 129, 0.08);
-  color: #065f46;
+  color: var(--sdm-text-success);
   font-weight: 600;
 }
 
@@ -749,7 +749,7 @@ onUnmounted(() => {
 
 .node-toggle-btn:hover {
   border-color: #ef4444;
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 /* ── RPC Flight Deck ───────────────────────────────────────────────── */
@@ -810,7 +810,7 @@ onUnmounted(() => {
 }
 
 .rpc-payload {
-  color: #059669;
+  color: var(--sdm-text-success);
 }
 
 .rpc-status-badge {
@@ -822,12 +822,12 @@ onUnmounted(() => {
 
 .badge-delivered {
   background: rgba(16, 185, 129, 0.15);
-  color: #047857;
+  color: var(--sdm-text-success);
 }
 
 .badge-blocked {
   background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  color: var(--sdm-text-danger);
 }
 
 .rpc-empty {
@@ -925,5 +925,15 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+/* Task 3.3.2: reduced-motion fallback for every transition in this viz. */
+@media (prefers-reduced-motion: reduce) {
+  .raft-viz,
+  .raft-viz * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>

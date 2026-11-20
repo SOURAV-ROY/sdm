@@ -17,7 +17,13 @@
     </div>
 
     <!-- ── Algorithm Selector Tabs ──────────────────────────────────────── -->
-    <div class="algo-tabs" role="tablist">
+    <div
+      class="algo-tabs"
+      role="tablist"
+      aria-label="Load balancing algorithms"
+      ref="algoTabsRef"
+      @keydown="onAlgoTabsKeydown"
+    >
       <button
         v-for="algo in algorithms"
         :key="algo.id"
@@ -199,6 +205,7 @@ import {
   type LBServer,
 } from "../../composables/useLoadBalancer";
 import { isReducedMotion } from "../../composables/useReducedMotion";
+import { handleRovingKeydown } from "../../composables/useVizKeyboard";
 
 interface LogEntry {
   id: number;
@@ -268,6 +275,17 @@ const currentAlgoMeta = computed(() => {
 function setAlgorithm(id: LBAlgorithm) {
   currentAlgo.value = id;
   rrIndex.value = 0;
+}
+
+/** Arrow / Home / End navigation between algorithm tabs (WAI-ARIA APG). */
+const algoTabsRef = ref<HTMLElement | null>(null);
+function onAlgoTabsKeydown(event: KeyboardEvent) {
+  handleRovingKeydown(event, {
+    container: algoTabsRef.value ?? event.currentTarget,
+    currentIndex: algorithms.findIndex((a) => a.id === currentAlgo.value),
+    count: algorithms.length,
+    onSelect: (index) => setAlgorithm(algorithms[index].id),
+  });
 }
 
 function getTrafficPercentage(server: LBServer): number {
@@ -462,7 +480,7 @@ onBeforeUnmount(() => {
 }
 
 .algo-tab.active {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
   font-weight: 600;
@@ -517,13 +535,13 @@ onBeforeUnmount(() => {
 }
 
 .btn-primary {
-  background: var(--vp-c-brand-1);
+  background: var(--sdm-brand-solid);
   border-color: var(--vp-c-brand-1);
   color: #ffffff;
 }
 
 .btn-primary:hover {
-  background: var(--vp-c-brand-2);
+  background: var(--sdm-brand-solid-hover);
 }
 
 .btn-secondary {
@@ -533,7 +551,7 @@ onBeforeUnmount(() => {
 }
 
 .btn-active-auto {
-  background: #ef4444 !important;
+  background: #dc2626 !important;
   color: #ffffff !important;
   border-color: #ef4444 !important;
 }
@@ -561,6 +579,12 @@ onBeforeUnmount(() => {
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-1);
   outline: none;
+}
+
+/* Task 3.3.5: visible focus indicator for the IP selector. */
+.ip-dropdown:focus-visible {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft, rgba(16, 185, 129, 0.25));
 }
 
 /* ── Flow Diagram ────────────────────────────────────────────────────── */
@@ -836,12 +860,13 @@ onBeforeUnmount(() => {
   }
 }
 
+/* Task 3.3.2: no travelling dots or bar transitions when motion is reduced. */
 @media (prefers-reduced-motion: reduce) {
-  .flow-dot.moving {
+  .lb-visualizer,
+  .lb-visualizer * {
     animation: none !important;
-  }
-  .server-bar-fill {
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
