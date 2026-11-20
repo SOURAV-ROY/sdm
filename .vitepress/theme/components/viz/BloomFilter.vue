@@ -11,7 +11,13 @@
         <span class="viz-badge">Probabilistic Data Structures</span>
         <h4 class="viz-title">Bloom Filter & Count-Min Sketch</h4>
       </div>
-      <div class="mode-tabs" role="tablist" aria-label="Visualizer Mode">
+      <div
+        class="mode-tabs"
+        role="tablist"
+        aria-label="Visualizer Mode"
+        ref="modeTabsRef"
+        @keydown="onModeTabsKeydown"
+      >
         <button
           type="button"
           class="mode-tab"
@@ -418,8 +424,27 @@ import {
   type BloomQueryResult,
   type CMSQueryResult,
 } from "../../composables/useBloomFilter";
+import { handleRovingKeydown } from "../../composables/useVizKeyboard";
 
-const viewMode = ref<"bloom" | "cms" | "compare">("bloom");
+type ViewMode = "bloom" | "cms" | "compare";
+const VIEW_MODES: readonly ViewMode[] = Object.freeze([
+  "bloom",
+  "cms",
+  "compare",
+]);
+
+const viewMode = ref<ViewMode>("bloom");
+
+/** Arrow / Home / End navigation between mode tabs (WAI-ARIA APG). */
+const modeTabsRef = ref<HTMLElement | null>(null);
+function onModeTabsKeydown(event: KeyboardEvent) {
+  handleRovingKeydown(event, {
+    container: modeTabsRef.value ?? event.currentTarget,
+    currentIndex: VIEW_MODES.indexOf(viewMode.value),
+    count: VIEW_MODES.length,
+    onSelect: (index) => (viewMode.value = VIEW_MODES[index]),
+  });
+}
 
 // ── Bloom Filter State ────────────────────────────────────────────────
 const bf = reactive(new BloomFilterModel(32, 3));

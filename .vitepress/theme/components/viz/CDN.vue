@@ -44,6 +44,8 @@
           class="segmented-control"
           role="radiogroup"
           aria-label="Delivery Mode"
+          ref="cacheModeGroupRef"
+          @keydown="onCacheModeKeydown"
         >
           <button
             type="button"
@@ -369,13 +371,32 @@ import {
   calculateLatencyComparison,
   type ClientLocation,
 } from "../../composables/useCDN";
+import { handleRovingKeydown } from "../../composables/useVizKeyboard";
+
+type CacheMode = "hit" | "miss" | "bypass";
+const CACHE_MODES: readonly CacheMode[] = Object.freeze([
+  "hit",
+  "miss",
+  "bypass",
+]);
 
 const pops = getEdgePoPs();
 const clientOptions = getClientLocations();
 const origin = getDefaultOrigin();
 
 const selectedClientId = ref<string>("client-tokyo");
-const cacheMode = ref<"hit" | "miss" | "bypass">("hit");
+const cacheMode = ref<CacheMode>("hit");
+
+/** Arrow / Home / End navigation between delivery-mode radios (WAI-ARIA APG). */
+const cacheModeGroupRef = ref<HTMLElement | null>(null);
+function onCacheModeKeydown(event: KeyboardEvent) {
+  handleRovingKeydown(event, {
+    container: cacheModeGroupRef.value ?? event.currentTarget,
+    currentIndex: CACHE_MODES.indexOf(cacheMode.value),
+    count: CACHE_MODES.length,
+    onSelect: (index) => (cacheMode.value = CACHE_MODES[index]),
+  });
+}
 const isTransmitting = ref<boolean>(false);
 
 const activeClient = computed<ClientLocation>(() => {

@@ -313,7 +313,8 @@ Replace static Mermaid with **live, clickable visualizations** for top concepts.
 
 ### 3.3 Accessibility (a11y)
 
-- [ ] **Task 3.3.1** — All vizzes have keyboard-equivalent controls
+- [x] **Task 3.3.1** — All vizzes have keyboard-equivalent controls
+  - **Done (2026-11-20):** Added `.vitepress/theme/composables/useVizKeyboard.ts` with frozen key manifests and pure, testable helpers: `isActivationKey`/`activateOnKeydown` (Enter/Space for custom `role="button"` elements, repeat + modifier guards), `rovingNavigationForKey`/`resolveRovingIndex`/`handleRovingKeydown` (Arrow/Home/End navigation with wrap-around and DOM focus movement for ARIA `tablist`/`radiogroup`), and `auditKeyboardEquivalents` (flags custom controls lacking a non-negative `tabindex`). Audited all 11 vizzes: `<Raft>`, `<MQ>`, `<Sharding>`, `<Replication>` and `<ConsistentHashRing>` were already fully native/focusable (hash server handles keep their `tabindex=0` + arrow-key dragging); the remaining controls are native buttons/inputs/selects. Fixed the one real gap — `<CAP>`: the SVG triangle is now focusable with arrow-key weight nudging + `Home` reset, and both the SVG database dots and the database list cards activate with Enter/Space (`:focus-visible` rings added). Wired arrow/Home/End roving into the `<LoadBalancer>`, `<RateLimiter>`, `<CacheSim>`, `<BloomFilter>` tablists and the `<CDN>` radiogroup. Documented in `COMPONENTS.md`. Verified with 28 composable tests + 37 cross-viz component tests (all 11 vizzes audited, tab/radio keyboard navigation, CAP Enter/Space + arrow keys, hash-ring arrow dragging); full suite 1206/1206 green.
 - [ ] **Task 3.3.2** — All animations have `prefers-reduced-motion` fallback
 - [ ] **Task 3.3.3** — Color contrast WCAG AA on all new components
 - [ ] **Task 3.3.4** — Screen-reader labels for diagrams (`aria-describedby`)

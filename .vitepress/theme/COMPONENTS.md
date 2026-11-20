@@ -18,39 +18,40 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 
 ## 🗂️ Component Matrix
 
-| Component                                         | Composable                                                         | Unit Test Spec                 | Primary Role                                                                       |
-| :------------------------------------------------ | :----------------------------------------------------------------- | :----------------------------- | :--------------------------------------------------------------------------------- |
-| [`<ConceptCard>`](#conceptcard)                   | [`useConceptCard.ts`](./composables/useConceptCard.ts)             | `ConceptCard.spec.ts`          | Glassmorphic card for key concepts, architecture pillars, and design patterns      |
-| [`<TradeOffTable>`](#tradeofftable)               | —                                                                  | `TradeOffTable.spec.ts`        | Two-column decision comparison with expandable "Why?" reasoning                    |
-| [`<MathFormula>`](#mathformula)                   | —                                                                  | `MathFormula.spec.ts`          | Zero-dependency inline/block LaTeX renderer with plain-English tooltips & copy     |
-| [`<EstimationCalculator>`](#estimationcalculator) | —                                                                  | `EstimationCalculator.spec.ts` | Interactive capacity planning calculator for QPS, bandwidth, and storage           |
-| [`<Quiz>`](#quiz)                                 | [`useQuiz.ts`](./composables/useQuiz.ts)                           | `Quiz.spec.ts`                 | Single/multi/boolean questions with score history and explanations                 |
-| [`<CodePlayground>`](#codeplayground)             | —                                                                  | `CodePlayground.spec.ts`       | In-browser JavaScript sandbox with console logging and algorithms presets          |
-| [`<ProgressTracker>`](#progresstracker)           | [`useProgress.ts`](./composables/useProgress.ts)                   | `ProgressTracker.spec.ts`      | Floating bottom-right progress ring and module completion drawer                   |
-| [`<TimelineStep>`](#timelinestep)                 | [`useTimelineStep.ts`](./composables/useTimelineStep.ts)           | `TimelineStep.spec.ts`         | 8-step interview framework stepper with scroll-spy navigation                      |
-| [`<RelatedConcepts>`](#relatedconcepts)           | [`useRelatedConcepts.ts`](./composables/useRelatedConcepts.ts)     | `RelatedConcepts.spec.ts`      | Cross-module navigation chip strip with hover preview cards                        |
-| [`<DifficultyBadge>`](#difficultybadge)           | [`useDifficulty.ts`](./composables/useDifficulty.ts)               | `DifficultyBadge.spec.ts`      | Color-coded chips (`beginner`, `intermediate`, `advanced`) with tooltips           |
-| [`<MermaidBlock>`](#mermaidblock)                 | [`useMermaidEnhance.ts`](./composables/useMermaidEnhance.ts)       | `MermaidBlock.spec.ts`         | Pan & zoom, raw code copying, and accessible plain-text view for Mermaid diagrams  |
-| [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                                  | `MermaidToolbar.spec.ts`       | Action bar hosting zoom percentage, copy trigger, and text fallback switch         |
-| [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                             | `CAP.spec.ts`                  | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split   |
-| [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                           | `Raft.spec.ts`                 | Distributed consensus step-through, term counters, leader elections & quorum logs  |
-| [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                             | `CDN.spec.ts`                  | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency    |
-| [`<Sharding>`](#sharding)                         | [`useSharding.ts`](./composables/useSharding.ts)                   | `Sharding.spec.ts`             | 1024 hash-slot partitioning, scale-up/scale-down rebalancing, hotspot skew tester  |
-| [`<BloomFilter>`](#bloomfilter)                   | [`useBloomFilter.ts`](./composables/useBloomFilter.ts)             | `BloomFilter.spec.ts`          | Bit array simulator, FP probability meter, and Count-Min Sketch frequency compare  |
-| [`<PageCompletion>`](#pagecompletion)             | [`usePageCompletion.ts`](./composables/usePageCompletion.ts)       | `PageCompletion.spec.ts`       | End-of-page completion checkbox and auto-generated 5-question knowledge checks     |
-| [`<Flashcards>`](#flashcards)                     | [`useFlashcards.ts`](./composables/useFlashcards.ts)               | `Flashcards.spec.ts`           | 3D flip spaced-repetition flashcards using FSRS algorithm with daily review goal   |
-| [`<ReadingTime>`](#readingtime)                   | [`useReadingTime.ts`](./composables/useReadingTime.ts)             | `ReadingTime.spec.ts`          | Top-of-page reading-time estimator pill based on words / 200wpm                    |
-| [`<DifficultyFilter>`](#difficultyfilter)         | [`useDifficultyFilter.ts`](./composables/useDifficultyFilter.ts)   | `DifficultyFilter.spec.ts`     | Sidebar difficulty toggle (All, Beginner, Intermediate, Advanced) with item filter |
-| [`<SearchSynonyms>`](#searchsynonyms)             | [`useSearch.ts`](./composables/useSearch.ts)                       | `SearchSynonyms.spec.ts`       | Sidebar search-tips panel with synonym groups and query highlighting               |
-| [`<CodeCopyButton>`](#codecopybutton)             | [`useCodeCopy.ts`](./composables/useCodeCopy.ts)                   | `CodeCopyButton.spec.ts`       | Accessible copy button injected into js/ts/py/go code blocks with live status      |
-| [`<SuggestEdit>`](#suggestedit)                   | [`useSuggestEdit.ts`](./composables/useSuggestEdit.ts)             | `SuggestEdit.spec.ts`          | Footer link that deep-links to the page source on GitHub for quick edits           |
-| [`<ShortcutsHelp>`](#shortcutshelp)               | [`useKeyboardShortcuts.ts`](./composables/useKeyboardShortcuts.ts) | `ShortcutsHelp.spec.ts`        | Global g-h/g-s/? keyboard shortcuts with an accessible help dialog                 |
-| [`<XPBadge>`](#xpbadge)                           | [`useXp.ts`](./composables/useXp.ts)                               | `XPBadge.spec.ts`              | Opt-in XP badge: 10/page, 25/quiz pass, 50/viz; once per item, local-only          |
-| [`<StreakBadge>`](#streakbadge)                   | [`useStreak.ts`](./composables/useStreak.ts)                       | `StreakBadge.spec.ts`          | Opt-in daily-visit streak badge with best tracking; resets after a missed day      |
-| [`<AchievementBadge>`](#achievementbadge)         | [`useAchievements.ts`](./composables/useAchievements.ts)           | `AchievementBadge.spec.ts`     | Opt-in achievement panel: 5 badges derived from XP, quizzes, progress, vizzes      |
-| [`<ProfilePage>`](#profilepage)                   | [`useProfile.ts`](./composables/useProfile.ts)                     | `ProfilePage.spec.ts`          | Local-only /profile page: XP, badges, recent activity, JSON export                 |
-| [`<ContributionHeatmap>`](#contributionheatmap)   | [`useHeatmap.ts`](./composables/useHeatmap.ts)                     | `ContributionHeatmap.spec.ts`  | Opt-in 90-day local contribution heatmap from stored activity                      |
-| [`<LeaderboardPanel>`](#leaderboardpanel)         | [`useLeaderboard.ts`](./composables/useLeaderboard.ts)             | `LeaderboardPanel.spec.ts`     | Opt-in local-only rank ladder; cookie flag, XP-derived tiers                       |
+| Component                                         | Composable                                                         | Unit Test Spec                                  | Primary Role                                                                       |
+| :------------------------------------------------ | :----------------------------------------------------------------- | :---------------------------------------------- | :--------------------------------------------------------------------------------- |
+| [`<ConceptCard>`](#conceptcard)                   | [`useConceptCard.ts`](./composables/useConceptCard.ts)             | `ConceptCard.spec.ts`                           | Glassmorphic card for key concepts, architecture pillars, and design patterns      |
+| [`<TradeOffTable>`](#tradeofftable)               | —                                                                  | `TradeOffTable.spec.ts`                         | Two-column decision comparison with expandable "Why?" reasoning                    |
+| [`<MathFormula>`](#mathformula)                   | —                                                                  | `MathFormula.spec.ts`                           | Zero-dependency inline/block LaTeX renderer with plain-English tooltips & copy     |
+| [`<EstimationCalculator>`](#estimationcalculator) | —                                                                  | `EstimationCalculator.spec.ts`                  | Interactive capacity planning calculator for QPS, bandwidth, and storage           |
+| [`<Quiz>`](#quiz)                                 | [`useQuiz.ts`](./composables/useQuiz.ts)                           | `Quiz.spec.ts`                                  | Single/multi/boolean questions with score history and explanations                 |
+| [`<CodePlayground>`](#codeplayground)             | —                                                                  | `CodePlayground.spec.ts`                        | In-browser JavaScript sandbox with console logging and algorithms presets          |
+| [`<ProgressTracker>`](#progresstracker)           | [`useProgress.ts`](./composables/useProgress.ts)                   | `ProgressTracker.spec.ts`                       | Floating bottom-right progress ring and module completion drawer                   |
+| [`<TimelineStep>`](#timelinestep)                 | [`useTimelineStep.ts`](./composables/useTimelineStep.ts)           | `TimelineStep.spec.ts`                          | 8-step interview framework stepper with scroll-spy navigation                      |
+| [`<RelatedConcepts>`](#relatedconcepts)           | [`useRelatedConcepts.ts`](./composables/useRelatedConcepts.ts)     | `RelatedConcepts.spec.ts`                       | Cross-module navigation chip strip with hover preview cards                        |
+| [`<DifficultyBadge>`](#difficultybadge)           | [`useDifficulty.ts`](./composables/useDifficulty.ts)               | `DifficultyBadge.spec.ts`                       | Color-coded chips (`beginner`, `intermediate`, `advanced`) with tooltips           |
+| [`<MermaidBlock>`](#mermaidblock)                 | [`useMermaidEnhance.ts`](./composables/useMermaidEnhance.ts)       | `MermaidBlock.spec.ts`                          | Pan & zoom, raw code copying, and accessible plain-text view for Mermaid diagrams  |
+| [`<MermaidToolbar>`](#mermaidtoolbar)             | —                                                                  | `MermaidToolbar.spec.ts`                        | Action bar hosting zoom percentage, copy trigger, and text fallback switch         |
+| — (all 11 vizzes)                                 | [`useVizKeyboard.ts`](./composables/useVizKeyboard.ts)             | `useVizKeyboard.spec.ts`, `VizKeyboard.spec.ts` | Keyboard-equivalent controls, roving arrow keys, and an a11y audit                 |
+| [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                             | `CAP.spec.ts`                                   | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split   |
+| [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                           | `Raft.spec.ts`                                  | Distributed consensus step-through, term counters, leader elections & quorum logs  |
+| [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                             | `CDN.spec.ts`                                   | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency    |
+| [`<Sharding>`](#sharding)                         | [`useSharding.ts`](./composables/useSharding.ts)                   | `Sharding.spec.ts`                              | 1024 hash-slot partitioning, scale-up/scale-down rebalancing, hotspot skew tester  |
+| [`<BloomFilter>`](#bloomfilter)                   | [`useBloomFilter.ts`](./composables/useBloomFilter.ts)             | `BloomFilter.spec.ts`                           | Bit array simulator, FP probability meter, and Count-Min Sketch frequency compare  |
+| [`<PageCompletion>`](#pagecompletion)             | [`usePageCompletion.ts`](./composables/usePageCompletion.ts)       | `PageCompletion.spec.ts`                        | End-of-page completion checkbox and auto-generated 5-question knowledge checks     |
+| [`<Flashcards>`](#flashcards)                     | [`useFlashcards.ts`](./composables/useFlashcards.ts)               | `Flashcards.spec.ts`                            | 3D flip spaced-repetition flashcards using FSRS algorithm with daily review goal   |
+| [`<ReadingTime>`](#readingtime)                   | [`useReadingTime.ts`](./composables/useReadingTime.ts)             | `ReadingTime.spec.ts`                           | Top-of-page reading-time estimator pill based on words / 200wpm                    |
+| [`<DifficultyFilter>`](#difficultyfilter)         | [`useDifficultyFilter.ts`](./composables/useDifficultyFilter.ts)   | `DifficultyFilter.spec.ts`                      | Sidebar difficulty toggle (All, Beginner, Intermediate, Advanced) with item filter |
+| [`<SearchSynonyms>`](#searchsynonyms)             | [`useSearch.ts`](./composables/useSearch.ts)                       | `SearchSynonyms.spec.ts`                        | Sidebar search-tips panel with synonym groups and query highlighting               |
+| [`<CodeCopyButton>`](#codecopybutton)             | [`useCodeCopy.ts`](./composables/useCodeCopy.ts)                   | `CodeCopyButton.spec.ts`                        | Accessible copy button injected into js/ts/py/go code blocks with live status      |
+| [`<SuggestEdit>`](#suggestedit)                   | [`useSuggestEdit.ts`](./composables/useSuggestEdit.ts)             | `SuggestEdit.spec.ts`                           | Footer link that deep-links to the page source on GitHub for quick edits           |
+| [`<ShortcutsHelp>`](#shortcutshelp)               | [`useKeyboardShortcuts.ts`](./composables/useKeyboardShortcuts.ts) | `ShortcutsHelp.spec.ts`                         | Global g-h/g-s/? keyboard shortcuts with an accessible help dialog                 |
+| [`<XPBadge>`](#xpbadge)                           | [`useXp.ts`](./composables/useXp.ts)                               | `XPBadge.spec.ts`                               | Opt-in XP badge: 10/page, 25/quiz pass, 50/viz; once per item, local-only          |
+| [`<StreakBadge>`](#streakbadge)                   | [`useStreak.ts`](./composables/useStreak.ts)                       | `StreakBadge.spec.ts`                           | Opt-in daily-visit streak badge with best tracking; resets after a missed day      |
+| [`<AchievementBadge>`](#achievementbadge)         | [`useAchievements.ts`](./composables/useAchievements.ts)           | `AchievementBadge.spec.ts`                      | Opt-in achievement panel: 5 badges derived from XP, quizzes, progress, vizzes      |
+| [`<ProfilePage>`](#profilepage)                   | [`useProfile.ts`](./composables/useProfile.ts)                     | `ProfilePage.spec.ts`                           | Local-only /profile page: XP, badges, recent activity, JSON export                 |
+| [`<ContributionHeatmap>`](#contributionheatmap)   | [`useHeatmap.ts`](./composables/useHeatmap.ts)                     | `ContributionHeatmap.spec.ts`                   | Opt-in 90-day local contribution heatmap from stored activity                      |
+| [`<LeaderboardPanel>`](#leaderboardpanel)         | [`useLeaderboard.ts`](./composables/useLeaderboard.ts)             | `LeaderboardPanel.spec.ts`                      | Opt-in local-only rank ladder; cookie flag, XP-derived tiers                       |
 
 ---
 
@@ -461,6 +462,28 @@ A floating control bar used by `<MermaidBlock>` to host pan/zoom actions, diagra
 | `@reset`       | `void`  | Triggered when the zoom percentage pill is clicked to reset to 100%. |
 | `@copy`        | `void`  | Triggered when the Copy button is clicked.                           |
 | `@toggle-text` | `void`  | Triggered when the "View text" button is toggled.                    |
+
+---
+
+### Visualizer keyboard equivalence (Task 3.3.1)
+
+All 11 visualizers (`CAP`, `CDN`, `ConsistentHashRing`, `LoadBalancer`, `MQ`, `Raft`, `RateLimiter`, `Replication`, `Sharding`, `BloomFilter`, `CacheSim`) are operable without a pointer. Most controls are native `<button>` / `<input>` / `<select>` elements and are keyboard accessible by default; the remaining custom controls use the shared, dependency-free [`useVizKeyboard.ts`](./composables/useVizKeyboard.ts) helpers:
+
+| Helper                                                                  | Role                                                                                   |
+| :---------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| `isActivationKey` / `activateOnKeydown`                                 | Enter / Space activation for `role="button"` elements that are not native `<button>`s  |
+| `rovingNavigationForKey` / `resolveRovingIndex` / `handleRovingKeydown` | Arrow / Home / End navigation for ARIA `tablist` and `radiogroup` widgets              |
+| `auditKeyboardEquivalents`                                              | DOM audit that flags custom controls without a non-negative `tabindex` (used by tests) |
+
+What changed per viz:
+
+- **`<CAP>`** — the only viz with pointer-only custom controls. The SVG triangle now has `tabindex="0"`, a descriptive `aria-label`, and arrow-key weight nudging (`←/→` = Consistency, `↑/↓` = Availability, `PageUp/PageDown` = Partition tolerance, `Home` = balanced quorum). The SVG database dots and every database list card are focusable and activate with Enter/Space; the three native range sliders remain the primary keyboard equivalent for free-form coordinate exploration.
+- **`<LoadBalancer>`, `<RateLimiter>`, `<CacheSim>`, `<BloomFilter>`** — algorithm/policy/mode `tablist`s now support `←/→`, `Home` and `End` with DOM focus following the selection.
+- **`<CDN>`** — the delivery-mode `radiogroup` supports the same arrow-key navigation.
+- **`<ConsistentHashRing>`** — server handles keep their existing `tabindex="0"` / `role="button"` and arrow-key dragging; all other controls are native.
+- **`<Raft>`, `<MQ>`, `<Sharding>`, `<Replication>`** — every control is already a native button/input/select/checkbox, so no extra wiring was needed.
+
+Visible `:focus-visible` rings were added to the newly focusable CAP controls. Tests: `useVizKeyboard.spec.ts` (28) covers the pure helpers, focus movement, modifier guards and the audit; `VizKeyboard.spec.ts` (37) mounts all 11 vizzes, asserts every custom control is keyboard reachable, and verifies arrow/Home/End navigation plus CAP's Enter/Space and triangle-keyboard behaviors.
 
 ---
 

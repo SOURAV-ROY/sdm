@@ -28,7 +28,13 @@
     </div>
 
     <!-- ── Policy Selector Tabs ────────────────────────────────────────── -->
-    <div class="policy-tabs" role="tablist">
+    <div
+      class="policy-tabs"
+      role="tablist"
+      aria-label="Cache eviction policies"
+      ref="policyTabsRef"
+      @keydown="onPolicyTabsKeydown"
+    >
       <button
         v-for="p in policies"
         :key="p.id"
@@ -235,6 +241,7 @@ import {
   type CacheEntry,
   type OpResult,
 } from "../../composables/useCacheSim";
+import { handleRovingKeydown } from "../../composables/useVizKeyboard";
 
 interface HistoryItem extends OpResult {
   id: number;
@@ -299,6 +306,17 @@ function syncState() {
   misses.value = sim.value.misses;
   evictions.value = sim.value.evictions;
   hitRate.value = sim.value.hitRate;
+}
+
+/** Arrow / Home / End navigation between policy tabs (WAI-ARIA APG). */
+const policyTabsRef = ref<HTMLElement | null>(null);
+function onPolicyTabsKeydown(event: KeyboardEvent) {
+  handleRovingKeydown(event, {
+    container: policyTabsRef.value ?? event.currentTarget,
+    currentIndex: policies.findIndex((p) => p.id === currentPolicy.value),
+    count: policies.length,
+    onSelect: (index) => selectPolicy(policies[index].id),
+  });
 }
 
 function selectPolicy(p: CachePolicy) {

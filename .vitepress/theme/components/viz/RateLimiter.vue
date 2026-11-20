@@ -25,7 +25,13 @@
     </div>
 
     <!-- ── Algorithm Selector Tabs ──────────────────────────────────────── -->
-    <div class="algo-tabs" role="tablist">
+    <div
+      class="algo-tabs"
+      role="tablist"
+      aria-label="Rate limiting algorithms"
+      ref="algoTabsRef"
+      @keydown="onAlgoTabsKeydown"
+    >
       <button
         v-for="algo in algorithms"
         :key="algo.id"
@@ -277,6 +283,7 @@ import {
   type RateLimiterAlgorithm,
   type RateLimitResult,
 } from "../../composables/useRateLimiter";
+import { handleRovingKeydown } from "../../composables/useVizKeyboard";
 
 interface HistoryLog {
   id: number;
@@ -365,6 +372,17 @@ const passRate = computed(() => {
 function selectAlgorithm(id: RateLimiterAlgorithm) {
   currentAlgo.value = id;
   resetAll();
+}
+
+/** Arrow / Home / End navigation between algorithm tabs (WAI-ARIA APG). */
+const algoTabsRef = ref<HTMLElement | null>(null);
+function onAlgoTabsKeydown(event: KeyboardEvent) {
+  handleRovingKeydown(event, {
+    container: algoTabsRef.value ?? event.currentTarget,
+    currentIndex: algorithms.findIndex((a) => a.id === currentAlgo.value),
+    count: algorithms.length,
+    onSelect: (index) => selectAlgorithm(algorithms[index].id),
+  });
 }
 
 function getSlidingDotPosition(ts: number): number {

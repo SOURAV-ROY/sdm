@@ -17,7 +17,13 @@
     </div>
 
     <!-- ── Algorithm Selector Tabs ──────────────────────────────────────── -->
-    <div class="algo-tabs" role="tablist">
+    <div
+      class="algo-tabs"
+      role="tablist"
+      aria-label="Load balancing algorithms"
+      ref="algoTabsRef"
+      @keydown="onAlgoTabsKeydown"
+    >
       <button
         v-for="algo in algorithms"
         :key="algo.id"
@@ -199,6 +205,7 @@ import {
   type LBServer,
 } from "../../composables/useLoadBalancer";
 import { isReducedMotion } from "../../composables/useReducedMotion";
+import { handleRovingKeydown } from "../../composables/useVizKeyboard";
 
 interface LogEntry {
   id: number;
@@ -268,6 +275,17 @@ const currentAlgoMeta = computed(() => {
 function setAlgorithm(id: LBAlgorithm) {
   currentAlgo.value = id;
   rrIndex.value = 0;
+}
+
+/** Arrow / Home / End navigation between algorithm tabs (WAI-ARIA APG). */
+const algoTabsRef = ref<HTMLElement | null>(null);
+function onAlgoTabsKeydown(event: KeyboardEvent) {
+  handleRovingKeydown(event, {
+    container: algoTabsRef.value ?? event.currentTarget,
+    currentIndex: algorithms.findIndex((a) => a.id === currentAlgo.value),
+    count: algorithms.length,
+    onSelect: (index) => setAlgorithm(algorithms[index].id),
+  });
 }
 
 function getTrafficPercentage(server: LBServer): number {

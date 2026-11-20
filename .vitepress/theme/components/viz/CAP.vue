@@ -71,11 +71,19 @@
         <div class="card-caption">
           <span
             >Click anywhere on the triangle or drag the pointer to explore
-            trade-offs:</span
+            trade-offs — or focus the triangle and use the arrow keys (Home
+            resets to the balanced quorum point):</span
           >
         </div>
 
-        <div class="svg-container" @click="handleSvgClick">
+        <div
+          class="svg-container"
+          tabindex="0"
+          role="group"
+          aria-label="CAP triangle — arrow keys adjust Consistency (left/right), Availability (up/down) and Partition tolerance (Page Up/Down); Home resets"
+          @click="handleSvgClick"
+          @keydown="onTriangleKeydown"
+        >
           <svg
             viewBox="0 0 400 340"
             class="triangle-svg"
@@ -169,7 +177,11 @@
                 class="db-node"
                 :class="{ active: item.isHighlighted }"
                 :transform="`translate(${getDbPos(item.db).x}, ${getDbPos(item.db).y})`"
+                tabindex="0"
+                role="button"
+                :aria-label="`Focus ${item.db.name} on the CAP triangle (keyboard equivalent of the database list)`"
                 @click.stop="focusDb(item.db)"
+                @keydown.stop="onDbActivateKeydown($event, item.db)"
               >
                 <circle
                   r="5"
@@ -299,7 +311,10 @@
               focused: selectedDb?.id === item.db.id,
             }"
             role="listitem"
+            tabindex="0"
+            :aria-label="`Focus ${item.db.name} on the CAP triangle`"
             @click="focusDb(item.db)"
+            @keydown="onDbActivateKeydown($event, item.db)"
           >
             <div class="db-card-top">
               <div class="db-title-wrap">
@@ -425,6 +440,7 @@ import {
   cartesianToBarycentric,
   simulatePartitionBehavior,
 } from "../../composables/useCAP";
+import { activateOnKeydown } from "../../composables/useVizKeyboard";
 
 // Active weights state (default: CP preset)
 const weights = ref<CAPWeights>({ c: 45, a: 10, p: 45 });
@@ -487,24 +503,65 @@ function applyPreset(preset: "cp" | "ap" | "ca" | "tunable") {
   }
 }
 
-// Slider input handler
-function onSliderInput(prop: "c" | "a" | "p", event: Event) {
-  const target = event.target as HTMLInputElement;
-  const val = Number(target.value);
+// Set one CAP weight and rebalance the other two (shared by sliders + keyboard)
+function setWeight(prop: "c" | "a" | "p", rawValue: number) {
+  const value = Math.min(100, Math.max(0, rawValue));
   activePreset.value = "tunable";
 
   const current = { ...weights.value };
-  current[prop] = val;
+  current[prop] = value;
 
   // Distribute remaining points evenly between the other two
   const otherProps = (["c", "a", "p"] as const).filter((p) => p !== prop);
-  const remaining = Math.max(0, 100 - val);
+  const remaining = Math.max(0, 100 - value);
   const half = remaining / 2;
 
   current[otherProps[0]] = Math.round(half * 10) / 10;
   current[otherProps[1]] = Math.round(half * 10) / 10;
 
   weights.value = normalizeWeights(current.c, current.a, current.p);
+}
+
+// Native range inputs already support arrows/Tab; keep them as the primary
+// keyboard equivalent for pointer-dragging around the triangle.
+function onSliderInput(prop: "c" | "a" | "p", event: Event) {
+  setWeight(prop, Number((event.target as HTMLInputElement).value));
+}
+
+/**
+ * Keyboard equivalent of clicking / dragging the triangle: arrow keys nudge
+ * the three weights, Home restores the balanced quorum presets. This makes the
+ * pointer-only SVG interaction fully operable without a mouse.
+ */
+function onTriangleKeydown(event: KeyboardEvent) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+  if (event.key === "Home") {
+    event.preventDefault();
+    applyPreset("tunable");
+    return;
+  }
+
+  const moves: Partial<
+    Record<string, { prop: "c" | "a" | "p"; delta: number }>
+  > = {
+    ArrowLeft: { prop: "c", delta: -5 },
+    ArrowRight: { prop: "c", delta: 5 },
+    ArrowUp: { prop: "a", delta: 5 },
+    ArrowDown: { prop: "a", delta: -5 },
+    PageUp: { prop: "p", delta: 5 },
+    PageDown: { prop: "p", delta: -5 },
+  };
+  const move = moves[event.key];
+  if (!move) return;
+
+  event.preventDefault();
+  setWeight(move.prop, weights.value[move.prop] + move.delta);
+}
+
+/** Enter/Space activation for the custom SVG dots and database list cards. */
+function onDbActivateKeydown(event: KeyboardEvent, db: DatabaseProfile) {
+  activateOnKeydown(event, () => focusDb(db));
 }
 
 // Click on SVG handler
@@ -729,6 +786,22 @@ function focusDb(db: DatabaseProfile) {
     transparent 70%
   );
   border-radius: 8px;
+}
+
+/* Keyboard focus parity with the pointer interactions (Task 3.3.1). */
+.svg-container:focus-visible,
+.db-card:focus-visible {
+  outline: 2px solid var(--vp-c-brand, #3b82f6);
+  outline-offset: 2px;
+}
+
+.catalog-dots .db-node:focus-visible {
+  outline: none;
+}
+
+.catalog-dots .db-node:focus-visible .db-dot {
+  stroke: var(--vp-c-brand, #3b82f6);
+  stroke-width: 3px;
 }
 
 .triangle-svg {
