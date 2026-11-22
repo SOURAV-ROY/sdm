@@ -111,10 +111,15 @@ export function labelRenderedDiagrams(root: ParentNode = document): number {
   root.querySelectorAll<HTMLElement>(".mermaid").forEach((container) => {
     // The Mermaid plugin replaces the fence markup after the markdown hook,
     // so recover the build-time description from the preceding hidden <p>.
+    // The diagram may be nested inside a lazy-loading wrapper (Task 4.1.4),
+    // so look on the wrapper as well as on the element itself.
+    const sibling =
+      container.previousElementSibling ??
+      container.parentElement?.previousElementSibling;
     const description =
-      container.previousElementSibling?.classList.contains(DIAGRAM_SR_CLASS) &&
-      container.previousElementSibling.id.startsWith("sdm-diagram-desc-")
-        ? (container.previousElementSibling as HTMLElement)
+      sibling?.classList.contains(DIAGRAM_SR_CLASS) &&
+      sibling.id.startsWith("sdm-diagram-desc-")
+        ? (sibling as HTMLElement)
         : null;
     if (description) {
       const type = /^Diagram type:\s*([^.]+)/.exec(

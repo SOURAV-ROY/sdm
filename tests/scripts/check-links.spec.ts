@@ -5,6 +5,7 @@ import {
   slugifyGitHub,
   extractAnchors,
   extractLinks,
+  maskInlineCode,
   isSpecialOrExternal,
   resolveTargetFile,
   verifyAllLinks,
@@ -130,6 +131,23 @@ Check [Documentation](./docs.md) and ![Logo](/public/logo.png).
       expect(links[0].rawTarget).toBe("./guide.md");
       expect(links[1].type).toBe("html-image");
       expect(links[1].rawTarget).toBe("/img.png");
+    });
+
+    it("ignores link-looking syntax inside inline code spans", () => {
+      const md =
+        "Docs use `![](/foo.png)` and `<a href='/missing.html'>x</a>` as examples, but [Real](./docs.md) links still count.";
+      const links = extractLinks(md, "test.md");
+      expect(links).toHaveLength(1);
+      expect(links[0].rawTarget).toBe("./docs.md");
+      expect(links[0].type).toBe("link");
+    });
+
+    it("masks inline code without changing line length", () => {
+      const line = "Use `![](/foo.png)` here";
+      const masked = maskInlineCode(line);
+      expect(masked).toHaveLength(line.length);
+      expect(masked).not.toContain("/foo.png");
+      expect(maskInlineCode(undefined as unknown as string)).toBe("");
     });
 
     it("extracts frontmatter related: entries", () => {

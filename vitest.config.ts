@@ -48,6 +48,8 @@ export default defineConfig({
     // Test isolation — each spec gets its own module registry.
     isolate: true,
     // Use the source maps for stack traces.
-    sourcemap: true,
+    server: {
+      sourcemap: "inline",
+    },
   },
 });
