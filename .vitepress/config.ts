@@ -12,6 +12,13 @@ import {
   injectCodeCopyButton,
 } from "./theme/composables/useCodeCopy";
 import { injectDiagramDescription } from "./theme/composables/useDiagramA11y";
+import { renderPicture } from "../scripts/image-utils.mjs";
+
+// Task 4.1.3 — generated modern image variants live alongside their PNGs in
+// public/. Only wrap a Markdown image when its AVIF variant actually exists.
+const PUBLIC_DIR = path.resolve(__dirname, "../public");
+const hasAvifVariant = (url: string): boolean =>
+  fs.existsSync(path.join(PUBLIC_DIR, path.basename(url)));
 
 function toDisplayName(dirName: string): string {
   return dirName
@@ -138,7 +145,8 @@ export default withMermaid(
     title: "System Design Mastery",
     description: "Enterprise level documentation for System Design Mastery",
     head: [
-      ["link", { rel: "icon", href: "/logo.png" }],
+      // Task 4.1.3 — pre-generated WebP variant (92% smaller than the PNG).
+      ["link", { rel: "icon", href: "/logo.webp" }],
 
       // ── Font performance: preconnect before any DNS lookup ──
       ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
@@ -183,6 +191,16 @@ export default withMermaid(
       config: (md) => {
         md.use(mathjax3);
 
+        // Task 4.1.3 — serve AVIF/WebP from Markdown images with PNG fallback.
+        const defaultImage = md.renderer.rules.image;
+        if (defaultImage) {
+          md.renderer.rules.image = (tokens, idx, options, env, self) => {
+            const html = defaultImage(tokens, idx, options, env, self);
+            const src = tokens[idx].attrGet("src") ?? "";
+            return renderPicture(html, src, hasAvifVariant);
+          };
+        }
+
         // Task 3.1.7 — upgrade VitePress' bare, hover-only copy button to an
         // accessible <CodeCopyButton> for js/ts/py/go code blocks. This hook
         // runs after VitePress' preWrapperPlugin, so the default fence rule
@@ -205,7 +223,7 @@ export default withMermaid(
       },
     },
     themeConfig: {
-      logo: "/logo.png",
+      logo: "/logo.webp",
       nav: [
         { text: "Home", link: "/" },
         { text: "Docs", items: getDocsNavItems() },

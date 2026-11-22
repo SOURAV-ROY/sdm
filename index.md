@@ -6,7 +6,7 @@ hero:
   text: "Master the art of building scalable systems"
   tagline: "Comprehensive guides, case studies, and real-world architectures."
   image:
-    src: /logo.png
+    src: /logo.webp
     alt: System Design Mastery Webpack HD
   actions:
     - theme: brand

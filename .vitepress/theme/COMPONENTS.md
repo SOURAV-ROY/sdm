@@ -874,6 +874,7 @@ To ensure smooth authoring and verification of documentation:
 - **`npm run test:composables`**: Runs Vitest composable unit tests under `tests/composables/`.
 - **`npm run check:all`**: Comprehensive pre-push suite running format check, markdown lint, link verification, unit tests, and bundle budget assertion.
 - **`npm run check:bundle`**: Asserts per-route JS (<300 KB raw), theme CSS (<100 KB gzip) and lazy chunks in `assets/chunks/` (<2,000 KB raw, `--chunk-budget=` to override). The chunk budget mirrors VitePress's `chunkSizeWarningLimit` and covers the generated local-search index and Mermaid chunks that `vitepress build` warns about.
+- **`npm run optimize:images` / `npm run check:images`**: Generate (or verify) AVIF + WebP variants of every PNG in `public/` using `sharp`. Runs automatically before `build`, `build:local` and `dev`; the committed variants let the site work even when VitePress is invoked directly. Markdown images are served through a `<picture>` (AVIF → WebP → PNG); fixed logo/favicon/hero references use the generated WebP file.
 
 ### VS Code Integration
 
