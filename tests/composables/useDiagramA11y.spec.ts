@@ -112,6 +112,21 @@ describe("useDiagramA11y — DOM helpers", () => {
     root.remove();
   });
 
+  it("labels a lazily-loaded Mermaid diagram nested in a wrapper", () => {
+    const root = document.createElement("div");
+    root.innerHTML =
+      '<p id="sdm-diagram-desc-lazy" class="sdm-sr-only">Diagram type: flowchart. Nodes.</p>' +
+      '<div class="sdm-lazy"><div class="mermaid"><svg></svg></div></div>';
+    labelRenderedDiagrams(root);
+
+    const container = root.querySelector(".mermaid")!;
+    expect(container.getAttribute("role")).toBe("img");
+    expect(container.getAttribute("aria-describedby")).toBe(
+      "sdm-diagram-desc-lazy"
+    );
+    expect(root.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("audits described diagrams without issues", () => {
     const root = makeContainer(true);
     labelRenderedDiagrams(root);

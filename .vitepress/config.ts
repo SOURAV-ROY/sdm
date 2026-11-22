@@ -212,8 +212,7 @@ export default withMermaid(
             const token = tokens[idx];
             const lang = extractCodeLanguage(token.info);
 
-            // Task 3.3.4 — Mermaid diagrams get an accessible name and a
-            // visually hidden plain-text description generated from source.
+            // Task 3.3.4 — Mermaid diagrams get a hidden plain-text description.
             if (lang === "mermaid") {
               return injectDiagramDescription(html, token.content, "Diagram");
             }
