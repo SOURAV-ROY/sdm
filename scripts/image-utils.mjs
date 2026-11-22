@@ -52,7 +52,7 @@ export function shouldRegenerate(sourceMtimeMs, outputMtimeMs) {
  * exist for its PNG source. Browsers pick AVIF, then WebP, then fall back to
  * the original PNG in the `<img>` tag.
  */
-export function renderPicture(imgHtml, src, hasVariant = () => true) {
+export function renderPicture(imgHtml, src, hasVariant = (src) => true) {
   if (!isPngPath(src) || !hasVariant(modernVariantPath(src, "avif"))) {
     return imgHtml;
   }
