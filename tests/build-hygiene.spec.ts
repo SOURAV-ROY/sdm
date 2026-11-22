@@ -4,12 +4,13 @@
  *   2. "Some chunks are larger than 2000 kB after minification"
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CHUNK_BUDGET_KB } from "../scripts/check-bundle-size.mjs";
+import {
+  DEFAULT_CHUNK_BUDGET_KB,
+  ROOT,
+} from "../scripts/check-bundle-size.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relative: string) => readFileSync(join(ROOT, relative), "utf8");
 
 describe("build warning — unused ts-fsrs State import", () => {
