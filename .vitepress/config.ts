@@ -15,6 +15,7 @@ import { injectDiagramDescription } from "./theme/composables/useDiagramA11y";
 import { renderPicture } from "../scripts/image-utils.mjs";
 import { VitePWA } from "vite-plugin-pwa";
 import { buildPwaOptions } from "../scripts/pwa-config";
+import { createCriticalCssTransformHtml } from "../scripts/critical-css.mjs";
 
 // Task 4.1.3 — generated modern image variants live alongside their PNGs in
 // public/. Only wrap a Markdown image when its AVIF variant actually exists.
@@ -192,6 +193,10 @@ export default withMermaid(
       ],
     ],
     ignoreDeadLinks: true,
+    // Task 4.1.6 — inline above-the-fold CSS in every rendered page and load
+    // the full theme stylesheet without blocking first paint. This runs as a
+    // VitePress build hook, so dev mode is unaffected.
+    transformHtml: createCriticalCssTransformHtml(),
     markdown: {
       config: (md) => {
         md.use(mathjax3);

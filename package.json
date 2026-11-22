@@ -36,7 +36,7 @@
     "optimize:images": "node scripts/optimize-images.mjs",
     "check:images": "node scripts/optimize-images.mjs --check",
     "build": "npm run optimize:images && vitepress build",
-    "build:local": "npm run format && npm run optimize:images && vitepress build && npm run check:bundle",
+    "build:local": "npm run format && npm run optimize:images && vitepress build && npm run check:bundle && npm run check:critical-css",
     "preview": "vitepress preview",
     "format": "prettier --write .",
     "format:check": "prettier --check \"**/*.{md,mdx,js,ts,json}\"",
@@ -54,7 +54,8 @@
     "lint:md:fix": "markdownlint \"**/*.md\" --fix --ignore-path .markdownlintignore",
     "check:links": "node scripts/check-links.mjs",
     "check:bundle": "node scripts/check-bundle-size.mjs",
-    "check:all": "npm run format:check && npm run lint:md && npm run check:links && npm run check:images && npm run test && npm run check:bundle"
+    "check:critical-css": "node scripts/critical-css.mjs",
+    "check:all": "npm run format:check && npm run lint:md && npm run check:links && npm run check:images && npm run test && npm run check:bundle && npm run check:critical-css"
   },
   "devDependencies": {
     "@types/node": "^25.4.0",
