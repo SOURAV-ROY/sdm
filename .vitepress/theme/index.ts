@@ -4,6 +4,7 @@ import "./custom.css";
 import HomeContent from "./HomeContent.vue";
 import SystemDesignParticles from "./SystemDesignParticles.vue";
 import Roadmap from "./Roadmap.vue";
+import OfflineReady from "./components/OfflineReady.vue";
 import ConceptCard from "./components/ConceptCard.vue";
 import EstimationCalculator from "./components/EstimationCalculator.vue";
 import ProgressTracker from "./components/ProgressTracker.vue";
@@ -70,6 +71,7 @@ export default {
         h(XPBadge),
         h(StreakBadge),
         h(AchievementBadge),
+        h(OfflineReady),
       ],
       "sidebar-nav-before": () => [h(DifficultyFilter), h(SearchSynonyms)],
       "home-features-after": () => h(HomeContent),

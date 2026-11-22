@@ -13,6 +13,8 @@ import {
 } from "./theme/composables/useCodeCopy";
 import { injectDiagramDescription } from "./theme/composables/useDiagramA11y";
 import { renderPicture } from "../scripts/image-utils.mjs";
+import { VitePWA } from "vite-plugin-pwa";
+import { buildPwaOptions } from "../scripts/pwa-config";
 
 // Task 4.1.3 — generated modern image variants live alongside their PNGs in
 // public/. Only wrap a Markdown image when its AVIF variant actually exists.
@@ -147,6 +149,9 @@ export default withMermaid(
     head: [
       // Task 4.1.3 — pre-generated WebP variant (92% smaller than the PNG).
       ["link", { rel: "icon", href: "/logo.webp" }],
+      // Task 4.1.5 — vite-plugin-pwa generates this manifest at build time.
+      ["link", { rel: "manifest", href: "/manifest.webmanifest" }],
+      ["meta", { name: "theme-color", content: "#03694b" }],
 
       // ── Font performance: preconnect before any DNS lookup ──
       ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
@@ -264,6 +269,9 @@ export default withMermaid(
       // mermaid config
     },
     vite: {
+      // Task 4.1.5 — generate a Workbox service worker (offline reading)
+      // during the production client build.
+      plugins: [VitePWA(buildPwaOptions(path.resolve(__dirname, "..")))],
       build: {
         // Raise limit — mermaid is large but loaded lazily per page
         chunkSizeWarningLimit: 2000,
