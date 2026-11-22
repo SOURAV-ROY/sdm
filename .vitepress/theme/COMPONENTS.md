@@ -869,7 +869,7 @@ To ensure smooth authoring and verification of documentation:
 ### Available NPM Scripts
 
 - **`npm run lint:md`**: Validates all markdown documents with `markdownlint-cli` according to [`.markdownlint.json`](../../.markdownlint.json).
-- **`npm run check:links`**: Runs the custom link checker ([`scripts/check-links.mjs`](../../scripts/check-links.mjs)) across all 120+ pages to verify internal links, anchors, and frontmatter.
+- **`npm run check:links`**: Runs the custom link checker ([`scripts/check-links.mjs`](../../scripts/check-links.mjs)) across all 120+ pages to verify internal links, anchors, and frontmatter. Fenced code blocks and inline code spans are ignored, so documentation examples such as `![](/logo.png)` do not need to resolve to real files.
 - **`npm run test:components`**: Runs Vitest component unit tests under `tests/components/`.
 - **`npm run test:composables`**: Runs Vitest composable unit tests under `tests/composables/`.
 - **`npm run check:all`**: Comprehensive pre-push suite running format check, markdown lint, link verification, unit tests, and bundle budget assertion.

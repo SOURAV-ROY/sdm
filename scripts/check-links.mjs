@@ -186,6 +186,17 @@ export function extractAnchors(content) {
 }
 
 /**
+ * Replace inline code spans with same-length whitespace so that link-like
+ * examples in documentation (e.g. `![](/foo.png)`) are not treated as real
+ * links by the checker. Fenced code blocks are handled separately.
+ */
+export function maskInlineCode(line) {
+  return String(line ?? "").replace(/`[^`]*`/g, (code) =>
+    " ".repeat(code.length)
+  );
+}
+
+/**
  * Extract all links from a markdown document.
  * Returns array of { text, rawTarget, line, type }
  */
@@ -224,11 +235,14 @@ export function extractLinks(content, filePath) {
     }
     if (inCodeBlock) continue;
 
+    // Ignore link-looking syntax inside inline code spans (Task 4.1.3 docs).
+    const scannable = maskInlineCode(line);
+
     // Markdown inline links: [text](target)
     // Matches [text](url) where url does not contain whitespace/quotes
     const mdLinkRe = /(?:!?)\[([^\]]*)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g;
     let m;
-    while ((m = mdLinkRe.exec(line)) !== null) {
+    while ((m = mdLinkRe.exec(scannable)) !== null) {
       links.push({
         text: m[1],
         rawTarget: m[2],
@@ -240,7 +254,7 @@ export function extractLinks(content, filePath) {
     // HTML links: <a href="...">
     const aHrefRe = /<a\s+[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi;
     let aMatch;
-    while ((aMatch = aHrefRe.exec(line)) !== null) {
+    while ((aMatch = aHrefRe.exec(scannable)) !== null) {
       links.push({
         text: aMatch[2].replace(/<[^>]+>/g, "").trim(),
         rawTarget: aMatch[1],
@@ -252,7 +266,7 @@ export function extractLinks(content, filePath) {
     // HTML images: <img src="...">
     const imgRe = /<img\s+[^>]*src=["']([^"']+)["']/gi;
     let imgMatch;
-    while ((imgMatch = imgRe.exec(line)) !== null) {
+    while ((imgMatch = imgRe.exec(scannable)) !== null) {
       links.push({
         text: "img",
         rawTarget: imgMatch[1],
