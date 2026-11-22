@@ -31,17 +31,10 @@ import AchievementBadge from "./components/AchievementBadge.vue";
 import ProfilePage from "./components/ProfilePage.vue";
 import ContributionHeatmap from "./components/ContributionHeatmap.vue";
 import LeaderboardPanel from "./components/LeaderboardPanel.vue";
-import ConsistentHashRing from "./components/viz/ConsistentHashRing.vue";
-import LoadBalancer from "./components/viz/LoadBalancer.vue";
-import RateLimiter from "./components/viz/RateLimiter.vue";
-import CacheSim from "./components/viz/CacheSim.vue";
-import Replication from "./components/viz/Replication.vue";
-import MQ from "./components/viz/MQ.vue";
-import CAP from "./components/viz/CAP.vue";
-import Raft from "./components/viz/Raft.vue";
-import CDN from "./components/viz/CDN.vue";
-import Sharding from "./components/viz/Sharding.vue";
-import BloomFilter from "./components/viz/BloomFilter.vue";
+import {
+  createLazyComponent,
+  observeOnce,
+} from "./composables/useLazyOnVisible";
 import {
   initHeadingFadeIn,
   initSidebarStagger,
@@ -53,7 +46,7 @@ import { initDarkModeTransition } from "./composables/useDarkModeTransition";
 import { initHeroGradient } from "./composables/useHeroGradient";
 import { buildMermaidConfig } from "./composables/useMermaidEnhance";
 import { labelRenderedDiagrams } from "./composables/useDiagramA11y";
-import { h } from "vue";
+import { h, type Component } from "vue";
 
 /**
  * Brand-aligned Mermaid config (Tasks 1.2.1 + 1.2.3 + 1.2.5).
@@ -117,56 +110,73 @@ export default {
     app.component("Quiz", Quiz);
     app.component("CodePlayground", CodePlayground);
     app.component("ReadingProgressBar", ReadingProgressBar);
-    app.component("ConsistentHashRing", ConsistentHashRing);
-    app.component("LoadBalancer", LoadBalancer);
-    app.component("RateLimiter", RateLimiter);
-    app.component("CacheSim", CacheSim);
-    app.component("Replication", Replication);
-    app.component("MQ", MQ);
-    app.component("CAP", CAP);
-    app.component("Raft", Raft);
-    app.component("CDN", CDN);
-    app.component("Sharding", Sharding);
-    app.component("BloomFilter", BloomFilter);
+    // Task 4.1.4 — the 11 simulators are heavy; register viewport-gated
+    // wrappers so their dynamic import() only fires when one is scrolled near.
+    const lazyViz = (
+      name: string,
+      loader: () => Promise<Component | { default: Component }>
+    ) => app.component(name, createLazyComponent(loader, { name }));
+    lazyViz(
+      "ConsistentHashRing",
+      () => import("./components/viz/ConsistentHashRing.vue")
+    );
+    lazyViz("LoadBalancer", () => import("./components/viz/LoadBalancer.vue"));
+    lazyViz("RateLimiter", () => import("./components/viz/RateLimiter.vue"));
+    lazyViz("CacheSim", () => import("./components/viz/CacheSim.vue"));
+    lazyViz("Replication", () => import("./components/viz/Replication.vue"));
+    lazyViz("MQ", () => import("./components/viz/MQ.vue"));
+    lazyViz("CAP", () => import("./components/viz/CAP.vue"));
+    lazyViz("Raft", () => import("./components/viz/Raft.vue"));
+    lazyViz("CDN", () => import("./components/viz/CDN.vue"));
+    lazyViz("Sharding", () => import("./components/viz/Sharding.vue"));
+    lazyViz("BloomFilter", () => import("./components/viz/BloomFilter.vue"));
 
-    // ── Mermaid enhancements (Tasks 1.2.1, 1.2.3, 1.2.5) ─────────────
-    // Apply the brand palette as soon as mermaid is available. We do
-    // this dynamically because mermaid is code-split into its own
-    // chunk by vitepress-plugin-mermaid — importing it at the top
-    // level would force it into every page's initial bundle.
+    // Task 4.1.4 — the Mermaid engine is imported only when a diagram is
+    // near the viewport. The plugin registers the <Mermaid> renderer itself;
+    // this only gates the heavy initialize() side of the equation.
+    const initMermaidOnIntersection = () => {
+      const first = document.querySelector(".mermaid");
+      if (!first) return;
+      observeOnce(
+        first,
+        () => {
+          void import("mermaid").then(({ default: mermaid }) => {
+            try {
+              mermaid.initialize(MERMAID_CONFIG);
+              (window as unknown as { __sdmMermaid?: unknown }).__sdmMermaid =
+                mermaid;
+            } catch (err) {
+              // eslint-disable-next-line no-console
+              console.warn("[mermaid] initialize() failed:", err);
+            }
+          });
+        },
+        "300px"
+      );
+    };
+
+    // Task 3.3.4 — declared in enhanceApp scope so both the initial polish
+    // and the route-change callback can use it.
+    let diagramObserver: MutationObserver | null = null;
+    const initDiagramA11y = () => {
+      if (typeof document === "undefined") return;
+      labelRenderedDiagrams(document);
+      if (typeof MutationObserver !== "undefined" && !diagramObserver) {
+        diagramObserver = new MutationObserver(() => {
+          labelRenderedDiagrams(document);
+        });
+        diagramObserver.observe(document.body, {
+          childList: true,
+          subtree: true,
+        });
+      }
+    };
+
     if (typeof window !== "undefined") {
-      void import("mermaid").then(({ default: mermaid }) => {
-        try {
-          mermaid.initialize(MERMAID_CONFIG);
-          // Expose for debugging / advanced authors.
-          (window as unknown as { __sdmMermaid?: unknown }).__sdmMermaid =
-            mermaid;
-        } catch (err) {
-          // eslint-disable-next-line no-console
-          console.warn("[mermaid] initialize() failed:", err);
-        }
-      });
-
       // ── Scroll & Animation enhancements (Tasks 2.1.1 - 2.1.8) ───────
       initSmoothTOCScroll();
       initParallaxHero();
       initDarkModeTransition();
-
-      // Task 3.3.4 — Mermaid renders its SVG asynchronously, so keep
-      // annotating labelled containers as they appear (and on route change).
-      let diagramObserver: MutationObserver | null = null;
-      const initDiagramA11y = () => {
-        labelRenderedDiagrams(document);
-        if (typeof MutationObserver !== "undefined" && !diagramObserver) {
-          diagramObserver = new MutationObserver(() => {
-            labelRenderedDiagrams(document);
-          });
-          diagramObserver.observe(document.body, {
-            childList: true,
-            subtree: true,
-          });
-        }
-      };
 
       const initPagePolish = () => {
         initHeadingFadeIn();
@@ -174,6 +184,7 @@ export default {
         initHeroGradient();
         initCardTilt();
         initDiagramA11y();
+        initMermaidOnIntersection();
       };
 
       if (document.readyState === "loading") {
@@ -198,6 +209,7 @@ export default {
           initHeroGradient();
           initCardTilt();
           initDiagramA11y();
+          initMermaidOnIntersection();
         }, 60);
       };
     }

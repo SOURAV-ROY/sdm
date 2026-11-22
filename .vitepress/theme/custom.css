@@ -941,6 +941,46 @@ html {
   scroll-margin-top: calc(var(--vp-nav-height, 64px) + 24px) !important;
 }
 
+/* ── Task 4.1.4: viewport-gated placeholder for heavy components ────── */
+.sdm-lazy {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  margin: 2rem 0;
+  border: 1px dashed var(--vp-c-divider, #cbd5e1);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  color: var(--vp-c-text-3, #5c6672);
+  font-size: 0.85rem;
+}
+
+.sdm-lazy--mermaid {
+  min-height: 180px;
+}
+
+.sdm-lazy::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--vp-c-divider, #cbd5e1);
+  border-top-color: var(--vp-c-brand-1, #03694b);
+  border-radius: 50%;
+  margin-right: 0.75rem;
+  animation: sdm-lazy-spin 0.9s linear infinite;
+}
+
+.sdm-lazy::after {
+  content: "Loading interactive visual…";
+}
+
+@keyframes sdm-lazy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ── Task 3.3.4: visually-hidden diagram descriptions ───────────────── */
 .sdm-sr-only {
   position: absolute !important;

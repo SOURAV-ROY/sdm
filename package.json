@@ -32,8 +32,11 @@
   },
   "scripts": {
     "dev": "vitepress dev",
-    "build": "vitepress build",
-    "build:local": "npm run format && vitepress build && npm run check:bundle",
+    "predev": "node scripts/optimize-images.mjs",
+    "optimize:images": "node scripts/optimize-images.mjs",
+    "check:images": "node scripts/optimize-images.mjs --check",
+    "build": "npm run optimize:images && vitepress build",
+    "build:local": "npm run format && npm run optimize:images && vitepress build && npm run check:bundle",
     "preview": "vitepress preview",
     "format": "prettier --write .",
     "format:check": "prettier --check \"**/*.{md,mdx,js,ts,json}\"",
@@ -51,7 +54,7 @@
     "lint:md:fix": "markdownlint \"**/*.md\" --fix --ignore-path .markdownlintignore",
     "check:links": "node scripts/check-links.mjs",
     "check:bundle": "node scripts/check-bundle-size.mjs",
-    "check:all": "npm run format:check && npm run lint:md && npm run check:links && npm run test && npm run check:bundle"
+    "check:all": "npm run format:check && npm run lint:md && npm run check:links && npm run check:images && npm run test && npm run check:bundle"
   },
   "devDependencies": {
     "@types/node": "^25.4.0",
@@ -64,6 +67,7 @@
     "markdownlint-cli": "^0.50.0",
     "mermaid": "^10.9.5",
     "prettier": "^3.8.1",
+    "sharp": "^0.35.5",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
     "vitepress": "^1.6.4",

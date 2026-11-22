@@ -37,6 +37,7 @@ All components listed here are **globally registered** in [`.vitepress/theme/ind
 | — (all colour pairs)                              | [`useColorContrast.ts`](./composables/useColorContrast.ts)           | `useColorContrast.spec.ts`                                       | WCAG AA contrast maths, per-component pair audit, hardcoded-colour guard           |
 | — (all diagrams)                                  | [`useDiagramA11y.ts`](./composables/useDiagramA11y.ts)               | `useDiagramA11y.spec.ts`, `VizDiagramA11y.spec.ts`               | Accessible names + `aria-describedby` hidden descriptions for every diagram        |
 | — (all interactive pages)                         | [`useTabOrder.ts`](./composables/useTabOrder.ts)                     | `useTabOrder.spec.ts`, `InteractiveTabOrder.spec.ts`             | DOM-order tab audit, no positive tabindex, visible focus rings                     |
+| — (heavy components)                              | [`useLazyOnVisible.ts`](./composables/useLazyOnVisible.ts)           | `useLazyOnVisible.spec.ts`                                       | Viewport-gated dynamic `import()` for the 11 visualizers and Mermaid               |
 | [`<CAP>`](#cap)                                   | [`useCAP.ts`](./composables/useCAP.ts)                               | `CAP.spec.ts`                                                    | Interactive CAP/PACELC triangle, database taxonomy matching, and partition split   |
 | [`<Raft>`](#raft)                                 | [`useRaft.ts`](./composables/useRaft.ts)                             | `Raft.spec.ts`                                                   | Distributed consensus step-through, term counters, leader elections & quorum logs  |
 | [`<CDN>`](#cdn)                                   | [`useCDN.ts`](./composables/useCDN.ts)                               | `CDN.spec.ts`                                                    | World map Anycast edge routing, nearest PoP calculation, cache hit/miss latency    |
@@ -536,6 +537,12 @@ Four viz inputs (`MQ`, `CacheSim`, `LoadBalancer`, `Replication`) had removed th
 
 ---
 
+### Viewport-gated code splitting (Task 4.1.4)
+
+The 11 heavy visualizers are no longer statically imported in `index.ts`. [`useLazyOnVisible.ts`](./composables/useLazyOnVisible.ts) provides `observeOnce()` and `createLazyComponent()`: each registered viz renders a small `.sdm-lazy` placeholder and only runs its dynamic `import()` when a 200 px `IntersectionObserver` margin is crossed. Mermaid keeps the plugin's proven renderer, but its heavy `import("mermaid")` + `initialize()` is gated by the same observer on the first diagram instead of running on every page. Screen-reader descriptions survive the extra wrapper because `labelRenderedDiagrams()` also checks the wrapper's preceding sibling. Tests: `useLazyOnVisible.spec.ts` (10) and a nested-wrapper case in `useDiagramA11y.spec.ts` (18). Verified in Chrome: CAP shows a placeholder until scrolled into view and then mounts; all 11 Mermaid diagrams render SVGs with resolvable descriptions; `npm run build` is warning-free.
+
+---
+
 ### `<CAP>`
 
 An interactive SVG Simplex Triangle demonstrating the CAP Theorem (Consistency, Availability, Partition Tolerance) and the PACELC extension. Features draggable/clickable coordinates, real-time database matching across Spanner, CockroachDB, Cassandra, DynamoDB, MongoDB, PostgreSQL, and Redis, and an active network partition simulation.
@@ -869,11 +876,12 @@ To ensure smooth authoring and verification of documentation:
 ### Available NPM Scripts
 
 - **`npm run lint:md`**: Validates all markdown documents with `markdownlint-cli` according to [`.markdownlint.json`](../../.markdownlint.json).
-- **`npm run check:links`**: Runs the custom link checker ([`scripts/check-links.mjs`](../../scripts/check-links.mjs)) across all 120+ pages to verify internal links, anchors, and frontmatter.
+- **`npm run check:links`**: Runs the custom link checker ([`scripts/check-links.mjs`](../../scripts/check-links.mjs)) across all 120+ pages to verify internal links, anchors, and frontmatter. Fenced code blocks and inline code spans are ignored, so documentation examples such as `![](/logo.png)` do not need to resolve to real files.
 - **`npm run test:components`**: Runs Vitest component unit tests under `tests/components/`.
 - **`npm run test:composables`**: Runs Vitest composable unit tests under `tests/composables/`.
 - **`npm run check:all`**: Comprehensive pre-push suite running format check, markdown lint, link verification, unit tests, and bundle budget assertion.
 - **`npm run check:bundle`**: Asserts per-route JS (<300 KB raw), theme CSS (<100 KB gzip) and lazy chunks in `assets/chunks/` (<2,000 KB raw, `--chunk-budget=` to override). The chunk budget mirrors VitePress's `chunkSizeWarningLimit` and covers the generated local-search index and Mermaid chunks that `vitepress build` warns about.
+- **`npm run optimize:images` / `npm run check:images`**: Generate (or verify) AVIF + WebP variants of every PNG in `public/` using `sharp`. Runs automatically before `build`, `build:local` and `dev`; the committed variants let the site work even when VitePress is invoked directly. Markdown images are served through a `<picture>` (AVIF → WebP → PNG); fixed logo/favicon/hero references use the generated WebP file.
 
 ### VS Code Integration
 
