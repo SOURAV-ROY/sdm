@@ -22,6 +22,11 @@ export default defineConfig({
   resolve: {
     alias: {
       "@theme": path.resolve(__dirname, ".vitepress/theme"),
+      // Task 4.1.5: vite-plugin-pwa's virtual module only exists in builds.
+      "virtual:pwa-register": path.resolve(
+        __dirname,
+        "tests/stubs/pwa-register.ts"
+      ),
     },
   },
   test: {

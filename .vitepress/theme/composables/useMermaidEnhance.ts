@@ -95,7 +95,7 @@ export function buildMermaidConfig(
       lineColor: palette.line,
       background: palette.background,
       textColor: palette.text,
-      fontFamily: opts.fontFamily ?? '"Roboto", sans-serif',
+      fontFamily: opts.fontFamily ?? '"Inter", sans-serif',
     },
 
     flowchart: {

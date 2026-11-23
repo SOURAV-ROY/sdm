@@ -1,5 +1,5 @@
 import { defineConfig } from "vitepress";
-import { withMermaid } from "vitepress-plugin-mermaid";
+import { MermaidMarkdown } from "vitepress-plugin-mermaid";
 import mathjax3 from "markdown-it-mathjax3";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +13,14 @@ import {
 } from "./theme/composables/useCodeCopy";
 import { injectDiagramDescription } from "./theme/composables/useDiagramA11y";
 import { renderPicture } from "../scripts/image-utils.mjs";
+import { VitePWA } from "vite-plugin-pwa";
+import { buildPwaOptions } from "../scripts/pwa-config";
+import { createCriticalCssTransformHtml } from "../scripts/critical-css.mjs";
+import {
+  MERMAID_OPTIMIZE_DEPS,
+  MERMAID_RESOLVE_ALIASES,
+  createMermaidVirtualConfigPlugin,
+} from "../scripts/mermaid-vite-plugin.mjs";
 
 // Task 4.1.3 — generated modern image variants live alongside their PNGs in
 // public/. Only wrap a Markdown image when its AVIF variant actually exists.
@@ -139,152 +147,145 @@ function getDocsNavItems() {
   return items;
 }
 
-export default withMermaid(
-  defineConfig({
-    cleanUrls: true,
-    title: "System Design Mastery",
-    description: "Enterprise level documentation for System Design Mastery",
-    head: [
-      // Task 4.1.3 — pre-generated WebP variant (92% smaller than the PNG).
-      ["link", { rel: "icon", href: "/logo.webp" }],
+export default defineConfig({
+  cleanUrls: true,
+  // Task 4.1.8 — keep VitePress' default IntersectionObserver-based link
+  // prefetch enabled; the theme adds hover prefetch for the next/prev pager.
+  router: { prefetchLinks: true },
+  title: "System Design Mastery",
+  description: "Enterprise level documentation for System Design Mastery",
+  head: [
+    // Task 4.1.3 — pre-generated WebP variant (92% smaller than the PNG).
+    ["link", { rel: "icon", href: "/logo.webp" }],
+    // Task 4.1.5 — vite-plugin-pwa generates this manifest at build time.
+    ["link", { rel: "manifest", href: "/manifest.webmanifest" }],
+    ["meta", { name: "theme-color", content: "#03694b" }],
 
-      // ── Font performance: preconnect before any DNS lookup ──
-      ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
-      [
-        "link",
-        {
-          rel: "preconnect",
-          href: "https://fonts.gstatic.com",
-          crossorigin: "",
-        },
-      ],
-
-      // ── Non-blocking font load (print trick → swap to all after load) ──
-      [
-        "link",
-        {
-          rel: "preload",
-          as: "style",
-          href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
-        },
-      ],
-      [
-        "link",
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
-          media: "print",
-          // Switch to 'all' once stylesheet finishes loading — non-blocking
-          onload: "this.media='all'",
-        },
-      ],
-
-      // ── Noscript fallback for font ──
-      [
-        "noscript",
-        {},
-        `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">`,
-      ],
+    // Task 4.1.9 — preload the Latin-subset Inter variable font from self-hosted assets.
+    [
+      "link",
+      {
+        rel: "preload",
+        href: "/fonts/inter-latin-variable.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossorigin: "",
+      },
     ],
-    ignoreDeadLinks: true,
-    markdown: {
-      config: (md) => {
-        md.use(mathjax3);
+  ],
+  ignoreDeadLinks: true,
+  // Task 4.1.6 — inline above-the-fold CSS in every rendered page and load
+  // the full theme stylesheet without blocking first paint. This runs as a
+  // VitePress build hook, so dev mode is unaffected.
+  transformHtml: createCriticalCssTransformHtml(),
+  markdown: {
+    config: (md) => {
+      // Task 4.1.7 — keep the plugin's fence renderer but NOT its app-entry
+      // transform (which statically imported Mermaid.vue and preloaded the
+      // whole engine on every page). The real component is registered lazily
+      // by the theme and imported on first-diagram intersection.
+      MermaidMarkdown(md, { class: "mermaid" });
+      md.use(mathjax3);
 
-        // Task 4.1.3 — serve AVIF/WebP from Markdown images with PNG fallback.
-        const defaultImage = md.renderer.rules.image;
-        if (defaultImage) {
-          md.renderer.rules.image = (tokens, idx, options, env, self) => {
-            const html = defaultImage(tokens, idx, options, env, self);
-            const src = tokens[idx].attrGet("src") ?? "";
-            return renderPicture(html, src, hasAvifVariant);
-          };
-        }
+      // Task 4.1.3 — serve AVIF/WebP from Markdown images with PNG fallback.
+      const defaultImage = md.renderer.rules.image;
+      if (defaultImage) {
+        md.renderer.rules.image = (tokens, idx, options, env, self) => {
+          const html = defaultImage(tokens, idx, options, env, self);
+          const src = tokens[idx].attrGet("src") ?? "";
+          return renderPicture(html, src, hasAvifVariant);
+        };
+      }
 
-        // Task 3.1.7 — upgrade VitePress' bare, hover-only copy button to an
-        // accessible <CodeCopyButton> for js/ts/py/go code blocks. This hook
-        // runs after VitePress' preWrapperPlugin, so the default fence rule
-        // already produced the language wrapper + built-in button.
-        const defaultFence = md.renderer.rules.fence;
-        if (defaultFence) {
-          md.renderer.rules.fence = (tokens, idx, options, env, self) => {
-            const html = defaultFence(tokens, idx, options, env, self);
-            const token = tokens[idx];
-            const lang = extractCodeLanguage(token.info);
+      // Task 3.1.7 — upgrade VitePress' bare, hover-only copy button to an
+      // accessible <CodeCopyButton> for js/ts/py/go code blocks. This hook
+      // runs after VitePress' preWrapperPlugin, so the default fence rule
+      // already produced the language wrapper + built-in button.
+      const defaultFence = md.renderer.rules.fence;
+      if (defaultFence) {
+        md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+          const html = defaultFence(tokens, idx, options, env, self);
+          const token = tokens[idx];
+          const lang = extractCodeLanguage(token.info);
 
-            // Task 3.3.4 — Mermaid diagrams get a hidden plain-text description.
-            if (lang === "mermaid") {
-              return injectDiagramDescription(html, token.content, "Diagram");
-            }
-            return injectCodeCopyButton(html, token.content, lang);
-          };
-        }
-      },
+          // Task 3.3.4 — Mermaid diagrams get a hidden plain-text description.
+          if (lang === "mermaid") {
+            return injectDiagramDescription(html, token.content, "Diagram");
+          }
+          return injectCodeCopyButton(html, token.content, lang);
+        };
+      }
     },
-    themeConfig: {
-      logo: "/logo.webp",
-      nav: [
-        { text: "Home", link: "/" },
-        { text: "Docs", items: getDocsNavItems() },
-        { text: "Roadmap", link: "/roadmap" },
-        { text: "Profile", link: "/profile" },
-      ],
-      sidebar: getSidebar(),
-      socialLinks: [
-        { icon: "github", link: "https://github.com/SOURAV-ROY/sdm" },
-      ],
-      footer: {
-        message: "Released under the ISC License.",
-        copyright: "Copyright © 2026-present SOURAV ROY",
-      },
-      search: {
-        provider: "local",
-        options: {
-          // Task 3.1.6 — synonym-aware local search. Both hooks are applied by
-          // MiniSearch at index time AND query time, so a query for "consistent
-          // hashing" expands to "consistent hash" / "consistent hash ring".
-          // The functions are self-contained by construction because VitePress
-          // serializes config functions via toString()/new Function for the client.
-          miniSearch: {
-            options: {
-              tokenize: tokenizeWithSynonyms,
-              processTerm: processSearchTerm,
-            },
-            searchOptions: {
-              boost: { title: 6, titles: 2, text: 1 },
-              fuzzy: 0.2,
-              prefix: true,
-            },
+  },
+  themeConfig: {
+    logo: "/logo.webp",
+    nav: [
+      { text: "Home", link: "/" },
+      { text: "Docs", items: getDocsNavItems() },
+      { text: "Roadmap", link: "/roadmap" },
+      { text: "Profile", link: "/profile" },
+    ],
+    sidebar: getSidebar(),
+    socialLinks: [
+      { icon: "github", link: "https://github.com/SOURAV-ROY/sdm" },
+    ],
+    footer: {
+      message: "Released under the ISC License.",
+      copyright: "Copyright © 2026-present SOURAV ROY",
+    },
+    search: {
+      provider: "local",
+      options: {
+        // Task 3.1.6 — synonym-aware local search. Both hooks are applied by
+        // MiniSearch at index time AND query time, so a query for "consistent
+        // hashing" expands to "consistent hash" / "consistent hash ring".
+        // The functions are self-contained by construction because VitePress
+        // serializes config functions via toString()/new Function for the client.
+        miniSearch: {
+          options: {
+            tokenize: tokenizeWithSynonyms,
+            processTerm: processSearchTerm,
+          },
+          searchOptions: {
+            boost: { title: 6, titles: 2, text: 1 },
+            fuzzy: 0.2,
+            prefix: true,
           },
         },
       },
-      outline: "deep",
     },
-    mermaid: {
-      // mermaid config
+    outline: "deep",
+  },
+  vite: {
+    // Task 4.1.7 — supply the virtual config module Mermaid.vue imports,
+    // without the plugin wrapper's static renderer import in the app entry.
+    plugins: [
+      createMermaidVirtualConfigPlugin(),
+      VitePWA(buildPwaOptions(path.resolve(__dirname, ".."))),
+    ],
+    resolve: {
+      alias: { ...MERMAID_RESOLVE_ALIASES },
     },
-    vite: {
-      build: {
-        // Raise limit — mermaid is large but loaded lazily per page
-        chunkSizeWarningLimit: 2000,
-        // esbuild is faster than terser and produces similar output sizes
-        minify: "esbuild",
-        // Split CSS per chunk — reduces initial CSS payload on first load
-        cssCodeSplit: true,
-        // Skip gzip size reporting — saves CI time on large sites
-        reportCompressedSize: false,
-        sourcemap: false,
-        // NOTE: We intentionally do NOT set rollupOptions.output.entryFileNames
-        // or manualChunks here. VitePress uses a two-pass SSR+CSR build and
-        // looks for `.vitepress/.temp/app.js` by exact name — any renaming
-        // or chunk re-routing breaks the server-side rendering step.
-        // VitePress already generates content-hashed asset filenames by default.
-      },
-      // Pre-bundle Vue for faster dev server cold starts
-      optimizeDeps: {
-        include: ["vue"],
-        exclude: ["mermaid", "vitepress-plugin-mermaid"],
-      },
+    build: {
+      // Raise limit — mermaid is large but loaded lazily per page
+      chunkSizeWarningLimit: 2000,
+      // esbuild is faster than terser and produces similar output sizes
+      minify: "esbuild",
+      // Split CSS per chunk — reduces initial CSS payload on first load
+      cssCodeSplit: true,
+      // Skip gzip size reporting — saves CI time on large sites
+      reportCompressedSize: false,
+      sourcemap: false,
+      // NOTE: We intentionally do NOT set rollupOptions.output.entryFileNames
+      // or manualChunks here. VitePress uses a two-pass SSR+CSR build and
+      // looks for `.vitepress/.temp/app.js` by exact name — any renaming
+      // or chunk re-routing breaks the server-side rendering step.
+      // VitePress already generates content-hashed asset filenames by default.
     },
-  })
-);
+    // Pre-bundle Vue for faster dev server cold starts
+    optimizeDeps: {
+      include: ["vue", ...MERMAID_OPTIMIZE_DEPS],
+      exclude: ["mermaid", "vitepress-plugin-mermaid"],
+    },
+  },
+});
