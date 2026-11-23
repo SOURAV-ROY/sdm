@@ -52,6 +52,30 @@ describe("build warning — oversized local search index chunk", () => {
     }
   });
 
+  describe("Task 4.1.9 — self-hosted Inter font", () => {
+    it("uses a preload for the bundled Latin Inter subset", () => {
+      const config = read(".vitepress/config.ts");
+      expect(config).toContain(`href: "/fonts/inter-latin-variable.woff2"`);
+      expect(config).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
+    });
+
+    it("declares Inter with a variable weight range and font-display swap", () => {
+      const css = read(".vitepress/theme/custom.css");
+      expect(css).toContain(`font-family: "Inter"`);
+      expect(css).toContain("font-weight: 100 900");
+      expect(css).toContain("font-display: swap");
+      expect(css).toContain("/fonts/inter-latin-variable.woff2");
+    });
+
+    it("includes a valid WOFF2 asset", () => {
+      const fontPath = join(ROOT, "public/fonts/inter-latin-variable.woff2");
+      expect(existsSync(fontPath)).toBe(true);
+      expect(readFileSync(fontPath).subarray(0, 4).toString("ascii")).toBe(
+        "wOF2"
+      );
+    });
+  });
+
   it("keeps Rollup's chunk warning limit and the checker budget in sync", () => {
     expect(read(".vitepress/config.ts")).toContain(
       `chunkSizeWarningLimit: ${DEFAULT_CHUNK_BUDGET_KB}`

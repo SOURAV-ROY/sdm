@@ -718,7 +718,7 @@ const statusId = `mf-copy-${Math.random().toString(36).slice(2, 9)}`;
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
-    Roboto,
+    Inter,
     sans-serif;
   color: var(--vp-c-text-2);
   margin: 0 1px;

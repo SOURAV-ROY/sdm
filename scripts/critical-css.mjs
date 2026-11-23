@@ -35,7 +35,7 @@ export const CRITICAL_CSS_ATTRIBUTE = "data-vp-critical-css";
  * stylesheet arrives, then the full stylesheet simply overrides it.
  */
 export const CRITICAL_CSS = `
-:root{--vp-c-bg:#fff;--vp-c-bg-alt:#f6f6f7;--vp-c-bg-elv:#fff;--vp-c-text-1:#213547;--vp-c-text-2:#476582;--vp-c-text-3:#5c6672;--vp-c-divider:#e2e2e3;--vp-c-divider-light:rgba(60,60,67,.09);--vp-c-brand-1:#03694b;--vp-c-brand-2:#10b981;--vp-c-brand-3:#34d399;--vp-c-brand-soft:rgba(16,185,129,.14);--vp-nav-height:64px;--vp-layout-max-width:100%;--vp-font-family-base:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root{--vp-c-bg:#fff;--vp-c-bg-alt:#f6f6f7;--vp-c-bg-elv:#fff;--vp-c-text-1:#213547;--vp-c-text-2:#476582;--vp-c-text-3:#5c6672;--vp-c-divider:#e2e2e3;--vp-c-divider-light:rgba(60,60,67,.09);--vp-c-brand-1:#03694b;--vp-c-brand-2:#10b981;--vp-c-brand-3:#34d399;--vp-c-brand-soft:rgba(16,185,129,.14);--vp-nav-height:64px;--vp-layout-max-width:100%;--vp-font-family-base:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .dark{--vp-c-bg:#1b1b1f;--vp-c-bg-alt:#161618;--vp-c-bg-elv:#202127;--vp-c-text-1:#f6f6f7;--vp-c-text-2:#c2c2c7;--vp-c-text-3:#a6a6ae;--vp-c-divider:#414350;--vp-c-divider-light:rgba(82,82,89,.26);--vp-c-brand-1:#10b981;--vp-c-brand-2:#34d399;--vp-c-brand-3:#6ee7b7;--vp-c-brand-soft:rgba(52,211,153,.14)}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:var(--vp-nav-height,64px);-webkit-text-size-adjust:100%}

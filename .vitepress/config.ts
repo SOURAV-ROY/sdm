@@ -161,42 +161,16 @@ export default defineConfig({
     ["link", { rel: "manifest", href: "/manifest.webmanifest" }],
     ["meta", { name: "theme-color", content: "#03694b" }],
 
-    // ── Font performance: preconnect before any DNS lookup ──
-    ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
-    [
-      "link",
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossorigin: "",
-      },
-    ],
-
-    // ── Non-blocking font load (print trick → swap to all after load) ──
+    // Task 4.1.9 — preload the Latin-subset Inter variable font from self-hosted assets.
     [
       "link",
       {
         rel: "preload",
-        as: "style",
-        href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
+        href: "/fonts/inter-latin-variable.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossorigin: "",
       },
-    ],
-    [
-      "link",
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
-        media: "print",
-        // Switch to 'all' once stylesheet finishes loading — non-blocking
-        onload: "this.media='all'",
-      },
-    ],
-
-    // ── Noscript fallback for font ──
-    [
-      "noscript",
-      {},
-      `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">`,
     ],
   ],
   ignoreDeadLinks: true,

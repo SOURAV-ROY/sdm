@@ -411,12 +411,10 @@ const systems = computed<System[]>(() => [
   --rdm-* variable, so swapping themes just works.
 -->
 <style scoped>
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Roboto:wght@400;700;800&display=swap");
-
 .roadmap-page {
   background: var(--rdm-bg);
   color: var(--rdm-text);
-  font-family: "Roboto", sans-serif;
+  font-family: "Inter", sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;
