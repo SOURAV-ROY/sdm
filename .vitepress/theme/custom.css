@@ -186,22 +186,8 @@ html {
   user-select: none;
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
-  filter: drop-shadow(0 0 20px var(--vp-c-brand-2));
-  animation: hero-pulse 8s infinite ease-in-out;
   max-width: 100%;
   height: auto;
-}
-
-@keyframes hero-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 20px var(--vp-c-brand-2));
-  }
-  50% {
-    transform: scale(1.02);
-    filter: drop-shadow(0 0 40px var(--vp-c-brand-1));
-  }
 }
 
 /* Overlay to block right-click directly on the image area if possible */
@@ -696,7 +682,7 @@ html {
   padding: 10px 20px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--path-clr, #10b981) 15%, transparent);
-  color: var(--path-clr, #10b981);
+  color: var(--vp-c-text-1);
   font-size: 0.88rem;
   font-weight: 700;
   text-decoration: none;
@@ -755,7 +741,7 @@ html {
   padding: 14px 32px;
   border-radius: 12px;
   background: #fff;
-  color: var(--vp-c-brand-1);
+  color: #03694b;
   font-size: 1rem;
   font-weight: 700;
   text-decoration: none;

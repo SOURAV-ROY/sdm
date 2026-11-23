@@ -57,7 +57,7 @@ typings/
 # Optional eslint cache
 .eslintcache
 
-# Optional stylelint cache
+# Optional Stylelint cache
 .stylelintcache
 
 # Optional microbundle cache
@@ -174,3 +174,4 @@ brain/
 # VitePress
 .vitepress/dist
 .vitepress/cache
+.lighthouseci

@@ -38,6 +38,7 @@
     "build": "npm run optimize:images && vitepress build",
     "build:local": "npm run format && npm run optimize:images && vitepress build && npm run check:bundle && npm run check:critical-css",
     "preview": "vitepress preview",
+    "lighthouse": "lhci autorun",
     "format": "prettier --write .",
     "format:check": "prettier --check \"**/*.{md,mdx,js,ts,json}\"",
     "test": "vitest run",
@@ -58,6 +59,7 @@
     "check:all": "npm run format:check && npm run lint:md && npm run check:links && npm run check:images && npm run test && npm run check:bundle && npm run check:critical-css"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.15.1",
     "@types/node": "^25.4.0",
     "@vitejs/plugin-vue": "^5.2.1",
     "@vitest/coverage-v8": "^2.1.8",

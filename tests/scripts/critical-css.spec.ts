@@ -28,6 +28,7 @@ import {
   inlineCriticalCss,
   listHtmlFiles,
   nonBlockingCssLinks,
+  prioritizeHomeImages,
   verifyDist,
   verifyHtml,
 } from "../../scripts/critical-css.mjs";
@@ -68,6 +69,21 @@ describe("critical-css — pure helpers", () => {
     const tag = criticalStyleTag("a{color:red}\n");
     expect(tag).toBe(`<style ${CRITICAL_CSS_ATTRIBUTE}>a{color:red}</style>`);
     expect(criticalStyleTag("x{content:'</style>'}")).toContain("<\\/style>");
+  });
+
+  it("adds responsive priority and dimensions to the home hero and nav logo", () => {
+    const html = `<img class="VPImage image-src" src="/logo-hero-192.webp" alt="hero"><img class="VPImage logo" src="/logo-hero-192.webp" alt="">`;
+    const transformed = prioritizeHomeImages(html);
+    expect(transformed).toContain('width="192" height="192"');
+    expect(transformed).toContain('fetchpriority="high"');
+    expect(transformed).toContain(
+      'srcset="/logo-hero-192.webp 192w, /logo-hero-384.webp 384w, /logo-hero-640.webp 640w"'
+    );
+    expect(transformed).toContain('sizes="(max-width: 640px) 192px, 320px"');
+    expect(transformed).toContain(
+      'class="VPImage logo" src="/logo-hero-192.webp" alt="" width="24" height="24"'
+    );
+    expect(prioritizeHomeImages(transformed)).toBe(transformed);
   });
 
   it("detects already-inlined documents", () => {
