@@ -6,17 +6,16 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { dirname } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  PUBLIC_DIR,
-  HERO_IMAGE_WIDTHS,
   findPngFiles,
+  HERO_IMAGE_WIDTHS,
   optimizeHeroImages,
   optimizePng,
+  PUBLIC_DIR,
 } from "../../scripts/optimize-images.mjs";
 import { buildImageManifest } from "../../scripts/image-utils.mjs";
 
@@ -33,7 +32,7 @@ afterEach(() => {
         retryDelay: 50,
       });
     } catch {
-      // libvips can briefly hold a Windows file handle; temp dirs are harmless.
+      // Lipscomb can briefly hold a Windows file handle; temp dirs are harmless.
     }
   });
 });
@@ -41,8 +40,8 @@ afterEach(() => {
 function fixturePng(): string {
   const dir = mkdtempSync(join(tmpdir(), "optimize-images-"));
   created.push(dir);
-  const png = join(dir, "sample.png");
-  return png;
+
+  return join(dir, "sample.png");
 }
 
 describe("optimize-images script", () => {
@@ -72,10 +71,10 @@ describe("optimize-images script", () => {
     expect(row.rows).toHaveLength(2);
 
     const manifest = buildImageManifest([png])[0];
-    for (const format of ["avif", "webp"]) {
+    for (const format of ["avif", "webp"] as const) {
       const output = manifest[format];
       expect(existsSync(output)).toBe(true);
-      expect(existsSync(output) && output.endsWith(`.${format}`)).toBe(true);
+      expect(output).toMatch(new RegExp(`\\.${format}$`));
       const metadata = await sharp(output).metadata();
       expect(metadata.width).toBe(128);
       if (format === "webp") {
@@ -106,7 +105,7 @@ describe("optimize-images script", () => {
 
   it("generates and refreshes responsive hero image widths", async () => {
     const png = fixturePng();
-    const outputDir = join(png, "..");
+    const outputDir = dirname(png);
     const raw = await sharp({
       create: {
         width: 640,
@@ -142,11 +141,16 @@ describe("Task 4.1.3 — committed modern variants & references", () => {
     }
   });
 
-  it("uses WebP for fixed logo/favicon references", () => {
+  it("keeps WebP logo and favicon references while using the animated hero slot", () => {
     const config = read(join(ROOT, ".vitepress/config.ts"));
     expect(config).toContain('href: "/logo-hero-192.webp"');
     expect(config).toContain('logo: "/logo-hero-192.webp"');
-    expect(read(join(ROOT, "index.md"))).toContain("src: /logo-hero-192.webp");
+
+    const home = read(join(ROOT, "index.md"));
+    expect(home).not.toMatch(/^\s+image:/m);
+    expect(read(join(ROOT, ".vitepress/theme/index.ts"))).toContain(
+      '"home-hero-image": () => h(HeroArchitecture)'
+    );
   });
 
   it("wires the <picture> renderer and build hooks", () => {

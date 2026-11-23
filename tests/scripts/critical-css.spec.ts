@@ -28,7 +28,7 @@ import {
   inlineCriticalCss,
   listHtmlFiles,
   nonBlockingCssLinks,
-  prioritizeHomeImages,
+  sizeNavigationLogo,
   verifyDist,
   verifyHtml,
 } from "../../scripts/critical-css.mjs";
@@ -71,19 +71,16 @@ describe("critical-css — pure helpers", () => {
     expect(criticalStyleTag("x{content:'</style>'}")).toContain("<\\/style>");
   });
 
-  it("adds responsive priority and dimensions to the home hero and nav logo", () => {
+  it("sizes the nav logo without transforming other images", () => {
     const html = `<img class="VPImage image-src" src="/logo-hero-192.webp" alt="hero"><img class="VPImage logo" src="/logo-hero-192.webp" alt="">`;
-    const transformed = prioritizeHomeImages(html);
-    expect(transformed).toContain('width="192" height="192"');
-    expect(transformed).toContain('fetchpriority="high"');
+    const transformed = sizeNavigationLogo(html);
     expect(transformed).toContain(
-      'srcset="/logo-hero-192.webp 192w, /logo-hero-384.webp 384w, /logo-hero-640.webp 640w"'
+      'class="VPImage image-src" src="/logo-hero-192.webp" alt="hero"'
     );
-    expect(transformed).toContain('sizes="(max-width: 640px) 192px, 320px"');
     expect(transformed).toContain(
       'class="VPImage logo" src="/logo-hero-192.webp" alt="" width="24" height="24"'
     );
-    expect(prioritizeHomeImages(transformed)).toBe(transformed);
+    expect(sizeNavigationLogo(transformed)).toBe(transformed);
   });
 
   it("detects already-inlined documents", () => {

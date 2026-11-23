@@ -53,13 +53,16 @@ export async function optimizePng(sharp, pngFile, quality = DEFAULT_QUALITY) {
   const record = buildImageManifest([pngFile])[0];
   const source = fs.readFileSync(pngFile);
   const sourceTime = mtimeMs(pngFile);
+  /** @type {{name: string, pngBytes: number, rows: Array<{format: "avif" | "webp", bytes: number, skipped: boolean, saving?: number}>}} */
   const row = {
     name: path.basename(pngFile),
     pngBytes: source.length,
     rows: [],
   };
 
-  for (const format of ["avif", "webp"]) {
+  /** @type {Array<"avif" | "webp">} */
+  const formats = ["avif", "webp"];
+  for (const format of formats) {
     const target = record[format];
     if (!shouldRegenerate(sourceTime, mtimeMs(target))) {
       row.rows.push({ format, bytes: fs.statSync(target).size, skipped: true });

@@ -2,6 +2,7 @@ import DefaultTheme from "vitepress/theme";
 import type { Theme } from "vitepress";
 import "./custom.css";
 import HomeContent from "./HomeContent.vue";
+import HeroArchitecture from "./HeroArchitecture.vue";
 import SystemDesignParticles from "./SystemDesignParticles.vue";
 import Roadmap from "./Roadmap.vue";
 import OfflineReady from "./components/OfflineReady.vue";
@@ -64,6 +65,7 @@ export default {
         h(OfflineReady),
       ],
       "sidebar-nav-before": () => [h(DifficultyFilter), h(SearchSynonyms)],
+      "home-hero-image": () => h(HeroArchitecture),
       "home-features-after": () => h(HomeContent),
       "doc-before": () => h(ReadingTime),
       "doc-footer-before": () => [h(PageCompletion), h(SuggestEdit)],
