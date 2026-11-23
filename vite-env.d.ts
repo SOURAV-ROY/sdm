@@ -16,3 +16,11 @@ declare module "virtual:pwa-register" {
     options?: RegisterSWOptions
   ): (() => Promise<void> | void) | undefined;
 }
+
+/** Type declaration for vitepress-plugin-mermaid's Vue component. */
+
+declare module "vitepress-plugin-mermaid/Mermaid.vue" {
+  import type { Component } from "vue";
+  const component: Component;
+  export default component;
+}

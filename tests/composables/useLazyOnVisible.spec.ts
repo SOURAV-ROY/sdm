@@ -203,10 +203,13 @@ describe("Task 4.1.4 — wiring", () => {
     expect(index).toContain("createLazyComponent");
   });
 
-  it("gates the Mermaid engine import behind an intersection observer", () => {
+  it("gates the Mermaid renderer behind an intersection observer", () => {
+    // Task 4.1.7 moved the chunk import into useMermaidLazy.ts so the engine
+    // is no longer a static dependency of the app entry (no modulepreload).
     expect(index).toContain("initMermaidOnIntersection");
-    expect(index).toContain('import("mermaid")');
-    expect(index).toContain("observeOnce(");
+    expect(index).toContain("armMermaidLoader(document)");
+    expect(index).toContain('app.component("Mermaid", createLazyMermaid())');
+    expect(index).not.toContain('import("mermaid")');
     expect(index).not.toContain("MermaidRenderer.vue");
   });
 
