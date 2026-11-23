@@ -4,7 +4,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("/fonts/inter-latin-variable.woff2") format("woff2");
+  src: url("./fonts/inter-latin-variable.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
@@ -441,7 +441,7 @@ html {
    HOME EXTRA — shared layout
 ═══════════════════════════════════════════════════════════ */
 .home-extra {
-  font-family: var(--vp-font-family-base);
+  font-family: var(--vp-font-family-base), system-ui;
 }
 
 .section {
@@ -1097,6 +1097,7 @@ html {
 }
 
 .VPSidebarItem {
+  --i: 0;
   animation: sidebarItemReveal 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: calc(var(--i, 0) * 25ms);
 }
@@ -1270,6 +1271,9 @@ html.theme-transition *::after {
 
 /* ── Task 2.3.4: Cursor-following gradient on the hero section ── */
 .VPHero {
+  --hero-glow-opacity: 0;
+  --hero-mouse-x: 50%;
+  --hero-mouse-y: 50%;
   position: relative;
   overflow: hidden;
 }
