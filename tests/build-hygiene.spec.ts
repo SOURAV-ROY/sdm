@@ -53,9 +53,9 @@ describe("build warning — oversized local search index chunk", () => {
   });
 
   describe("Task 4.1.9 — self-hosted Inter font", () => {
-    it("uses a preload for the bundled Latin Inter subset", () => {
+    it("does not preload a separate public copy of the bundled font", () => {
       const config = read(".vitepress/config.ts");
-      expect(config).toContain(`href: "/fonts/inter-latin-variable.woff2"`);
+      expect(config).not.toContain(`href: "/fonts/inter-latin-variable.woff2"`);
       expect(config).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
     });
 
@@ -64,11 +64,14 @@ describe("build warning — oversized local search index chunk", () => {
       expect(css).toContain(`font-family: "Inter"`);
       expect(css).toContain("font-weight: 100 900");
       expect(css).toContain("font-display: swap");
-      expect(css).toContain("/fonts/inter-latin-variable.woff2");
+      expect(css).toContain("./fonts/inter-latin-variable.woff2");
     });
 
-    it("includes a valid WOFF2 asset", () => {
-      const fontPath = join(ROOT, "public/fonts/inter-latin-variable.woff2");
+    it("includes a valid theme-local WOFF2 asset", () => {
+      const fontPath = join(
+        ROOT,
+        ".vitepress/theme/fonts/inter-latin-variable.woff2"
+      );
       expect(existsSync(fontPath)).toBe(true);
       expect(readFileSync(fontPath).subarray(0, 4).toString("ascii")).toBe(
         "wOF2"

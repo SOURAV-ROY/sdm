@@ -45,7 +45,11 @@ img,svg{max-width:100%}
 .VPNavBar{position:fixed;top:0;left:0;width:100%;z-index:100;background-color:var(--vp-c-bg);border-bottom:1px solid var(--vp-c-divider-light)}
 .VPContent{padding-top:var(--vp-nav-height,64px)}
 .VPLocalNav,.VPSidebar{top:var(--vp-nav-height,64px)}
-.VPHomeHero,.VPHero{display:flex;flex-direction:column;align-items:center}
+.VPHero{width:100%}
+.VPHero .container{display:flex;flex-direction:column;margin:0 auto;max-width:1152px;width:100%}
+@media(min-width:960px){.VPHero .container{flex-direction:row;align-items:center;justify-content:space-between}}
+.VPHero .main{flex:1;max-width:592px}
+.VPHero .image{flex:1;display:flex;justify-content:center;align-items:center}
 .VPHero .name{background:linear-gradient(135deg,var(--vp-c-brand-1) 20%,var(--vp-c-brand-2) 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .vp-doc h1,.vp-doc h2{border-bottom:1px solid var(--vp-c-divider-light);padding-bottom:.2em}
 `;
@@ -159,7 +163,7 @@ export function inlineCriticalCss(html, options = {}) {
  * @returns {(code: string) => string}
  */
 export function createCriticalCssTransformHtml(options = {}) {
-  return (code) => inlineCriticalCss(prioritizeHomeImages(code), options);
+  return (code) => inlineCriticalCss(sizeNavigationLogo(code), options);
 }
 
 function setHtmlAttribute(tag, name, value) {
@@ -170,27 +174,8 @@ function setHtmlAttribute(tag, name, value) {
     : tag.replace(/>$/, `${replacement}>`);
 }
 
-export function prioritizeHomeImages(html) {
+export function sizeNavigationLogo(html) {
   return String(html ?? "").replace(/<img\b[^>]*>/gi, (tag) => {
-    if (
-      /\bclass="[^"]*\bimage-src\b[^"]*"/i.test(tag) &&
-      /\bsrc="\/logo-hero-192\.webp"/i.test(tag)
-    ) {
-      return [
-        ["width", "192"],
-        ["height", "192"],
-        ["fetchpriority", "high"],
-        [
-          "srcset",
-          "/logo-hero-192.webp 192w, /logo-hero-384.webp 384w, /logo-hero-640.webp 640w",
-        ],
-        ["sizes", "(max-width: 640px) 192px, 320px"],
-      ].reduce(
-        (updated, [name, value]) => setHtmlAttribute(updated, name, value),
-        tag
-      );
-    }
-
     if (
       /\bclass="[^"]*\blogo\b[^"]*"/i.test(tag) &&
       /\bsrc="\/logo-hero-192\.webp"/i.test(tag)

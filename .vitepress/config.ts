@@ -160,18 +160,6 @@ export default defineConfig({
     // Task 4.1.5 — vite-plugin-pwa generates this manifest at build time.
     ["link", { rel: "manifest", href: "/manifest.webmanifest" }],
     ["meta", { name: "theme-color", content: "#03694b" }],
-
-    // Task 4.1.9 — preload the Latin-subset Inter variable font from self-hosted assets.
-    [
-      "link",
-      {
-        rel: "preload",
-        href: "/fonts/inter-latin-variable.woff2",
-        as: "font",
-        type: "font/woff2",
-        crossorigin: "",
-      },
-    ],
   ],
   ignoreDeadLinks: true,
   // Task 4.1.6 — inline above-the-fold CSS in every rendered page and load
