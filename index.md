@@ -5,9 +5,6 @@ hero:
   name: "System Design Mastery"
   text: "Master the art of building scalable systems"
   tagline: "Comprehensive guides, case studies, and real-world architectures."
-  image:
-    src: /logo-hero-192.webp
-    alt: System Design Mastery Webpack HD
   actions:
     - theme: brand
       text: Get Started
