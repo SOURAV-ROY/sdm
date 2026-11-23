@@ -156,7 +156,7 @@ export default defineConfig({
   description: "Enterprise level documentation for System Design Mastery",
   head: [
     // Task 4.1.3 — pre-generated WebP variant (92% smaller than the PNG).
-    ["link", { rel: "icon", href: "/logo.webp" }],
+    ["link", { rel: "icon", href: "/logo-hero-192.webp" }],
     // Task 4.1.5 — vite-plugin-pwa generates this manifest at build time.
     ["link", { rel: "manifest", href: "/manifest.webmanifest" }],
     ["meta", { name: "theme-color", content: "#03694b" }],
@@ -218,7 +218,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
-    logo: "/logo.webp",
+    logo: "/logo-hero-192.webp",
     nav: [
       { text: "Home", link: "/" },
       { text: "Docs", items: getDocsNavItems() },
