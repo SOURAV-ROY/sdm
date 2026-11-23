@@ -149,6 +149,9 @@ function getDocsNavItems() {
 
 export default defineConfig({
   cleanUrls: true,
+  // Task 4.1.8 — keep VitePress' default IntersectionObserver-based link
+  // prefetch enabled; the theme adds hover prefetch for the next/prev pager.
+  router: { prefetchLinks: true },
   title: "System Design Mastery",
   description: "Enterprise level documentation for System Design Mastery",
   head: [

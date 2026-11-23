@@ -43,6 +43,7 @@ import { initCardTilt } from "./composables/useCardTilt";
 import { initDarkModeTransition } from "./composables/useDarkModeTransition";
 import { initHeroGradient } from "./composables/useHeroGradient";
 import { labelRenderedDiagrams } from "./composables/useDiagramA11y";
+import { initHoverPrefetch } from "./composables/useHoverPrefetch";
 import {
   armMermaidLoader,
   createLazyMermaid,
@@ -157,6 +158,8 @@ export default {
       initSmoothTOCScroll();
       initParallaxHero();
       initDarkModeTransition();
+      // Task 4.1.8 — hover/focus prefetch for next/prev pager links.
+      initHoverPrefetch();
 
       const initPagePolish = () => {
         initHeadingFadeIn();

@@ -1,3 +1,14 @@
+/** Type declarations for Vite's import.meta.env. */
+
+interface ImportMetaEnv {
+  BASE_URL: string;
+  PROD: boolean;
+}
+
+interface ImportMeta {
+  env: ImportMetaEnv;
+}
+
 /** Type declarations for vite-plugin-PWA's virtual module. */
 
 declare module "virtual:pwa-register" {
