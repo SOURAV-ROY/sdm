@@ -159,7 +159,50 @@ export function inlineCriticalCss(html, options = {}) {
  * @returns {(code: string) => string}
  */
 export function createCriticalCssTransformHtml(options = {}) {
-  return (code) => inlineCriticalCss(code, options);
+  return (code) => inlineCriticalCss(prioritizeHomeImages(code), options);
+}
+
+function setHtmlAttribute(tag, name, value) {
+  const attribute = new RegExp(`\\s${name}="[^"]*"`, "i");
+  const replacement = ` ${name}="${value}"`;
+  return attribute.test(tag)
+    ? tag.replace(attribute, replacement)
+    : tag.replace(/>$/, `${replacement}>`);
+}
+
+export function prioritizeHomeImages(html) {
+  return String(html ?? "").replace(/<img\b[^>]*>/gi, (tag) => {
+    if (
+      /\bclass="[^"]*\bimage-src\b[^"]*"/i.test(tag) &&
+      /\bsrc="\/logo-hero-192\.webp"/i.test(tag)
+    ) {
+      return [
+        ["width", "192"],
+        ["height", "192"],
+        ["fetchpriority", "high"],
+        [
+          "srcset",
+          "/logo-hero-192.webp 192w, /logo-hero-384.webp 384w, /logo-hero-640.webp 640w",
+        ],
+        ["sizes", "(max-width: 640px) 192px, 320px"],
+      ].reduce(
+        (updated, [name, value]) => setHtmlAttribute(updated, name, value),
+        tag
+      );
+    }
+
+    if (
+      /\bclass="[^"]*\blogo\b[^"]*"/i.test(tag) &&
+      /\bsrc="\/logo-hero-192\.webp"/i.test(tag)
+    ) {
+      return setHtmlAttribute(
+        setHtmlAttribute(tag, "width", "24"),
+        "height",
+        "24"
+      );
+    }
+    return tag;
+  });
 }
 
 /**

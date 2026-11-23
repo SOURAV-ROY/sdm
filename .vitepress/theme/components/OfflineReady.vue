@@ -84,9 +84,9 @@ async function refresh() {
 }
 
 .sdm-offline__action {
-  border: 1px solid var(--vp-c-brand-1, #03694b);
+  border: 1px solid var(--sdm-brand-solid, #03694b);
   border-radius: 6px;
-  background: var(--vp-c-brand-1, #03694b);
+  background: var(--sdm-brand-solid, #03694b);
   color: #ffffff;
   padding: 4px 10px;
   cursor: pointer;

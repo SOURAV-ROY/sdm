@@ -27,6 +27,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 export const ROOT = path.resolve(__dirname, "..");
 export const PUBLIC_DIR = path.join(ROOT, "public");
+export const HERO_IMAGE_WIDTHS = Object.freeze([192, 384, 640]);
 
 /** All PNG basenames in the public directory, sorted for deterministic output. */
 export function findPngFiles(dir = PUBLIC_DIR) {
@@ -82,6 +83,32 @@ export async function optimizePng(sharp, pngFile, quality = DEFAULT_QUALITY) {
   return row;
 }
 
+export async function optimizeHeroImages(
+  sharp,
+  sourceFile = path.join(PUBLIC_DIR, "logo.png"),
+  outputDir = PUBLIC_DIR
+) {
+  const source = fs.readFileSync(sourceFile);
+  const sourceTime = mtimeMs(sourceFile);
+  const rows = [];
+
+  for (const width of HERO_IMAGE_WIDTHS) {
+    const target = path.join(outputDir, `logo-hero-${width}.webp`);
+    if (!shouldRegenerate(sourceTime, mtimeMs(target))) {
+      rows.push({ width, bytes: fs.statSync(target).size, skipped: true });
+      continue;
+    }
+
+    const buffer = await sharp(source)
+      .resize({ width, height: width, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: DEFAULT_QUALITY.webp })
+      .toBuffer();
+    fs.writeFileSync(target, buffer);
+    rows.push({ width, bytes: buffer.length, skipped: false });
+  }
+  return rows;
+}
+
 async function main() {
   const checkOnly = process.argv.includes("--check");
   const sharp = (await import("sharp")).default;
@@ -114,6 +141,21 @@ async function main() {
       continue;
     }
     rows.push(await optimizePng(sharp, file));
+  }
+
+  const heroVariants = HERO_IMAGE_WIDTHS.map((width) =>
+    path.join(PUBLIC_DIR, `logo-hero-${width}.webp`)
+  );
+  if (checkOnly) {
+    for (const variant of heroVariants) {
+      if (!fs.existsSync(variant)) {
+        throw new Error(
+          `Missing responsive hero image ${path.basename(variant)}`
+        );
+      }
+    }
+  } else {
+    await optimizeHeroImages(sharp);
   }
 
   console.log(

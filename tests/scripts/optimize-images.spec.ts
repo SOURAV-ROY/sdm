@@ -13,7 +13,9 @@ import sharp from "sharp";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   PUBLIC_DIR,
+  HERO_IMAGE_WIDTHS,
   findPngFiles,
+  optimizeHeroImages,
   optimizePng,
 } from "../../scripts/optimize-images.mjs";
 import { buildImageManifest } from "../../scripts/image-utils.mjs";
@@ -101,6 +103,34 @@ describe("optimize-images script", () => {
     const second = await optimizePng(sharp, png);
     expect(second.rows.every((r) => r.skipped)).toBe(true);
   });
+
+  it("generates and refreshes responsive hero image widths", async () => {
+    const png = fixturePng();
+    const outputDir = join(png, "..");
+    const raw = await sharp({
+      create: {
+        width: 640,
+        height: 640,
+        channels: 3,
+        background: "#03694b",
+      },
+    })
+      .png()
+      .toBuffer();
+    writeFileSync(png, raw);
+
+    const first = await optimizeHeroImages(sharp, png, outputDir);
+    expect(first.map((row) => row.width)).toEqual([...HERO_IMAGE_WIDTHS]);
+    for (const width of HERO_IMAGE_WIDTHS) {
+      const file = join(outputDir, `logo-hero-${width}.webp`);
+      const metadata = await sharp(file).metadata();
+      expect(metadata.width).toBe(width);
+      expect(metadata.height).toBe(width);
+      expect(metadata.format).toBe("webp");
+    }
+    const second = await optimizeHeroImages(sharp, png, outputDir);
+    expect(second.every((row) => row.skipped)).toBe(true);
+  });
 });
 
 describe("Task 4.1.3 — committed modern variants & references", () => {
@@ -114,9 +144,9 @@ describe("Task 4.1.3 — committed modern variants & references", () => {
 
   it("uses WebP for fixed logo/favicon references", () => {
     const config = read(join(ROOT, ".vitepress/config.ts"));
-    expect(config).toContain('href: "/logo.webp"');
-    expect(config).toContain('logo: "/logo.webp"');
-    expect(read(join(ROOT, "index.md"))).toContain("src: /logo.webp");
+    expect(config).toContain('href: "/logo-hero-192.webp"');
+    expect(config).toContain('logo: "/logo-hero-192.webp"');
+    expect(read(join(ROOT, "index.md"))).toContain("src: /logo-hero-192.webp");
   });
 
   it("wires the <picture> renderer and build hooks", () => {
