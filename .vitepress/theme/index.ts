@@ -4,6 +4,7 @@ import "./custom.css";
 import HomeContent from "./HomeContent.vue";
 import SystemDesignParticles from "./SystemDesignParticles.vue";
 import Roadmap from "./Roadmap.vue";
+import OfflineReady from "./components/OfflineReady.vue";
 import ConceptCard from "./components/ConceptCard.vue";
 import EstimationCalculator from "./components/EstimationCalculator.vue";
 import ProgressTracker from "./components/ProgressTracker.vue";
@@ -31,10 +32,7 @@ import AchievementBadge from "./components/AchievementBadge.vue";
 import ProfilePage from "./components/ProfilePage.vue";
 import ContributionHeatmap from "./components/ContributionHeatmap.vue";
 import LeaderboardPanel from "./components/LeaderboardPanel.vue";
-import {
-  createLazyComponent,
-  observeOnce,
-} from "./composables/useLazyOnVisible";
+import { createLazyComponent } from "./composables/useLazyOnVisible";
 import {
   initHeadingFadeIn,
   initSidebarStagger,
@@ -44,20 +42,13 @@ import {
 import { initCardTilt } from "./composables/useCardTilt";
 import { initDarkModeTransition } from "./composables/useDarkModeTransition";
 import { initHeroGradient } from "./composables/useHeroGradient";
-import { buildMermaidConfig } from "./composables/useMermaidEnhance";
 import { labelRenderedDiagrams } from "./composables/useDiagramA11y";
+import { initHoverPrefetch } from "./composables/useHoverPrefetch";
+import {
+  armMermaidLoader,
+  createLazyMermaid,
+} from "./composables/useMermaidLazy";
 import { h, type Component } from "vue";
-
-/**
- * Brand-aligned Mermaid config (Tasks 1.2.1 + 1.2.3 + 1.2.5).
- * Built once at module load and applied lazily the first time
- * `mermaid.render()` is invoked. See `enhanceApp()` for the actual
- * `mermaid.initialize()` call — kept lazy to preserve per-route
- * bundle splitting.
- */
-export const MERMAID_CONFIG = buildMermaidConfig({
-  enableClickCallbacks: true,
-});
 
 export default {
   extends: DefaultTheme,
@@ -70,6 +61,7 @@ export default {
         h(XPBadge),
         h(StreakBadge),
         h(AchievementBadge),
+        h(OfflineReady),
       ],
       "sidebar-nav-before": () => [h(DifficultyFilter), h(SearchSynonyms)],
       "home-features-after": () => h(HomeContent),
@@ -105,6 +97,10 @@ export default {
     app.component("DifficultyBadge", DifficultyBadge);
     app.component("MermaidBlock", MermaidBlock);
     app.component("MermaidToolbar", MermaidToolbar);
+    // Task 4.1.7 — replace the plugin's eager renderer with a synchronous
+    // placeholder. The real Mermaid.vue chunk is imported only when the first
+    // .mermaid block approaches the viewport (see armMermaidLoader below).
+    app.component("Mermaid", createLazyMermaid());
     app.component("TradeOffTable", TradeOffTable);
     app.component("MathFormula", MathFormula);
     app.component("Quiz", Quiz);
@@ -131,28 +127,13 @@ export default {
     lazyViz("Sharding", () => import("./components/viz/Sharding.vue"));
     lazyViz("BloomFilter", () => import("./components/viz/BloomFilter.vue"));
 
-    // Task 4.1.4 — the Mermaid engine is imported only when a diagram is
-    // near the viewport. The plugin registers the <Mermaid> renderer itself;
-    // this only gates the heavy initialize() side of the equation.
+    // Task 4.1.7 — one observer on the FIRST diagram drives the single
+    // dynamic import of Mermaid.vue (and therefore the mermaid engine chunk).
+    // Re-arm on every route change; the import itself is cached module-wide.
+    let disposeMermaidLoader = () => {};
     const initMermaidOnIntersection = () => {
-      const first = document.querySelector(".mermaid");
-      if (!first) return;
-      observeOnce(
-        first,
-        () => {
-          void import("mermaid").then(({ default: mermaid }) => {
-            try {
-              mermaid.initialize(MERMAID_CONFIG);
-              (window as unknown as { __sdmMermaid?: unknown }).__sdmMermaid =
-                mermaid;
-            } catch (err) {
-              // eslint-disable-next-line no-console
-              console.warn("[mermaid] initialize() failed:", err);
-            }
-          });
-        },
-        "300px"
-      );
+      disposeMermaidLoader();
+      disposeMermaidLoader = armMermaidLoader(document);
     };
 
     // Task 3.3.4 — declared in enhanceApp scope so both the initial polish
@@ -177,6 +158,8 @@ export default {
       initSmoothTOCScroll();
       initParallaxHero();
       initDarkModeTransition();
+      // Task 4.1.8 — hover/focus prefetch for next/prev pager links.
+      initHoverPrefetch();
 
       const initPagePolish = () => {
         initHeadingFadeIn();

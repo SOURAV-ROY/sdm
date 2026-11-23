@@ -83,7 +83,7 @@ describe("buildMermaidConfig", () => {
       themeVariables: Record<string, string>;
     };
     expect(cfg.themeVariables.primaryColor.toLowerCase()).toBe("#10b981");
-    expect(cfg.themeVariables.fontFamily).toContain("Roboto");
+    expect(cfg.themeVariables.fontFamily).toContain("Inter");
   });
 
   it("respects a palette override", () => {
