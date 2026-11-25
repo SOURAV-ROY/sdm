@@ -653,9 +653,11 @@ flowchart LR
 | **Build & Deployment**      | Requires Node.js runtime + `node_modules` container (~150–400 MB image).                                | Compiles to a single static binary (~10–25 MB scratch/distroless container, instant cold start).      |
 | **Best System Design Fit**  | BFF / API Gateways, SSR web apps, rapid product APIs, JSON/I/O orchestration.                           | High-QPS proxies, stream/queue workers, rate limiters, telemetry agents, CPU+network services.        |
 
-#### Same Production Problem: Concurrent Fetch with Timeout (JS vs. Go)
+#### Same Production Problems: JS vs. Go Side-by-Side
 
-Notice how both languages implement the exact same requirement—**fetch user + orders in parallel with a 2-second timeout**—using their native idioms:
+##### Use Case A — Concurrent Fan-Out with Timeouts (API Aggregation)
+
+Node.js coordinates parallel I/O via `Promise.all` and `AbortSignal.timeout`. Go fans out goroutines across CPU cores and propagates `context.WithTimeout` cancellation automatically down to HTTP sockets and SQL queries.
 
 ```javascript
 // JavaScript (Node 20+): Promise.all + AbortSignal.timeout + try/catch
@@ -696,6 +698,100 @@ func LoadDashboardGo(ctx context.Context, client *http.Client, baseURL, userID s
     }
     return map[string]any{"userStatus": userStatus, "orderStatus": orderStatus}, nil
 }
+```
+
+##### Use Case B — Error Handling & Failure Visibility
+
+JavaScript throws exceptions implicitly (`throw`), so callers must remember to inspect or catch them. Go returns `(value, err)` explicitly in every signature, making failure branches visible directly at call sites.
+
+```javascript
+// JavaScript: custom error class + try/catch
+class InvoiceNotFoundError extends Error {
+  constructor(id) {
+    super(`Invoice ${id} missing`);
+    this.statusCode = 404;
+  }
+}
+
+async function getInvoiceJS(repo, id) {
+  const inv = await repo.findById(id);
+  if (!inv) throw new InvoiceNotFoundError(id);
+  return inv;
+}
+```
+
+```go
+// Go: sentinel error + explicit return check + errors.Is()
+var ErrInvoiceNotFound = errors.New("invoice not found")
+
+func GetInvoiceGo(ctx context.Context, repo InvoiceRepo, id string) (Invoice, error) {
+    inv, err := repo.FindByID(ctx, id)
+    if err != nil {
+        return Invoice{}, fmt.Errorf("get invoice %s: %w", id, err)
+    }
+    return inv, nil
+}
+```
+
+##### Use Case C — Bounded Worker Pool (CPU + High-Throughput Processing)
+
+In Node.js, async workers still share one JS thread unless moved into `worker_threads`, so heavy parsing or hashing stalls concurrent HTTP traffic. Go runs bounded worker pools natively across all CPU cores using buffered channels.
+
+```javascript
+// JavaScript: bounded async queue (I/O bound on 1 thread)
+async function processBatchJS(jobs, concurrency, handler) {
+  const queue = [...jobs];
+  const workers = Array.from({ length: concurrency }, async () => {
+    while (queue.length > 0) {
+      await handler(queue.shift());
+    }
+  });
+  await Promise.all(workers);
+}
+```
+
+```go
+// Go: multi-core bounded worker pool with context cancellation
+func ProcessBatchGo(ctx context.Context, jobs []Job, workers int, handler func(context.Context, Job) error) {
+    ch := make(chan Job, len(jobs))
+    for _, j := range jobs {
+        ch <- j
+    }
+    close(ch)
+
+    var wg sync.WaitGroup
+    for range workers {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            for j := range ch {
+                if ctx.Err() != nil {
+                    return
+                }
+                _ = handler(ctx, j)
+            }
+        }()
+    }
+    wg.Wait()
+}
+```
+
+#### Decision Playbook: When to Use Which (and Hybrid Architecture)
+
+- **Choose JavaScript / TypeScript when:**
+  1. **BFFs & SSR Web Apps** (Next.js, Nuxt): Share Zod schemas and TypeScript contracts end-to-end with UI code.
+  2. **JSON & I/O Glue Services**: Rapid REST/GraphQL aggregation where dynamic objects and npm packages maximize delivery speed.
+  3. **Full-Stack Product Teams**: One unified language across frontend and backend reduces context switching.
+- **Choose Go (Golang) when:**
+  1. **High-QPS Gateways, Proxies & Rate Limiters**: Handle `50k+ RPS` per node with low, predictable `p99` tail latency.
+  2. **Stream & Queue Workers**: Process Kafka/RabbitMQ/SQS bursts with bounded goroutines and strict `context.Context` timeouts.
+  3. **CPU + Network Workloads & CLIs**: Compression, cryptography, log pipelines, and `~15 MB` static containers with near-instant startup.
+
+```mermaid
+flowchart LR
+    Client["Web & Mobile Clients"] --> BFF["TypeScript / Node.js Layer<br/>(SSR, BFF, GraphQL, Auth Glue)"]
+    BFF -->|"gRPC / HTTP"| Proxy["Go API Gateway & Rate Limiter<br/>(Low p99 Latency, 50k+ RPS)"]
+    Proxy --> Workers["Go Microservices & Kafka Workers<br/>(Multi-Core Processing, Context Timeouts)"]
 ```
 
 <TradeOffTable
