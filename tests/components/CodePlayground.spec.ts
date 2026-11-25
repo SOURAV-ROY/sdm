@@ -130,7 +130,10 @@ describe("<CodePlayground /> Component", () => {
     const actionBtns = wrapper.findAll(".sdm-playground__action-btn");
     expect(actionBtns).toHaveLength(3);
     expect(actionBtns[0].text()).toContain("Format");
-    expect(actionBtns[1].text()).toContain("Copy");
+    expect(actionBtns[1].text().trim()).toBe("");
+    expect(actionBtns[1].find("svg").exists()).toBe(true);
+    expect(actionBtns[1].attributes("aria-label")).toBe("Copy code");
+    expect(actionBtns[1].attributes("title")).toBe("Copy code");
     expect(actionBtns[2].text()).toContain("Reset");
   });
 

@@ -536,6 +536,14 @@ const statusId = `mf-copy-${Math.random().toString(36).slice(2, 9)}`;
       v-if="copyable"
       type="button"
       class="math-formula__copy"
+      :data-copy-state="copyState"
+      :title="
+        copyState === 'copied'
+          ? 'Copied!'
+          : copyState === 'error'
+            ? 'Failed'
+            : 'Copy LaTeX'
+      "
       :aria-label="`Copy LaTeX: ${latex}`"
       :aria-describedby="statusId"
       @click="copyLatex"
@@ -583,15 +591,6 @@ const statusId = `mf-copy-${Math.random().toString(36).slice(2, 9)}`;
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
-      </span>
-      <span class="math-formula__copy-text">
-        {{
-          copyState === "copied"
-            ? "Copied!"
-            : copyState === "error"
-              ? "Failed"
-              : "Copy"
-        }}
       </span>
     </button>
 
@@ -920,8 +919,8 @@ const statusId = `mf-copy-${Math.random().toString(36).slice(2, 9)}`;
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 7px 2px 5px;
+  justify-content: center;
+  padding: 4px;
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 30%, transparent);
   border-radius: 999px;
@@ -932,7 +931,6 @@ const statusId = `mf-copy-${Math.random().toString(36).slice(2, 9)}`;
   line-height: 1.2;
   cursor: pointer;
   transition: all 0.15s ease;
-  letter-spacing: 0.02em;
 }
 
 .math-formula__copy:hover {
@@ -951,10 +949,6 @@ const statusId = `mf-copy-${Math.random().toString(36).slice(2, 9)}`;
   justify-content: center;
   width: 12px;
   height: 12px;
-}
-
-.math-formula__copy-text {
-  text-transform: uppercase;
 }
 
 /* ─── Screen-reader-only status ──────────────────────────────────── */

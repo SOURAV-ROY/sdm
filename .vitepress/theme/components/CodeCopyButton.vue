@@ -8,12 +8,12 @@ const props = withDefaults(
     code: string;
     /** Fence language, used only for the accessible label. */
     lang?: string;
-    /** Whether to show a text label next to the icon. */
+    /** Whether to show a text label next to the icon (defaults to icon-only). */
     showLabel?: boolean;
   }>(),
   {
     lang: "",
-    showLabel: true,
+    showLabel: false,
   }
 );
 
