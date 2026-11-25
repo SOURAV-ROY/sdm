@@ -51,15 +51,20 @@ describe("<CodeCopyButton /> Component (Task 3.1.7)", () => {
     );
   });
 
-  it("shows the 'Copied!' label and announces success", async () => {
+  it("renders icon-only by default (no visible label) and announces success", async () => {
     const wrapper = mount(CodeCopyButton, {
       props: { code: "go()", lang: "go" },
     });
 
+    expect(wrapper.find(".sdm-code-copy__label").exists()).toBe(false);
+    expect(wrapper.find("button").text().trim()).toBe("");
+    expect(wrapper.find("svg.sdm-code-copy__icon").exists()).toBe(true);
+
     await wrapper.find("button").trigger("click");
     await flushPromises();
 
-    expect(wrapper.find(".sdm-code-copy__label").text()).toBe("Copied!");
+    expect(wrapper.find(".sdm-code-copy__label").exists()).toBe(false);
+    expect(wrapper.find("button").text().trim()).toBe("");
     expect(wrapper.find("button").classes()).toContain(
       "sdm-code-copy__button--copied"
     );
@@ -68,7 +73,7 @@ describe("<CodeCopyButton /> Component (Task 3.1.7)", () => {
     );
   });
 
-  it("shows a failure state when the clipboard write rejects", async () => {
+  it("shows an icon-only failure state when the clipboard write rejects", async () => {
     mockClipboard(() => Promise.reject(new Error("denied")));
     Object.defineProperty(document, "execCommand", {
       configurable: true,
@@ -79,7 +84,8 @@ describe("<CodeCopyButton /> Component (Task 3.1.7)", () => {
     await wrapper.find("button").trigger("click");
     await flushPromises();
 
-    expect(wrapper.find(".sdm-code-copy__label").text()).toBe("Failed");
+    expect(wrapper.find(".sdm-code-copy__label").exists()).toBe(false);
+    expect(wrapper.find("button").text().trim()).toBe("");
     expect(wrapper.find("button").classes()).toContain(
       "sdm-code-copy__button--error"
     );
@@ -94,19 +100,28 @@ describe("<CodeCopyButton /> Component (Task 3.1.7)", () => {
 
     await wrapper.find("button").trigger("click");
     await flushPromises();
-    expect(wrapper.find(".sdm-code-copy__label").text()).toBe("Copied!");
+    expect(wrapper.find("button").classes()).toContain(
+      "sdm-code-copy__button--copied"
+    );
 
     vi.advanceTimersByTime(COPY_STATE_COOLDOWN_MS);
     await flushPromises();
-    expect(wrapper.find(".sdm-code-copy__label").text()).toBe("Copy code");
+    expect(wrapper.find("button").classes()).toContain(
+      "sdm-code-copy__button--idle"
+    );
     expect(wrapper.find('[role="status"]').text()).toBe("");
   });
 
-  it("hides the text label when showLabel is false", () => {
-    const wrapper = mount(CodeCopyButton, {
-      props: { code: "x", showLabel: false },
+  it("renders a text label only when showLabel is explicitly true", () => {
+    const iconOnly = mount(CodeCopyButton, {
+      props: { code: "x" },
     });
-    expect(wrapper.find(".sdm-code-copy__label").exists()).toBe(false);
+    expect(iconOnly.find(".sdm-code-copy__label").exists()).toBe(false);
+
+    const labeled = mount(CodeCopyButton, {
+      props: { code: "x", showLabel: true },
+    });
+    expect(labeled.find(".sdm-code-copy__label").text()).toBe("Copy code");
   });
 
   it("uses a language-neutral label when no lang prop is given", () => {

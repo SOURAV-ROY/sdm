@@ -229,30 +229,48 @@ describe("MathFormula — copy button", () => {
     expect(writeSpy).toHaveBeenCalledWith("O(n \\log n)");
   });
 
-  it("transitions to 'Copied!' label after a successful copy", async () => {
-    mockClipboard(() => undefined);
+  it("renders an icon-only copy button with no visible label text", () => {
     const wrapper = mount(MathFormula, {
       props: { latex: "x" },
     });
-    expect(wrapper.find(".math-formula__copy-text").text()).toBe("Copy");
-    await wrapper.find(".math-formula__copy").trigger("click");
-    expect(wrapper.find(".math-formula__copy-text").text()).toBe("Copied!");
+    const btn = wrapper.find(".math-formula__copy");
+    expect(btn.find(".math-formula__copy-icon svg").exists()).toBe(true);
+    expect(wrapper.find(".math-formula__copy-text").exists()).toBe(false);
+    expect(btn.text().trim()).toBe("");
+    expect(btn.attributes("data-copy-state")).toBe("idle");
+    expect(btn.attributes("title")).toBe("Copy LaTeX");
   });
 
-  it("resets to 'Copy' label after the cooldown", async () => {
+  it("transitions to 'copied' icon state after a successful copy", async () => {
     mockClipboard(() => undefined);
     const wrapper = mount(MathFormula, {
       props: { latex: "x" },
     });
-    await wrapper.find(".math-formula__copy").trigger("click");
-    expect(wrapper.find(".math-formula__copy-text").text()).toBe("Copied!");
+    const btn = wrapper.find(".math-formula__copy");
+    expect(btn.attributes("data-copy-state")).toBe("idle");
+    await btn.trigger("click");
+    expect(btn.attributes("data-copy-state")).toBe("copied");
+    expect(btn.attributes("title")).toBe("Copied!");
+    expect(btn.text().trim()).toBe("");
+    expect(btn.find(".math-formula__copy-icon svg").exists()).toBe(true);
+  });
+
+  it("resets to 'idle' state after the cooldown", async () => {
+    mockClipboard(() => undefined);
+    const wrapper = mount(MathFormula, {
+      props: { latex: "x" },
+    });
+    const btn = wrapper.find(".math-formula__copy");
+    await btn.trigger("click");
+    expect(btn.attributes("data-copy-state")).toBe("copied");
     vi.advanceTimersByTime(2000);
     // Wait one microtick for Vue's reactive update.
     await wrapper.vm.$nextTick();
-    expect(wrapper.find(".math-formula__copy-text").text()).toBe("Copy");
+    expect(btn.attributes("data-copy-state")).toBe("idle");
+    expect(btn.attributes("title")).toBe("Copy LaTeX");
   });
 
-  it("shows 'Failed' label when clipboard write rejects", async () => {
+  it("shows 'error' icon state when clipboard write rejects", async () => {
     Object.defineProperty(globalThis.navigator, "clipboard", {
       configurable: true,
       value: {
@@ -262,10 +280,14 @@ describe("MathFormula — copy button", () => {
     const wrapper = mount(MathFormula, {
       props: { latex: "x" },
     });
-    await wrapper.find(".math-formula__copy").trigger("click");
+    const btn = wrapper.find(".math-formula__copy");
+    await btn.trigger("click");
     // Let the promise resolve.
     await wrapper.vm.$nextTick();
-    expect(wrapper.find(".math-formula__copy-text").text()).toBe("Failed");
+    expect(btn.attributes("data-copy-state")).toBe("error");
+    expect(btn.attributes("title")).toBe("Failed");
+    expect(btn.text().trim()).toBe("");
+    expect(btn.find(".math-formula__copy-icon svg").exists()).toBe(true);
   });
 
   it("emits an aria-describedby live status", async () => {

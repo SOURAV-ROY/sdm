@@ -703,7 +703,7 @@ An accessible copy button injected at build time into `js` / `ts` / `py` / `go` 
 | :---------- | :-------- | :----------- | :---------------------------------------------------------- |
 | `code`      | `string`  | _(Required)_ | Raw source injected from the fence by the markdown-it hook. |
 | `lang`      | `string`  | `""`         | Fence language, used only in the accessible label.          |
-| `showLabel` | `boolean` | `true`       | Show a text label next to the icon (icon-only on mobile).   |
+| `showLabel` | `boolean` | `false`      | Show a text label next to the icon (defaults to icon-only). |
 
 #### Example
 

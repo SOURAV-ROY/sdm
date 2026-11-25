@@ -22,10 +22,10 @@ const emit = defineEmits<{
 
 const zoomPct = computed(() => Math.round(props.zoomLevel * 100));
 
-const copyLabel = computed(() => {
-  if (props.copyState === "copied") return "✓ Copied";
-  if (props.copyState === "error") return "✕ Failed";
-  return "Copy";
+const copyTitle = computed(() => {
+  if (props.copyState === "copied") return "Copied!";
+  if (props.copyState === "error") return "Failed";
+  return "Copy diagram source";
 });
 
 const copyClass = computed(() => {
@@ -71,11 +71,59 @@ const copyClass = computed(() => {
       type="button"
       class="mermaid-toolbar__btn"
       :class="copyClass"
-      title="Copy diagram source"
+      :data-copy-state="copyState"
+      :title="copyTitle"
       aria-label="Copy diagram source code"
       @click="emit('copy')"
     >
-      {{ copyLabel }}
+      <svg
+        v-if="copyState === 'copied'"
+        class="mermaid-toolbar__icon"
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 8.5L6.5 12L13 4.5" />
+      </svg>
+      <svg
+        v-else-if="copyState === 'error'"
+        class="mermaid-toolbar__icon"
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 4L12 12" />
+        <path d="M12 4L4 12" />
+      </svg>
+      <svg
+        v-else
+        class="mermaid-toolbar__icon"
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="5" y="5" width="9" height="9" rx="1.5" />
+        <path
+          d="M11 3V2.5A1.5 1.5 0 0 0 9.5 1h-7A1.5 1.5 0 0 0 1 2.5v7A1.5 1.5 0 0 0 2.5 11H3"
+        />
+      </svg>
     </button>
 
     <button
