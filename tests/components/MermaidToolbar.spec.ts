@@ -56,23 +56,32 @@ describe("MermaidToolbar — rendering", () => {
 
 // ─── Copy button states ───────────────────────────────────────────────────────
 
-describe("MermaidToolbar — copy button label", () => {
-  it('shows "Copy" when copyState="idle"', () => {
+describe("MermaidToolbar — icon-only copy button states", () => {
+  it('renders an icon only (no visible text) when copyState="idle"', () => {
     const wrapper = mountToolbar({ copyState: "idle" });
     const copyBtn = wrapper.find('[aria-label="Copy diagram source code"]');
-    expect(copyBtn.text()).toContain("Copy");
+    expect(copyBtn.text().trim()).toBe("");
+    expect(copyBtn.find("svg.mermaid-toolbar__icon").exists()).toBe(true);
+    expect(copyBtn.attributes("data-copy-state")).toBe("idle");
+    expect(copyBtn.attributes("title")).toBe("Copy diagram source");
   });
 
-  it('shows "✓ Copied" when copyState="copied"', () => {
+  it('renders copied icon state (no visible text) when copyState="copied"', () => {
     const wrapper = mountToolbar({ copyState: "copied" });
     const copyBtn = wrapper.find('[aria-label="Copy diagram source code"]');
-    expect(copyBtn.text()).toContain("✓ Copied");
+    expect(copyBtn.text().trim()).toBe("");
+    expect(copyBtn.find("svg.mermaid-toolbar__icon").exists()).toBe(true);
+    expect(copyBtn.attributes("data-copy-state")).toBe("copied");
+    expect(copyBtn.attributes("title")).toBe("Copied!");
   });
 
-  it('shows "✕ Failed" when copyState="error"', () => {
+  it('renders error icon state (no visible text) when copyState="error"', () => {
     const wrapper = mountToolbar({ copyState: "error" });
     const copyBtn = wrapper.find('[aria-label="Copy diagram source code"]');
-    expect(copyBtn.text()).toContain("✕ Failed");
+    expect(copyBtn.text().trim()).toBe("");
+    expect(copyBtn.find("svg.mermaid-toolbar__icon").exists()).toBe(true);
+    expect(copyBtn.attributes("data-copy-state")).toBe("error");
+    expect(copyBtn.attributes("title")).toBe("Failed");
   });
 });
 

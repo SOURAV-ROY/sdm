@@ -398,11 +398,28 @@ defineExpose({
           </button>
           <button
             type="button"
-            class="sdm-playground__action-btn"
+            class="sdm-playground__action-btn sdm-playground__action-btn--icon"
             title="Copy code"
+            aria-label="Copy code"
             @click="copyCode"
           >
-            📋 Copy
+            <svg
+              class="sdm-playground__copy-icon"
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="5" width="9" height="9" rx="1.5" />
+              <path
+                d="M11 3V2.5A1.5 1.5 0 0 0 9.5 1h-7A1.5 1.5 0 0 0 1 2.5v7A1.5 1.5 0 0 0 2.5 11H3"
+              />
+            </svg>
           </button>
           <button
             type="button"
@@ -553,6 +570,9 @@ defineExpose({
 }
 
 .sdm-playground__action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 4px 10px;
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-2);
@@ -562,6 +582,15 @@ defineExpose({
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.sdm-playground__action-btn--icon {
+  padding: 5px 8px;
+}
+
+.sdm-playground__copy-icon {
+  display: block;
+  flex-shrink: 0;
 }
 
 .sdm-playground__action-btn:hover {
