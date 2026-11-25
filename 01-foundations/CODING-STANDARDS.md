@@ -32,7 +32,9 @@ related:
    - [1.8 Version Control & Code Review Workflow](#18-version-control-and-code-review)
 3. [Part 2: Language & Architecture Standards](#part-2-language-standards)
    - [2.1 JavaScript / TypeScript (Feature Modules & Async Hygiene)](#21-javascript-typescript)
-   - [2.2 Go, Java & SQL (Zero-Downtime Migrations)](#22-go-java-sql)
+   - [2.2 Go (Golang) Engineering Coding Standards](#22-go-standards)
+   - [2.3 Go vs. JavaScript / TypeScript — Side-by-Side Comparison](#23-go-vs-js-comparison)
+   - [2.4 Java & SQL (Zero-Downtime Migrations)](#24-java-and-sql)
 4. [Part 3: Tooling, Enforcement & Trade-Offs](#tooling--enforcement)
 5. [Part 4: Interactive Refactoring Playground & Governance](#interactive-playground)
 6. [Knowledge Check](#knowledge-check)
@@ -437,11 +439,298 @@ console.log("Dashboard loaded gracefully:", dash);
 
 ---
 
-### 2.2 Go, Java & SQL (Zero-Downtime Migrations) {#22-go-java-sql}
+### 2.2 Go (Golang) Engineering Coding Standards {#22-go-standards}
+
+Go favors **simplicity, explicit control flow, fast compilation, and safe concurrency**. Good Go code looks boring and uniform across every team.
+
+#### Formatting, Naming & Package Architecture
+
+- **`gofmt` / `goimports` Is Non-Negotiable:** Format automatically on save and fail CI on diffs. Zero brace or tab debates.
+- **Keep Package Names Short & Domain-Driven:** Use lowercase nouns (`billing`, `auth`, `orders`), never `utils`, `helpers`, or `common` dumping grounds.
+- **Hide Private Code Behind `internal/`:** The Go compiler enforces that packages under `internal/` cannot be imported by outside modules.
+- **Concise Scope-Based Naming:** Single/short names (`i`, `ctx`, `err`, `req`, `tx`) are idiomatic inside small functions; exported identifiers (`CreateOrder`, `ErrNotFound`) are clear, descriptive `PascalCase` without package stuttering (`billing.Invoice`, not `billing.BillingInvoice`).
+
+```mermaid
+flowchart LR
+    Main["cmd/api/main.go<br/>(Wire Dependencies & Start Server)"] --> Auth["internal/auth/<br/>handler.go, service.go, jwt.go"]
+    Main --> Billing["internal/billing/<br/>handler.go, service.go, store.go"]
+    Main --> DB["internal/platform/postgres/<br/>pool.go, user_repo.go"]
+    Billing -.->|"Consumer Interface"| DB
+```
+
+#### Use Case 1 — Errors as Values, Wrapping & Guard Clauses
+
+In Go, errors are normal return values—never throw exceptions or `panic()` for expected failures. Wrap errors with operational context using `%w` so callers can still inspect root causes via `errors.Is()` / `errors.As()`, and return early to avoid deep nesting.
+
+```go
+package billing
+
+import (
+    "errors"
+    "fmt"
+)
+
+var (
+    ErrUserNotFound = errors.New("user not found")
+    ErrInvalidID    = errors.New("invalid user id")
+)
+
+type User struct {
+    ID    string
+    Email string
+}
+
+func FindActiveUser(id string, lookup func(string) (*User, error)) (*User, error) {
+    // Guard clause fails fast without nesting
+    if id == "" {
+        return nil, ErrInvalidID
+    }
+
+    user, err := lookup(id)
+    if err != nil {
+        // Wrap with %w to preserve sentinel error identity for errors.Is()
+        return nil, fmt.Errorf("billing.FindActiveUser(%s): %w", id, err)
+    }
+    return user, nil
+}
+```
+
+#### Use Case 2 — Consumer-Defined Interfaces & Constructor DI
+
+In Java/C#, producers often write massive interfaces up front. In idiomatic Go, **the consumer package defines a tiny 1–3 method interface** containing only what it actually needs. Concrete structs satisfy it implicitly—making unit testing effortless with lightweight fakes.
+
+```go
+package billing
+
+import "context"
+
+// Defined by the CONSUMER (billing), not the Postgres package
+type UserReader interface {
+    GetEmail(ctx context.Context, userID string) (string, error)
+}
+
+type InvoiceService struct {
+    users UserReader
+}
+
+func NewInvoiceService(users UserReader) *InvoiceService {
+    return &InvoiceService{users: users}
+}
+
+func (s *InvoiceService) SendReceipt(ctx context.Context, userID string) (string, error) {
+    email, err := s.users.GetEmail(ctx, userID)
+    if err != nil {
+        return "", err
+    }
+    return "sent to " + email, nil
+}
+```
+
+#### Use Case 3 — Safe Concurrency, `context.Context` & Leak Prevention
+
+Every I/O function in Go **must accept `ctx context.Context` as its first argument** (`func Get(ctx context.Context, id string)`). Never spawn unbounded `go func()` calls on user requests without a worker cap or cancellation path—leaked goroutines silently cause OOM crashes.
+
+```mermaid
+sequenceDiagram
+    participant Handler as HTTP Handler (ctx: 2s timeout)
+    participant G1 as Goroutine 1 (Fetch User)
+    participant G2 as Goroutine 2 (Fetch Orders)
+
+    Handler->>G1: Start with ctx
+    Handler->>G2: Start with ctx
+    G1-->>Handler: User loaded (40ms)
+    Note over Handler,G2: If G2 stalls past 2s, ctx.Done() closes!
+    G2-->>Handler: Aborts cleanly on <-ctx.Done() (no goroutine leak)
+```
+
+```go
+package dashboard
+
+import (
+    "context"
+    "fmt"
+    "sync"
+    "time"
+)
+
+type Summary struct {
+    User   string
+    Orders int
+}
+
+func LoadSummary(ctx context.Context, userID string) (Summary, error) {
+    ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+    defer cancel() // Always release timer resources
+
+    var (
+        wg       sync.WaitGroup
+        user     string
+        orders   int
+        userErr  error
+        orderErr error
+    )
+
+    wg.Add(2)
+    go func() {
+        defer wg.Done()
+        user, userErr = fetchUser(ctx, userID)
+    }()
+    go func() {
+        defer wg.Done()
+        orders, orderErr = fetchOrderCount(ctx, userID)
+    }()
+
+    wg.Wait()
+    if userErr != nil {
+        return Summary{}, fmt.Errorf("load user: %w", userErr)
+    }
+    if orderErr != nil {
+        return Summary{}, fmt.Errorf("load orders: %w", orderErr)
+    }
+    return Summary{User: user, Orders: orders}, nil
+}
+
+func fetchUser(ctx context.Context, id string) (string, error) {
+    select {
+    case <-time.After(20 * time.Millisecond):
+        return "Ada (" + id + ")", nil
+    case <-ctx.Done():
+        return "", ctx.Err()
+    }
+}
+
+func fetchOrderCount(ctx context.Context, id string) (int, error) {
+    select {
+    case <-time.After(30 * time.Millisecond):
+        return 4, nil
+    case <-ctx.Done():
+        return 0, ctx.Err()
+    }
+}
+```
+
+#### Use Case 4 — Go Security, SQL & Resource Hygiene
+
+- **Always Close Resources Immediately After Error Check:** Call `defer resp.Body.Close()` right after confirming `err == nil`, and never put `defer` inside a loop (it delays closing until the entire function exits).
+- **Always Use `QueryContext` with Parameterized `$1` Bindings:** Prevents SQL injection _and_ cancels long queries automatically when clients disconnect.
+- **Check `rows.Err()` & Preallocate Slices:** Check `rows.Err()` after iterating SQL rows, and size slices upfront (`make([]User, 0, len(ids))`) on hot paths to cut GC pressure.
+- **Run Race Detector in CI:** Always gate merges with `go test -race ./...`.
+
+---
+
+### 2.3 Go vs. JavaScript / TypeScript — Side-by-Side Comparison {#23-go-vs-js-comparison}
+
+Software engineers frequently work across **Node.js / TypeScript** and **Go** in modern microservice architectures. Understanding how their execution models, error handling, and concurrency primitives differ lets you write idiomatic code in both—and pick the right tool in system design interviews.
+
+#### Runtime & Concurrency Architecture
+
+```mermaid
+flowchart LR
+    subgraph JS["Node.js / JavaScript (Single-Threaded Event Loop)"]
+        EL["Single JS Thread<br/>(Event Loop + Microtasks)"] -->|"Offloads I/O"| Libuv["libuv Thread Pool<br/>(FS, DNS, Crypto)"]
+        EL -.->|"CPU loop blocks ALL requests"| Block["⚠ Event Loop Starvation"]
+    end
+
+    subgraph Go["Go Runtime (M:N Goroutine Scheduler)"]
+        G1["Goroutine 1 (2 KB)"] --> Sched["Go M:N Scheduler"]
+        G2["Goroutine 2 (2 KB)"] --> Sched
+        G3["Goroutine 10k (2 KB)"] --> Sched
+        Sched --> C1["CPU Core 1 / OS Thread"]
+        Sched --> C2["CPU Core 2 / OS Thread"]
+    end
+```
+
+#### Comprehensive Dimension Comparison
+
+| Dimension                   | JavaScript / TypeScript (Node.js)                                                                       | Go (Golang)                                                                                           |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------- |
+| **Execution & Concurrency** | Single-threaded Event Loop + `async`/`await` + `Promise.all`; CPU work requires Worker Threads.         | Lightweight 2 KB Goroutines scheduled across all CPU cores (`M:N`) + Channels + `sync`.               |
+| **Error Handling**          | `throw` / `try-catch` exceptions and rejected Promises; easy to miss uncaught throws without TS checks. | Explicit `(value, error)` return tuples; forces callers to inspect errors immediately; `%w` wrapping. |
+| **Cancellation & Timeouts** | `AbortController` / `AbortSignal` (opt-in across APIs).                                                 | `context.Context` passed as first parameter across HTTP, DB, and RPC boundaries.                      |
+| **Types & Interfaces**      | Structural TS interfaces (compile-time only, erased at runtime) + dynamic JS duck typing.               | Strict static compilation; implicit structural `interface` (1–3 methods, consumer-defined).           |
+| **Nullability**             | Dual absence (`null` and `undefined`); requires TS `strictNullChecks`.                                  | Zero-values (`""`, `0`, `false`) + explicit pointer `nil` checks.                                     |
+| **Visibility & Modules**    | ES Module `export` / `import`; feature folders (`billing/`).                                            | Capitalization (`PublicFunc` vs `privateFunc`) + compiler-enforced `internal/` packages.              |
+| **Build & Deployment**      | Requires Node.js runtime + `node_modules` container (~150–400 MB image).                                | Compiles to a single static binary (~10–25 MB scratch/distroless container, instant cold start).      |
+| **Best System Design Fit**  | BFF / API Gateways, SSR web apps, rapid product APIs, JSON/I/O orchestration.                           | High-QPS proxies, stream/queue workers, rate limiters, telemetry agents, CPU+network services.        |
+
+#### Same Production Problem: Concurrent Fetch with Timeout (JS vs. Go)
+
+Notice how both languages implement the exact same requirement—**fetch user + orders in parallel with a 2-second timeout**—using their native idioms:
+
+```javascript
+// JavaScript (Node 20+): Promise.all + AbortSignal.timeout + try/catch
+async function loadDashboardJS(userId, apiBaseUrl) {
+  const signal = AbortSignal.timeout(2000);
+  try {
+    const [userRes, ordersRes] = await Promise.all([
+      fetch(`${apiBaseUrl}/users/${userId}`, { signal }),
+      fetch(`${apiBaseUrl}/orders?userId=${userId}`, { signal }),
+    ]);
+    if (!userRes.ok || !ordersRes.ok) {
+      throw new Error(`Upstream failed: ${userRes.status}/${ordersRes.status}`);
+    }
+    return { user: await userRes.json(), orders: await ordersRes.json() };
+  } catch (err) {
+    throw new Error(`loadDashboardJS(${userId}) failed`, { cause: err });
+  }
+}
+```
+
+```go
+// Go: context.WithTimeout + goroutines + explicit error values
+func LoadDashboardGo(ctx context.Context, client *http.Client, baseURL, userID string) (map[string]any, error) {
+    ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+    defer cancel()
+
+    var wg sync.WaitGroup
+    var userStatus, orderStatus int
+    var userErr, orderErr error
+
+    wg.Add(2)
+    go func() { defer wg.Done(); userStatus, userErr = getStatus(ctx, client, baseURL+"/users/"+userID) }()
+    go func() { defer wg.Done(); orderStatus, orderErr = getStatus(ctx, client, baseURL+"/orders?userId="+userID) }()
+    wg.Wait()
+
+    if userErr != nil || orderErr != nil || userStatus >= 400 || orderStatus >= 400 {
+        return nil, fmt.Errorf("LoadDashboardGo(%s): status=%d/%d (uErr=%v, oErr=%v)", userID, userStatus, orderStatus, userErr, orderErr)
+    }
+    return map[string]any{"userStatus": userStatus, "orderStatus": orderStatus}, nil
+}
+```
+
+<TradeOffTable
+  left-title="Choose JavaScript / TypeScript"
+  left-tagline="Velocity, Web Integration & I/O Glue"
+  right-title="Choose Go (Golang)"
+  right-tagline="Throughput, Predictable Latency & Infra"
+  :rows="[
+    {
+      label: 'CPU-Bound & High-Concurrency Workloads',
+      left: 'Single event loop stalls under heavy parsing, crypto, or image/compression math unless offloaded.',
+      right: 'Goroutines scale across all CPU cores natively with tiny 2 KB stacks and predictable tail latency.',
+      why: 'For proxies, message brokers, and high-QPS API gateways (50k+ RPS/node), Go avoids event-loop starvation and heavy memory overhead.'
+    },
+    {
+      label: 'Full-Stack Velocity & Shared Types',
+      left: 'Share Zod schemas and TypeScript types directly between React/Vue frontends and Node/BFF backends.',
+      right: 'Requires separate schema generation (OpenAPI / Protobuf) to share contracts with browser UIs.',
+      why: 'Product teams iterating quickly on web dashboards and BFF layers benefit enormously from one unified TS type graph.'
+    },
+    {
+      label: 'Error & Cancellation Discipline',
+      left: 'Unhandled promise rejections and forgotten AbortSignals can leak work silently.',
+      right: 'Explicit (val, err) tuples and pervasive ctx context.Context force reliability checks at every hop.',
+      why: 'Go makes failure paths visible in code review without digging into nested try/catch boundaries.'
+    }
+  ]"
+/>
+
+---
+
+### 2.4 Java & SQL (Zero-Downtime Migrations) {#24-java-and-sql}
 
 | Language | Idiomatic Core Rules                                                                                                                                                                                                        |
 | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Go**   | Mandatory `gofmt`/`goimports`; errors are values wrapped with context (`fmt.Errorf("load user: %w", err)`); small consumer-defined interfaces (1–3 methods); `internal/` for private packages; no `utils/` package.         |
 | **Java** | Google Java Style (`Spotless`/`Checkstyle`); `final` fields & immutable collections; `Optional<T>` instead of `null` returns; constructor Dependency Injection over static singletons; domain packages (`com.org.billing`). |
 | **SQL**  | Uppercase keywords (`SELECT`, `FROM`, `WHERE`), lowercase `snake_case` tables/columns; **never `SELECT *`** in app code; parameterized queries always; explicit indexes for `WHERE`/`JOIN`/`ORDER BY` columns.              |
 
@@ -631,6 +920,30 @@ See coding standards applied together in one working pipeline: **guard clauses**
       ],
       answer: 1,
       explanation: 'Dependency injection (clocks, fake stores) and isolated state per test prevent flaky timing failures and cross-test interference.'
+    },
+    {
+      id: 'cs-6',
+      question: 'In idiomatic Go, where should small interfaces (like UserReader) be defined, and how should errors be propagated?',
+      options: [
+        'Define large 20-method interfaces in the producer package and panic() on DB errors',
+        'Define tiny 1-3 method interfaces in the consumer package and return wrapped errors using fmt.Errorf with %w',
+        'Use reflection instead of interfaces and ignore error values with _',
+        'Put all interfaces in a global utils package'
+      ],
+      answer: 1,
+      explanation: 'Go consumers declare minimal interfaces matching only the methods they call, and return contextual errors wrapped with %w so callers can check sentinel errors with errors.Is().'
+    },
+    {
+      id: 'cs-7',
+      question: 'How does Go concurrency differ from Node.js / JavaScript when handling both I/O and CPU-heavy work?',
+      options: [
+        'Node.js executes JS on a single-threaded event loop (CPU loops block all requests), while Go multiplexes 2 KB goroutines across multiple OS threads and CPU cores',
+        'Go runs everything sequentially on one OS thread while Node.js runs every request on a separate OS thread',
+        'JavaScript uses context.Context as the first parameter of every function',
+        'Go cannot run concurrent network requests'
+      ],
+      answer: 0,
+      explanation: 'Go schedules lightweight goroutines (M:N) across all available CPU cores natively, whereas Node.js uses a single-threaded event loop that stalls on heavy synchronous CPU computation.'
     }
   ]"
 />
