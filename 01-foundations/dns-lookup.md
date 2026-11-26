@@ -367,81 +367,48 @@ In Node.js, the built-in `node:dns/promises` module gives you **two fundamentall
 | `dns.resolve4("example.com")` | Sends a **direct network DNS packet** (async I/O)    | ❌ No                | ✅ Yes (`{ ttl: true }`) |
 
 ```javascript
-// dns-demo.mjs — Inspecting DNS records in Node.js (ESM)
+// dns-demo.mjs — OS lookup vs direct DNS queries in Node.js (ESM)
 import dns from "node:dns/promises";
 
 async function inspectDomain(domain) {
-  console.log(`\n🔍 Inspecting DNS for: ${domain}`);
+  const osResult = await dns.lookup(domain);
+  console.log(
+    `💻 OS dns.lookup() -> ${osResult.address} (IPv${osResult.family})`
+  );
 
-  try {
-    // 1. Standard OS lookup (same path used by fetch / http.request)
-    const osResult = await dns.lookup(domain);
-    console.log(
-      `💻 OS dns.lookup() -> ${osResult.address} (IPv${osResult.family})`
-    );
+  const aRecords = await dns.resolve4(domain, { ttl: true });
+  console.log("📡 A Records (IPv4 + TTL):", aRecords);
 
-    // 2. Direct DNS A records with TTL metadata
-    const aRecords = await dns.resolve4(domain, { ttl: true });
-    console.log("📡 A Records (IPv4 + TTL):", aRecords);
-
-    // 3. Direct DNS MX records (mail servers) — optional if domain has mail
-    const mxRecords = await dns.resolveMx(domain).catch(() => []);
-    if (mxRecords.length > 0) {
-      console.log("📧 MX Records:", mxRecords);
-    }
-
-    // 4. Direct DNS TXT records (domain verification / SPF)
-    const txtRecords = await dns.resolveTxt(domain).catch(() => []);
-    if (txtRecords.length > 0) {
-      console.log("📝 TXT Records:", txtRecords.slice(0, 2));
-    }
-  } catch (error) {
-    console.error(`❌ DNS lookup failed for ${domain}: ${error.code}`);
-  }
+  const mxRecords = await dns.resolveMx(domain).catch(() => []);
+  if (mxRecords.length) console.log("📧 MX Records:", mxRecords);
 }
 
 await inspectDomain("example.com");
 ```
 
 > [!IMPORTANT]
-> **Node.js Performance Tip:** Because `dns.lookup()` runs synchronously inside C++ on Node's `libuv` threadpool (default size: `4` threads), thousands of concurrent `dns.lookup()` calls can stall file I/O and crypto work! High-throughput crawlers and proxies either cache DNS results or use `dns.resolve4()` with an in-memory TTL cache.
+> **Node.js Performance Tip:** `dns.lookup()` runs on Node's `libuv` threadpool (default: `4` threads), so heavy concurrency can stall file/crypto work. High-throughput services use `dns.resolve4()` with an async TTL cache.
 
 ---
 
 ### 6.3 Modern Web & Edge Apps: DNS-over-HTTPS (DoH) with `fetch()`
 
-Browsers do not expose raw UDP port `53` sockets to frontend JavaScript, **but** you can query live DNS records directly from any browser or edge worker using standard **DNS-over-HTTPS (DoH)** JSON APIs (supported by Cloudflare `1.1.1.1` and Google `8.8.8.8`):
+Browsers lack raw UDP port `53` sockets, so web/edge JS can query DNS over HTTPS (**DoH**):
 
 ```javascript
-// doh-lookup.js — Query live DNS records via DNS-over-HTTPS (works in browser & Node 18+)
+// doh-lookup.js — Live DNS-over-HTTPS query (browser & Node 18+)
 async function queryDoH(domain, recordType = "A") {
   const url = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${encodeURIComponent(recordType)}`;
+  const res = await fetch(url, { headers: { Accept: "application/dns-json" } });
+  if (!res.ok) throw new Error(`DoH failed: ${res.status}`);
 
-  const response = await fetch(url, {
-    headers: { Accept: "application/dns-json" },
-  });
-
-  if (!response.ok) {
-    throw new Error(`DoH request failed with status ${response.status}`);
-  }
-
-  const data = await response.json();
-
-  // Status 0 = NOERROR, Status 3 = NXDOMAIN (domain not found)
-  if (data.Status !== 0 || !data.Answer) {
-    return [];
-  }
-
-  return data.Answer.map((entry) => ({
-    name: entry.name,
-    ttlSeconds: entry.TTL,
-    value: entry.data,
+  const data = await res.json();
+  return (data.Answer || []).map((r) => ({
+    name: r.name,
+    ttl: r.TTL,
+    value: r.data,
   }));
 }
-
-// Example usage:
-const records = await queryDoH("example.com", "A");
-console.log("Live DoH Answer:", records);
 ```
 
 ---
