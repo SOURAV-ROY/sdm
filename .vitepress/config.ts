@@ -21,6 +21,7 @@ import {
   MERMAID_RESOLVE_ALIASES,
   createMermaidVirtualConfigPlugin,
 } from "../scripts/mermaid-vite-plugin.mjs";
+import { renderSearchableHtml } from "../scripts/search-render.mjs";
 
 // Task 4.1.3 — generated modern image variants live alongside their PNGs in
 // public/. Only wrap a Markdown image when its AVIF variant actually exists.
@@ -224,6 +225,9 @@ export default defineConfig({
     search: {
       provider: "local",
       options: {
+        // Strip hidden diagram a11y text, MathJax SVGs, and HTML entities so
+        // the serialized index stays well under Rollup's 2000 kB chunk limit.
+        _render: renderSearchableHtml,
         // Task 3.1.6 — synonym-aware local search. Both hooks are applied by
         // MiniSearch at index time AND query time, so a query for "consistent
         // hashing" expands to "consistent hash" / "consistent hash ring".
