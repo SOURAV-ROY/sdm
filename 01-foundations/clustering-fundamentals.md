@@ -31,7 +31,7 @@ That is **Scaling Through Unity**.
 - [4. Inside a Cluster: How Nodes Stay United](#4-inside-a-cluster-how-nodes-stay-united)
 - [5. Hands-On Code Examples & Live Simulator](#5-hands-on-code-examples--live-simulator)
 - [6. Common Beginner Pitfalls](#6-common-beginner-pitfalls)
-- [7. Summary & Knowledge Check](#7-summary--knowledge-check)
+- [7. Knowledge Check & Next Steps](#7-knowledge-check--next-steps)
 
 ---
 
@@ -581,80 +581,24 @@ app.listen(3000);
 
 ---
 
-### 5.4 Multi-Machine Cluster Preview (Docker Compose + Nginx)
-
-To run multiple separate containers (or servers) united behind one reverse proxy Load Balancer, define your cluster declaratively:
-
-```yaml
-# compose.yaml — 3 stateless app nodes + Nginx LB + shared Redis
-services:
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-    volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on:
-      - app
-
-  app:
-    build: .
-    deploy:
-      replicas: 3 # Launch 3 clustered instances automatically
-    environment:
-      REDIS_URL: redis://redis:6379
-
-  redis:
-    image: redis:7-alpine
-```
-
-```nginx
-# nginx.conf — Distributes traffic across all 'app' cluster replicas
-upstream app_cluster {
-    # Docker's internal DNS resolves 'app' to all 3 container IPs
-    server app:3000 max_fails=3 fail_timeout=10s;
-}
-
-server {
-    listen 80;
-
-    location / {
-        proxy_pass http://app_cluster;
-        proxy_next_upstream error timeout http_502 http_503;
-    }
-}
-```
-
-With `proxy_next_upstream`, if one node fails mid-request, Nginx seamlessly retries the request on a healthy sibling — your user never even sees an error!
+> 💡 **Multi-Machine Topologies:** Ready to deploy across multiple servers or containers? See the full **Docker Compose + HAProxy** and **Kubernetes Deployment** examples in [Clustering Fundamentals: Deep Dive](./clustering-fundamentals-deep-dive.md).
 
 ---
 
 ## 6. Common Beginner Pitfalls
 
-Even after adding a Load Balancer and multiple servers, four classic mistakes can still break your cluster:
+Even after adding a Load Balancer and multiple servers, four classic mistakes can break your cluster:
 
-| Pitfall                                    | What Goes Wrong                                                               | How to Fix It                                                              |
+| Pitfall                                    | What Goes Wrong                                                               | Fix                                                                        |
 | :----------------------------------------- | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
-| **1. Storing sessions or uploads in RAM**  | Users get randomly logged out or lose uploaded files on the next request.     | Keep nodes **stateless**; use **Redis** for sessions and **S3** for files. |
-| **2. Even node counts in leader clusters** | A 2-node or 4-node database cluster cannot break ties during a network split. | Always run an **odd number** of voting nodes (**3**, **5**, or **7**).     |
-| **3. Shallow `"TCP open"` health checks**  | A deadlocked server keeps port 80 open while hanging every API call.          | Check real readiness on `/healthz` (DB ping + event-loop responsiveness).  |
-| **4. Single Load Balancer (New SPOF)**     | Your 10 app servers survive crashes, but the lone Load Balancer goes down.    | Run **paired Load Balancers** (Active-Passive VIP or cloud managed ALB).   |
+| **1. Sessions or uploads in RAM**          | Users get logged out or lose files on the next request.                       | Keep nodes **stateless**; store sessions in **Redis** and files in **S3**. |
+| **2. Even node counts in leader clusters** | A 2-node or 4-node cluster cannot break ties during a network split.          | Use an **odd number** of voting nodes (**3**, **5**, or **7**).            |
+| **3. Shallow `"TCP open"` health checks**  | A deadlocked server keeps port 80 open while hanging every API call.          | Check real readiness on `/healthz` (DB ping + event loop).                 |
+| **4. Single Load Balancer (New SPOF)**     | App servers survive crashes, but a lone Load Balancer takes the site offline. | Run **paired Load Balancers** (Active-Passive VIP or managed ALB).         |
 
 ---
 
-## 7. Summary & Knowledge Check
-
-### Single Server vs. Clustered Architecture
-
-| Feature              | Single Server                  | Clustered System                                |
-| :------------------- | :----------------------------- | :---------------------------------------------- |
-| **Scaling Strategy** | Vertical (bigger hardware)     | Horizontal (add more nodes)                     |
-| **Fault Tolerance**  | Zero (Single Point of Failure) | High (redundant peers absorb crashes)           |
-| **Maintenance**      | Downtime on every reboot       | Rolling updates with zero user downtime         |
-| **State Management** | Easy (local RAM/disk works)    | Must externalize (Redis/DB) or replicate (Raft) |
-| **Cost Profile**     | Fixed / expensive high tiers   | Pay-as-you-grow with commodity hardware         |
-
-### Test Your Understanding
+## 7. Knowledge Check & Next Steps
 
 <Quiz
   quiz-id="01-foundations-clustering"
