@@ -4,10 +4,8 @@ import "./custom.css";
 import HomeContent from "./HomeContent.vue";
 import HeroArchitecture from "./HeroArchitecture.vue";
 import SystemDesignParticles from "./SystemDesignParticles.vue";
-import Roadmap from "./Roadmap.vue";
 import OfflineReady from "./components/OfflineReady.vue";
 import ConceptCard from "./components/ConceptCard.vue";
-import EstimationCalculator from "./components/EstimationCalculator.vue";
 import ProgressTracker from "./components/ProgressTracker.vue";
 import TimelineStep from "./components/TimelineStep.vue";
 import RelatedConcepts from "./components/RelatedConcepts.vue";
@@ -17,11 +15,9 @@ import MermaidToolbar from "./components/MermaidToolbar.vue";
 import TradeOffTable from "./components/TradeOffTable.vue";
 import MathFormula from "./components/MathFormula.vue";
 import Quiz from "./components/Quiz.vue";
-import CodePlayground from "./components/CodePlayground.vue";
 import ReadingProgressBar from "./components/ReadingProgressBar.vue";
 import ReadingTime from "./components/ReadingTime.vue";
 import PageCompletion from "./components/PageCompletion.vue";
-import Flashcards from "./components/Flashcards.vue";
 import DifficultyFilter from "./components/DifficultyFilter.vue";
 import SearchSynonyms from "./components/SearchSynonyms.vue";
 import CodeCopyButton from "./components/CodeCopyButton.vue";
@@ -30,9 +26,6 @@ import ShortcutsHelp from "./components/ShortcutsHelp.vue";
 import XPBadge from "./components/XPBadge.vue";
 import StreakBadge from "./components/StreakBadge.vue";
 import AchievementBadge from "./components/AchievementBadge.vue";
-import ProfilePage from "./components/ProfilePage.vue";
-import ContributionHeatmap from "./components/ContributionHeatmap.vue";
-import LeaderboardPanel from "./components/LeaderboardPanel.vue";
 import { createLazyComponent } from "./composables/useLazyOnVisible";
 import {
   initHeadingFadeIn,
@@ -49,7 +42,30 @@ import {
   armMermaidLoader,
   createLazyMermaid,
 } from "./composables/useMermaidLazy";
-import { h, type Component } from "vue";
+import { defineAsyncComponent, h, type Component } from "vue";
+
+// Code-split heavy route-specific and interactive components so pages that
+// do not use them (such as `/`) do not download `ts-fsrs`, `Roadmap`, or
+// `ProfilePage` inside the shared `theme` chunk.
+const Roadmap = defineAsyncComponent(() => import("./Roadmap.vue"));
+const EstimationCalculator = defineAsyncComponent(
+  () => import("./components/EstimationCalculator.vue")
+);
+const Flashcards = defineAsyncComponent(
+  () => import("./components/Flashcards.vue")
+);
+const CodePlayground = defineAsyncComponent(
+  () => import("./components/CodePlayground.vue")
+);
+const ProfilePage = defineAsyncComponent(
+  () => import("./components/ProfilePage.vue")
+);
+const ContributionHeatmap = defineAsyncComponent(
+  () => import("./components/ContributionHeatmap.vue")
+);
+const LeaderboardPanel = defineAsyncComponent(
+  () => import("./components/LeaderboardPanel.vue")
+);
 
 export default {
   extends: DefaultTheme,

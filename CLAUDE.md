@@ -1,3 +1,8 @@
+---
+# Internal developer/agent guide — keep out of the reader-facing search index.
+search: false
+---
+
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
