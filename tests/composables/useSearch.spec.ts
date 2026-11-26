@@ -18,6 +18,7 @@
 import { describe, expect, it } from "vitest";
 import { ref } from "vue";
 import {
+  SEARCH_STOPWORDS,
   SEARCH_SYNONYM_GROUPS,
   SEARCH_SYNONYM_LOOKUP,
   buildHighlightRegex,
@@ -25,6 +26,7 @@ import {
   escapeRegExp,
   expandSearchTerm,
   highlightSearchTerms,
+  isNoiseSearchToken,
   normalizeSearchPhrase,
   processSearchTerm,
   splitHighlightSegments,
@@ -257,6 +259,23 @@ describe("generated config-safe functions", () => {
     expect(restoredTokenize("consistent hash ring")).toContain(
       "consistent hash ring"
     );
+    expect(restoredProcess("the")).toEqual([]);
+    expect(restoredProcess("404")).toEqual(["404"]);
+  });
+
+  it("drops stopwords, 1-char tokens and 1-2 digit numbers while keeping technical tokens", () => {
+    expect(SEARCH_STOPWORDS.has("the")).toBe(true);
+    expect(SEARCH_STOPWORDS.has("go")).toBe(false);
+
+    for (const noise of ["a", "x", "1", "42", "the", "and", "for", "with"]) {
+      expect(isNoiseSearchToken(noise)).toBe(true);
+      expect(processSearchTerm(noise)).toEqual([]);
+    }
+
+    for (const signal of ["go", "lb", "l4", "s3", "10x", "404", "redis"]) {
+      expect(isNoiseSearchToken(signal)).toBe(false);
+      expect(processSearchTerm(signal).length).toBeGreaterThan(0);
+    }
   });
 });
 

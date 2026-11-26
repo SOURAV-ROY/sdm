@@ -36,6 +36,7 @@ describe("build warning — unused ts-fsrs State import", () => {
 });
 
 const META_DOCS = [
+  "CLAUDE.md",
   "README.md",
   "OPTIMIZATION-TASKS.md",
   "optimization-guide.md",

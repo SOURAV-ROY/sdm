@@ -128,6 +128,94 @@ export function buildSynonymLookup(
 /** Shared lookup used by the pure helpers below. */
 export const SEARCH_SYNONYM_LOOKUP = buildSynonymLookup();
 
+/**
+ * High-frequency English filler words omitted by `processSearchTerm` to keep
+ * the serialized MiniSearch index compact and search results focused.
+ */
+export const SEARCH_STOPWORDS: ReadonlySet<string> = new Set([
+  "a",
+  "an",
+  "and",
+  "any",
+  "are",
+  "as",
+  "at",
+  "be",
+  "been",
+  "being",
+  "but",
+  "by",
+  "can",
+  "could",
+  "do",
+  "each",
+  "for",
+  "from",
+  "had",
+  "has",
+  "have",
+  "how",
+  "if",
+  "in",
+  "into",
+  "is",
+  "it",
+  "its",
+  "may",
+  "might",
+  "more",
+  "must",
+  "no",
+  "not",
+  "of",
+  "on",
+  "only",
+  "or",
+  "our",
+  "out",
+  "per",
+  "should",
+  "so",
+  "some",
+  "such",
+  "than",
+  "that",
+  "the",
+  "their",
+  "them",
+  "then",
+  "there",
+  "these",
+  "they",
+  "this",
+  "those",
+  "to",
+  "via",
+  "was",
+  "we",
+  "were",
+  "what",
+  "when",
+  "which",
+  "who",
+  "why",
+  "will",
+  "with",
+  "would",
+  "you",
+  "your",
+]);
+
+/**
+ * Return true for single-character tokens, 1-2 digit list numbers, and common
+ * English stopwords that inflate the inverted index without helping queries.
+ */
+export function isNoiseSearchToken(token: string): boolean {
+  if (!token || token.length <= 1) return true;
+  if (/^\d{1,2}$/.test(token)) return true;
+  return SEARCH_STOPWORDS.has(token);
+}
+
 /** Expand one (already tokenized) term into every synonym in its group. */
 export function expandSearchTerm(term: string): string[] {
   const normalized = normalizeSearchPhrase(term);
@@ -256,8 +344,10 @@ export function splitHighlightSegments(
 // ─────────────────────────────────────────────────────────────────────────────
 
 function buildProcessTermSource(dictionary: readonly SynonymGroup[]): string {
+  const stopwords = [...SEARCH_STOPWORDS];
   return String.raw`return function sdmProcessSearchTerm(term) {
   const DICT = ${JSON.stringify(dictionary)};
+  const STOPWORDS = new Set(${JSON.stringify(stopwords)});
   const norm = (v) => String(v ?? '').toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
   const lookup = new Map();
   for (const g of DICT) {
@@ -265,7 +355,7 @@ function buildProcessTermSource(dictionary: readonly SynonymGroup[]): string {
     for (const v of variants) lookup.set(v, variants);
   }
   const t = norm(term);
-  if (!t) return [];
+  if (!t || t.length <= 1 || /^\d{1,2}$/.test(t) || STOPWORDS.has(t)) return [];
   const found = lookup.get(t);
   return found ? found.slice() : [t];
 };`;
