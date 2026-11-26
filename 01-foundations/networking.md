@@ -1,227 +1,304 @@
 ---
 title: Networking
 related:
-  - foundations/authentication-authorization
-  - foundations/clustering-fundamentals-deep-dive
+  - foundations/protocols-communication
+  - foundations/dns-lookup
+  - foundations/what-happens-when-you-type-google
+  - foundations/load-balancing-algorithms
   - foundations/clustering-fundamentals
-  - foundations/CODING-STANDARDS
-  - foundations/design-patterns
 ---
 
 # 🌐 Networking in System Design
 
 <DifficultyBadge level="beginner" />
 
-Understanding networking is the backbone of distributed systems. Let's break down the core protocols, how services communicate, and see a practical architecture example.
+> **The core idea in one sentence:** **Networking** is how separate computers find each other (`IP` & `DNS`), agree on reliable or ultra-fast delivery (`TCP` vs. `UDP`), encrypt data (`TLS`), and speak structured application languages (`HTTP`, `WebSockets`, `gRPC`).
 
-## 1. The Core Transport Protocols
+Think of sending information across the internet like delivering mail across a city:
 
-At the fundamental level, when systems talk over a network, they generally use one of two transport protocols.
+- **IP Address** is the street address (`142.250.190.46`).
+- **TCP** is certified mail with delivery receipts (`SYN → SYN-ACK → ACK`) — slower, zero missing pages.
+- **UDP** is throwing postcards over a fence at top speed — no receipts, zero waiting.
+- **TLS (HTTPS)** seals the envelope so nobody reading the wire can inspect or tamper with it.
+- **HTTP / WebSockets / gRPC** are the languages written inside the letter.
 
-### TCP vs UDP
+---
 
-| Feature         | TCP (Transmission Control Protocol)              | UDP (User Datagram Protocol)         |
-| --------------- | ------------------------------------------------ | ------------------------------------ |
-| **Reliability** | High (Guarantees delivery, retries lost packets) | Low (Fire and forget, drops packets) |
-| **Connection**  | Connection-oriented (Performs a handshake)       | Connectionless                       |
-| **Speed**       | Slower (Overhead from reliability checks)        | Very Fast                            |
-| **Use Cases**   | Web/HTTP, Databases, Emails, File Transfer       | Video Streaming, Gaming, VoIP        |
+## 1. The 4 Networking Layers That Matter
+
+<div class="concept-grid">
+
+<ConceptCard title="1. IP & Subnets (Network)" icon="🧭" difficulty="beginner" :tags="['ip', 'vpc']">
+Routes packets across the internet. Public subnets face users; private subnets hide databases and internal APIs.
+</ConceptCard>
+
+<ConceptCard title="2. TCP & UDP (Transport)" icon="🚚" difficulty="beginner" :tags="['tcp', 'udp']">
+<strong>TCP</strong> guarantees ordered delivery; <strong>UDP</strong> trades reliability for raw speed in streaming, gaming, and DNS.
+</ConceptCard>
+
+<ConceptCard title="3. TLS / HTTPS (Security)" icon="🔒" difficulty="beginner" :tags="['encryption', 'certs']">
+Encrypts traffic in transit and verifies server identity using public-key certificates before sending sensitive data.
+</ConceptCard>
+
+<ConceptCard title="4. HTTP, WS & gRPC (App)" icon="💬" difficulty="beginner" :tags="['rest', 'grpc']">
+Defines request/response formats: <strong>REST/GraphQL</strong> for web/mobile APIs, <strong>WebSockets</strong> for chat, <strong>gRPC</strong> for fast internal calls.
+</ConceptCard>
+
+</div>
+
+---
+
+## 2. TCP vs. UDP & Connection Handshakes
+
+Every TCP/HTTPS connection starts with a **3-Way Handshake** (`SYN → SYN-ACK → ACK`) plus TLS negotiation before the first byte of JSON moves:
+
+```mermaid
+sequenceDiagram
+    participant C as 💻 Client
+    participant S as 🖥️ Server
+
+    Note over C,S: 1. TCP 3-Way Handshake (1 RTT)
+    C->>S: SYN (Can we connect?)
+    S-->>C: SYN-ACK (Yes, ready!)
+    C->>S: ACK (Connected!)
+
+    Note over C,S: 2. TLS 1.3 Encryption (1 RTT)
+    C->>S: ClientHello + KeyShare
+    S-->>C: ServerHello + Certificate + Finished
+
+    Note over C,S: 3. Application Data
+    C->>S: GET /api/users/42 (HTTPS)
+    S-->>C: 200 OK { id: 42 }
+```
 
 > [!TIP]
-> In most system design interviews and software architectures, unless you're building a real-time streaming or gaming service, your default assumption is **TCP** (often wrapped in HTTP/HTTPS).
+> **Why Connection Pooling & Keep-Alive Matter:** Opening a fresh TCP + TLS connection takes **2–3 network round trips (RTTs)** before sending data. Reusing warm connections (`Keep-Alive` / HTTP/2 multiplexing / DB connection pools) eliminates that overhead!
+
+<TradeOffTable
+  left-title="TCP (Transmission Control)"
+  left-tagline="Reliable, ordered, connection-based"
+  right-title="UDP (User Datagram)"
+  right-tagline="Fast, connectionless, fire-and-forget"
+  :rows="[
+    {
+      label: 'Reliability',
+      left: 'Retries lost packets and reorders out-of-order data',
+      right: 'Drops lost packets silently — app handles recovery if needed',
+      why: 'TCP guarantees every byte arrives in exact order, whereas UDP skips acknowledgments to avoid stalls.'
+    },
+    {
+      label: 'Latency & Overhead',
+      left: 'Higher — 3-way handshake + 20-byte header + congestion control',
+      right: 'Minimal — zero handshake + 8-byte header',
+      why: 'In live gaming or voice calls, waiting 200 ms to resend an old packet is worse than skipping one stale frame.'
+    },
+    {
+      label: 'Best Use Cases',
+      left: 'REST/GraphQL APIs, SQL/NoSQL databases, payments, file uploads',
+      right: 'Video calls, live gaming, DNS lookups, HTTP/3 (QUIC)',
+      why: 'Most backend APIs default to TCP; real-time media and DNS choose UDP for minimal delay.'
+    }
+  ]"
+/>
 
 ### 📐 Latency Math — The Numbers Behind "Fast"
 
-Distributed systems live or die by latency budgets. Two classic calculations show up in almost every capacity-planning discussion.
+Distributed systems live or die by latency budgets. Three classic calculations show up in capacity-planning discussions:
 
-**Round-trip time (RTT) for a single request:**
+**Total request latency:**
 
 <MathFormula
   latex="t_{\text{req}} = t_{\text{net}} + t_{\text{queue}} + t_{\text{proc}}"
-  tooltip="Total request latency is the sum of three components: network travel time, queue waiting time, and actual processing time."
+  tooltip="Total request latency equals network travel time + queue wait time + server processing time."
   display
 />
 
-**Throughput of a single connection (Little's Law applied to one socket):**
+**Single-connection throughput (Little's Law):**
 
 <MathFormula
   latex="\lambda = \frac{W}{S}"
-  tooltip="Connection-level throughput (λ) in requests per second = window size in bytes (W) divided by service time per byte (S). Used to cap how fast a single TCP socket can drain data."
+  tooltip="Connection throughput (λ) equals window size in bytes (W) divided by service time per byte (S)."
   display
 />
 
-**Bandwidth-delay product (bytes in flight needed to fully utilize a pipe):**
+**Bandwidth-delay product (bytes in flight to saturate a link):**
 
 <MathFormula
   latex="BDP = R \times C"
-  tooltip="Bytes In-Flight = round-trip time (seconds) × link capacity (bytes/second). If your TCP window is smaller than this, the link sits idle even when both ends are ready."
+  tooltip="Bytes in flight = round-trip time (R) × link capacity (C). Smaller TCP windows leave the link underutilized."
   display
 />
 
-These three formulas cover roughly 80% of the "back-of-the-envelope" math you'll do in a system design interview.
-
 ---
 
-## 2. Application Layer Communication Styles
+## 3. HTTP Evolution & API Styles
 
-How do microservices or clients and servers actually talk to each other using those transport protocols?
-
-### Mermaid Diagram: API Communication Options
+| Protocol     | Transport    | Key Breakthrough                                                |
+| :----------- | :----------- | :-------------------------------------------------------------- |
+| **HTTP/1.1** | TCP          | Text-based; 1 active request per TCP connection (Head-of-Line). |
+| **HTTP/2**   | TCP          | Binary framing + **multiplexed streams** over 1 TCP connection. |
+| **HTTP/3**   | **QUIC/UDP** | Independent streams over UDP — **eliminates TCP HoL blocking**. |
 
 ```mermaid
-graph TD
-    Client((Client App)) -->|REST / HTTP| S1[Standard API / CRUD]
-    Client -->|GraphQL / HTTP| S2[Flexible API / Fetch exact data]
-    Client <-->|WebSockets / TCP| S3[Real-time / Chat App]
-    S1 -.->|gRPC / HTTP/2| S4[Internal Microservice]
-
-    style Client fill:#f59f,stroke:#333,stroke-width:2px
-    style S3 fill:#b5bf,stroke:#333
-    style S4 fill:#b8bf,stroke:#333
+flowchart LR
+    Client["📱 Client App"] -->|"REST / GraphQL (HTTP)"| PublicAPI["🌐 Public APIs"]
+    Client <-->|"WebSockets (Persistent TCP)"| Realtime["⚡ Live Chat & Feeds"]
+    PublicAPI -.->|"gRPC / Protobuf (HTTP/2)"| Internal["🔧 Internal Microservices"]
 ```
 
-- **REST:** The classic standard. Uses standard HTTP verbs (GET, POST, PUT, DELETE). Good for public-facing APIs.
-- **GraphQL:** Great for mobile clients that need varying shapes of data. Prevents over-fetching and under-fetching.
-- **WebSockets:** Creates a bi-directional, persistent connection. Used for chat apps, live sports tickers, or real-time dashboards.
-- **gRPC:** Extremely fast, uses highly compressed binary data (Protocol Buffers). Perfect for **server-to-server** (internal) communication in microservices.
+- **REST:** Standard HTTP verbs (`GET`, `POST`, `PUT`, `DELETE`) — easy caching and universal client support.
+- **GraphQL:** Clients request exact fields needed — avoids over/under-fetching on mobile.
+- **WebSockets:** Full-duplex persistent socket for chat, live dashboards, and multiplayer games.
+- **gRPC:** Compact binary **Protobuf** payloads over HTTP/2 — ideal for fast internal microservice calls.
 
 ---
 
-## 3. Practical Architecture: API Gateway Pattern
+## 4. Architecture: Public Subnet & API Gateway
 
-In a modern distributed system, you rarely expose your internal microservices directly to the web. Instead, network traffic flows through an **API Gateway**, which sits between your clients and your backend.
-
-The API Gateway acts as a reverse proxy, handling routing, SSL termination, authentication, and rate limiting.
-
-### System Design Architecture Diagram
+Never expose internal microservices or databases directly to the internet. Place an **API Gateway** in a **public subnet** to terminate TLS, check auth/rate limits, and forward requests into a **private subnet**:
 
 ```mermaid
 flowchart TD
-    subgraph Clients
-        Web[Web Browser]
-        Mobile[Mobile App]
+    Clients["📱 Web & Mobile Clients"] -->|"HTTPS"| DNS["🌐 DNS"]
+    DNS -.->|"IP"| Clients
+    Clients -->|"TLS"| LB["⚖️ Load Balancer"]
+    LB --> Gateway["🛡️ API Gateway (Public Subnet)<br/>Auth · Rate Limit · Routing"]
+
+    subgraph VPC["🔒 Private Internal Network"]
+        Gateway -->|"/api/users"| UserSvc["👤 User Service :4001"]
+        Gateway -->|"/api/orders"| OrderSvc["🛒 Order Service :4002"]
+        UserSvc -.->|"gRPC"| AuthSvc["🔐 Auth Service"]
+        OrderSvc -.->|"gRPC"| AuthSvc
+        UserSvc --> DB1[("🗄️ Users DB")]
+        OrderSvc --> DB2[("🗄️ Orders DB")]
     end
-
-    Web -->|HTTPS Request| DNS[DNS Resolver]
-    Mobile -->|HTTPS Request| DNS
-
-    DNS -->|Returns IP | LB{Load Balancer}
-
-    LB -->|Distributes Traffic| Gateway[API Gateway]
-
-    subgraph Private Internal Network
-        Gateway -->|Route /users| UserSvc[User Service]
-        Gateway -->|Route /orders| OrderSvc[Order Service]
-
-        %% Internal communication uses gRPC
-        UserSvc -.->|gRPC check auth| AuthSvc(Auth Service)
-        OrderSvc -.->|gRPC check auth| AuthSvc
-    end
-
-    UserSvc --> DB1[(User DB)]
-    OrderSvc --> DB2[(Order DB)]
-
-    style Gateway fill:#f796,stroke:#333,stroke-width:2px
-    style AuthSvc fill:#b8bf,stroke:#333
 ```
 
 ---
 
-## 4. Code Example: Building a Networking Gateway
+## 5. JavaScript Code Examples & Live Simulator
 
-Let's look at an easy-to-understand Node.js (`Express.js`) code example demonstrating this architectural concept.
+### 5.1 Interactive Sandbox: API Gateway Router + Rate Limiter
 
-We will create a simple API Gateway that receives external network requests and routes them to the appropriate underlying microservice (simulated here).
+Click **Run Code** to trace requests flowing through an **API Gateway** enforcing **IP logging**, **per-client rate limiting (`429`)**, **auth headers (`401`)**, and **path routing** to private microservices:
 
-> [!NOTE]
-> This code demonstrates the **networking routing aspect** from a single external entry point to segregated backend services.
+<CodePlayground
+  title="API Gateway Network Router Simulator"
+  description="Simulates auth checks, rate limiting, and routing from public endpoints to internal private services."
+  editor-height="360px"
+  :code="[
+    'class ApiGateway {',
+    '  constructor() {',
+    '    this.hits = new Map();',
+    '    this.services = {',
+    '      users: (id) => ({ id, name: \'Ada Lovelace\', tier: \'pro\' }),',
+    '      orders: (id) => ({ orderId: id, total: 149, status: \'shipped\' })',
+    '    };',
+    '  }',
+    '',
+    '  handle({ ip, path, token }) {',
+    '    const count = (this.hits.get(ip) || 0) + 1;',
+    '    this.hits.set(ip, count);',
+    '    if (count > 3) return log(\'🛑 429 Rate Limited -> \' + ip);',
+    '    if (!token) return log(\'🔒 401 Unauthorized -> \' + path);',
+    '',
+    '    const [, , resource, id] = path.split(\'/\');',
+    '    const svc = this.services[resource];',
+    '    if (!svc) return log(\'❓ 404 Not Found -> \' + path);',
+    '    log(\'✅ 200 OK [\' + ip + \'] \' + path + \' ->\', svc(id));',
+    '  }',
+    '}',
+    '',
+    'const gw = new ApiGateway();',
+    'gw.handle({ ip: \'203.0.113.5\', path: \'/api/users/42\', token: \'jwt-ok\' });',
+    'gw.handle({ ip: \'203.0.113.5\', path: \'/api/orders/99\', token: \'jwt-ok\' });',
+    'gw.handle({ ip: \'203.0.113.5\', path: \'/api/users/7\', token: null });',
+    'gw.handle({ ip: \'203.0.113.5\', path: \'/api/users/7\', token: \'jwt-ok\' });'
+  ].join('\n')"
+/>
+
+### 5.2 Node.js API Gateway Proxy (`gateway.mjs`)
+
+Modern ESM Express gateway forwarding real HTTP calls into an internal private network using native `fetch()` and strict timeouts:
 
 ```javascript
-const express = require("express");
-const axios = require("axios"); // Used to make HTTP network calls
+// gateway.mjs — Reverse proxy routing public requests to private VPC services
+import express from "express";
+
 const app = express();
+const SERVICES = {
+  users: process.env.USER_SVC_URL || "http://user-svc.internal:4001",
+  orders: process.env.ORDER_SVC_URL || "http://order-svc.internal:4002",
+};
 
-const PORT = 3000;
-
-// --- 1. Global Networking Middleware ---
-// Let's log the network requests coming in from clients
+// Global logging + bearer token check at the edge
 app.use((req, res, next) => {
-  console.log(
-    `[Network Log] ${req.method} request to ${req.url} from IP: ${req.ip}`
-  );
-  // In a real system, you might check an Auth token here before calling next()
+  console.log(`[Gateway] ${req.method} ${req.url} from ${req.ip}`);
+  if (!req.headers.authorization) {
+    return res.status(401).json({ error: "Missing Authorization header" });
+  }
   next();
 });
 
-// --- 2. API Gateway Routing ---
-
-// Route 1: Forwarding to the User Service
-app.get("/api/users/:id", async (req, res) => {
+async function proxyGet(targetUrl, res) {
   try {
-    const userId = req.params.id;
-
-    // In a real system, the gateway makes a network call over the internal VPC
-    // const response = await axios.get(`http://internal-user-service:4000/users/${userId}`);
-    // res.status(200).json(response.data);
-
-    // Simulating the backend network response for this example
-    const mockBackendResponse = {
-      id: userId,
-      username: "john_doe",
-      role: "admin",
-    };
-
-    res.status(200).json({
-      source: "API Gateway",
-      routedTo: "User Microservice",
-      data: mockBackendResponse,
+    const upstream = await fetch(targetUrl, {
+      signal: AbortSignal.timeout(2000), // Never hang forever on slow services
     });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ error: "Network communication failed with User Service" });
+    const payload = await upstream.json();
+    res.status(upstream.status).json(payload);
+  } catch (err) {
+    console.error("Upstream network error:", err.message);
+    res.status(502).json({ error: "Bad Gateway" });
   }
-});
+}
 
-// Route 2: Forwarding to the Order Service
-app.get("/api/orders/:id", async (req, res) => {
-  try {
-    const orderId = req.params.id;
+app.get("/api/users/:id", (req, res) =>
+  proxyGet(`${SERVICES.users}/users/${req.params.id}`, res)
+);
 
-    // The Gateway routes this specific path to the Order Service via HTTP/gRPC
-    const mockOrderResponse = {
-      orderId: orderId,
-      amount: 250,
-      status: "shipped",
-    };
+app.get("/api/orders/:id", (req, res) =>
+  proxyGet(`${SERVICES.orders}/orders/${req.params.id}`, res)
+);
 
-    res.status(200).json({
-      source: "API Gateway",
-      routedTo: "Order Microservice",
-      data: mockOrderResponse,
-    });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ error: "Network communication failed with Order Service" });
-  }
-});
-
-app.listen(PORT, () => {
-  console.log(`🚀 API Gateway running on port ${PORT}`);
-  console.log(`Test Route 1: http://localhost:${PORT}/api/users/123`);
-  console.log(`Test Route 2: http://localhost:${PORT}/api/orders/999`);
-});
+app.listen(3000, () => console.log("API Gateway listening on :3000"));
 ```
-
-### Why this architectural choice is powerful
-
-1. **Single Entry Point:** The client only needs to know one single domain (`api.yourcompany.com`).
-2. **Network Security:** The Gateway sits in the public subnet, while the microservices and databases sit in a **private subnet** hidden from the public internet.
-3. **Decoupled Internal Network:** You can change where the `User Service` lives securely in your internal network (e.g., migrating servers) without ever updating the client applications.
 
 ---
 
-## 🧠 Knowledge Check
+## 6. Pitfalls & Knowledge Check
+
+- **Opening new TCP/TLS connections per request:** Use HTTP Keep-Alive and connection pools.
+- **Putting databases on public IPs:** Keep databases and internal services inside a private subnet behind your Gateway.
+- **Missing timeouts:** Always set `AbortSignal.timeout()` so one slow internal service cannot exhaust Gateway sockets.
 
 <Quiz quiz-id="01-foundations-networking" />
+
+<RelatedConcepts
+  :related="[
+    {
+      slug: '01-foundations/protocols-communication',
+      title: 'Protocols & Communication',
+      icon: '🔌',
+      description: 'Deep dive into REST, GraphQL, WebSockets, SSE, and gRPC.'
+    },
+    {
+      slug: '01-foundations/dns-lookup',
+      title: 'DNS Lookup & Resolution',
+      icon: '🔍',
+      description: 'How domains resolve to IPs via Root, TLD, and Authoritative servers.'
+    },
+    {
+      slug: '01-foundations/what-happens-when-you-type-google',
+      title: 'What Happens When You Type Google.com',
+      icon: '🌐',
+      description: 'Trace DNS, TCP handshake, TLS, CDN, and HTTP end to end.'
+    },
+    {
+      slug: '01-foundations/load-balancing-algorithms',
+      title: 'Load Balancing Algorithms',
+      icon: '⚖️',
+      description: 'Distributing traffic across healthy backend nodes.'
+    }
+  ]"
+/>

@@ -593,9 +593,3 @@ flowchart LR
     }
   ]"
 />
-
-## Next Steps
-
-- 🌐 **See What Happens Next:** [What Happens When You Type Google.com](./what-happens-when-you-type-google.md) — Follow the request from DNS lookup into TCP, TLS, and HTTP.
-- 📡 **Master the Wire Layer:** [Networking Fundamentals](./networking.md) — Learn why DNS prefers UDP over TCP and how QUIC/HTTP3 builds on it.
-- ⚖️ **After DNS Returns an IP:** [Load Balancing Algorithms](./load-balancing-algorithms.md) — Learn how the target cluster distributes incoming traffic.

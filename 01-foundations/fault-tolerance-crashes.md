@@ -550,9 +550,3 @@ When architects discuss how well a system survives crashes, they measure two num
     }
   ]"
 />
-
-## Next Steps
-
-- 🧩 **Scale Through Unity:** [Clustering Fundamentals](./clustering-fundamentals.md) — See how servers team up behind Load Balancers with heartbeats and stateless storage.
-- ⚡ **Master Protection:** [Circuit Breakers Deep Dive](../09-design-patterns/circuit-breakers.md) — Explore sliding-window failure tracking and fallback strategies.
-- 🔁 **Stop Thundering Herds:** [Exponential Backoff & Jitter](../09-design-patterns/exponential-backoff.md) · [Idempotency Keys](../09-design-patterns/idempotency-keys.md) — Learn how to retry safely at scale.
