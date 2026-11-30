@@ -1,1097 +1,981 @@
 ---
 title: Docker
 related:
+  - microservices/README
   - microservices/distributed-systems
   - microservices/grpc
-  - microservices/model-context-protocol
-  - microservices/README
-  - microservices/role-menu-permission
+  - case-studies/04-ecommerce-microservices
+  - monitoring/prometheus-grafana
 ---
+
+<script setup>
+const dockerPlaygroundCode = `// Interactive Docker Engine & Container Runtime Simulator
+// Demonstrates: 1) OverlayFS Layer Cache Hits vs. Invalidations + Multi-Stage Reduction
+//               2) User-Defined Bridge DNS (127.0.0.11) & Network Isolation
+//               3) cgroups v2 CPU Quota Throttling & OOM (Exit 137) Restart Backoff
+// Click "Run Code" to inspect how Docker builds, networks, and limits containers!
+
+// === 1. Layer Cache & Multi-Stage Build Simulator ===
+function hashLayer(input) {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
+}
+
+function buildDockerfile(name, instructions, fileHashes, cacheStore) {
+  let parentDigest = "root";
+  let totalBuildMs = 0;
+  let hits = 0;
+  const trace = [];
+
+  for (const step of instructions) {
+    const depHash = step.watch.map((k) => k + "=" + fileHashes[k]).join("|");
+    const layerDigest = hashLayer(parentDigest + "|" + step.cmd + "|" + depHash);
+    const hit = cacheStore.has(layerDigest);
+    if (hit) hits++;
+    const stepMs = hit ? 15 : step.costMs;
+    totalBuildMs += stepMs;
+    cacheStore.add(layerDigest);
+    parentDigest = layerDigest;
+    trace.push({
+      step: step.cmd,
+      digest: layerDigest,
+      status: hit ? "CACHED" : "REBUILT",
+      ms: stepMs,
+    });
+  }
+  return { name, totalBuildMs, hits, totalSteps: instructions.length, trace };
+}
+
+const naiveSteps = [
+  { cmd: "FROM node:20-alpine", watch: ["base"], costMs: 4000 },
+  { cmd: "COPY . .", watch: ["pkg", "src"], costMs: 250 },
+  { cmd: "RUN npm ci", watch: [], costMs: 32000 },
+];
+
+const optimizedSteps = [
+  { cmd: "FROM node:20-alpine", watch: ["base"], costMs: 4000 },
+  { cmd: "COPY package*.json ./", watch: ["pkg"], costMs: 120 },
+  { cmd: "RUN npm ci --omit=dev", watch: [], costMs: 32000 },
+  { cmd: "COPY src/ ./src/", watch: ["src"], costMs: 180 },
+];
+
+const naiveCache = new Set();
+const optCache = new Set();
+const commit1 = { base: "node20", pkg: "lock_v1", src: "srv_v1" };
+const commit2 = { base: "node20", pkg: "lock_v1", src: "srv_v2" }; // only src changed!
+
+buildDockerfile("Naive Cold", naiveSteps, commit1, naiveCache);
+buildDockerfile("Optimized Cold", optimizedSteps, commit1, optCache);
+
+log("=== 1. Layer Cache Simulation After Editing src/server.js ===");
+const naiveWarm = buildDockerfile("Naive Rebuild", naiveSteps, commit2, naiveCache);
+const optWarm = buildDockerfile("Optimized Rebuild", optimizedSteps, commit2, optCache);
+log("Naive Build:    ", naiveWarm.totalBuildMs + " ms (" + naiveWarm.hits + "/" + naiveWarm.totalSteps + " cached — npm ci busted!)");
+log("Optimized Build:", optWarm.totalBuildMs + " ms (" + optWarm.hits + "/" + optWarm.totalSteps + " cached — npm ci skipped!)");
+
+const builderMb = 910;
+const alpineProdMb = 78;
+const reductionPct = (((builderMb - alpineProdMb) / builderMb) * 100).toFixed(1);
+log("Multi-Stage Size: " + builderMb + " MB builder -> " + alpineProdMb + " MB alpine (" + reductionPct + "% smaller)");
+
+// === 2. User-Defined Bridge Network DNS & Segmentation ===
+class BridgeNetwork {
+  constructor(name, subnetPrefix) {
+    this.name = name;
+    this.subnetPrefix = subnetPrefix;
+    this.nextHost = 2;
+    this.dns = new Map();
+  }
+
+  attach(serviceName, port) {
+    const ip = this.subnetPrefix + "." + this.nextHost++;
+    this.dns.set(serviceName, { ip, port });
+    return ip;
+  }
+
+  resolve(fromService, targetService) {
+    if (!this.dns.has(fromService)) {
+      return { ok: false, error: "Source " + fromService + " not attached to " + this.name };
+    }
+    const target = this.dns.get(targetService);
+    if (!target) {
+      return { ok: false, error: "ENOTFOUND " + targetService + " on " + this.name };
+    }
+    return { ok: true, endpoint: target.ip + ":" + target.port, network: this.name };
+  }
+}
+
+const frontendNet = new BridgeNetwork("frontend-net", "172.21.0");
+const backendNet = new BridgeNetwork("backend-net", "172.22.0");
+
+frontendNet.attach("nginx", 80);
+frontendNet.attach("api", 3000); // API spans both networks
+backendNet.attach("api", 3000);
+backendNet.attach("postgres", 5432);
+backendNet.attach("redis", 6379);
+
+log("\\n=== 2. User-Defined Bridge DNS & Least-Privilege Isolation ===");
+log("nginx -> api (frontend-net):     ", frontendNet.resolve("nginx", "api"));
+log("api -> postgres (backend-net):   ", backendNet.resolve("api", "postgres"));
+log("nginx -> postgres (frontend-net):", frontendNet.resolve("nginx", "postgres"));
+
+// === 3. cgroups v2 CPU Quota & OOM Guard ===
+function evaluateContainerLimits({ cpus, memLimitMb, cpuBurstMs, heapUsedMb }) {
+  const periodUs = 100000;
+  const quotaUs = Math.round(cpus * periodUs);
+  const periodsRequired = Math.ceil((cpuBurstMs * 1000) / quotaUs);
+  const oomKilled = heapUsedMb > memLimitMb;
+
+  return {
+    cpuQuota: quotaUs + "us / " + periodUs + "us (" + cpus + " vCPU)",
+    burstWallTimeMs: periodsRequired * 100,
+    oomKilled,
+    exitCode: oomKilled ? 137 : 0,
+    restartBackoffMs: oomKilled ? [100, 200, 400, 800] : [],
+  };
+}
+
+log("\\n=== 3. cgroups v2 Resource Quotas (--cpus=1.5 --memory=256m) ===");
+log("Healthy 180ms burst @ 140MB RAM:", evaluateContainerLimits({ cpus: 1.5, memLimitMb: 256, cpuBurstMs: 180, heapUsedMb: 140 }));
+log("Memory leak @ 290MB RAM:        ", evaluateContainerLimits({ cpus: 1.5, memLimitMb: 256, cpuBurstMs: 50, heapUsedMb: 290 }));`;
+
+const vmVsDockerRows = [
+  {
+    label: "Isolation Boundary",
+    left: "Hardware virtualization via Hypervisor (KVM / ESXi / Hyper-V)",
+    right: "OS-level Linux Namespaces, cgroups v2, Seccomp & AppArmor",
+    why: "Each VM virtualizes a complete hardware stack and boots a full Guest OS kernel. Containers share the host Linux kernel while isolating process trees, mounts, and network interfaces."
+  },
+  {
+    label: "Boot & Cold Start Time",
+    left: "15s to 2+ minutes (BIOS/UEFI, kernel boot, systemd)",
+    right: "100ms to 2 seconds (fork namespace + exec entrypoint)",
+    why: "Because the host kernel is already running, containerd invokes runc to create namespaces and start your binary immediately, enabling rapid autoscaling and fast CI test suites."
+  },
+  {
+    label: "Disk & Memory Overhead",
+    left: "2 GB – 20 GB images; fixed Guest OS kernel & RAM reservation",
+    right: "20 MB – 150 MB images; shared read-only OverlayFS base layers",
+    why: "If 20 containers share node:20-alpine, Docker stores the base filesystem once on disk and shares clean pages in the host page cache."
+  },
+  {
+    label: "OS & Kernel Portability",
+    left: "Run Windows VM on Linux host, or custom kernel modules",
+    right: "Linux containers require a Linux kernel (WSL2/VM on Mac/Win)",
+    why: "Containers invoke syscalls directly against the host kernel. On macOS and Windows, Docker Desktop transparently runs an optimized Linux utility VM."
+  },
+  {
+    label: "Multi-Tenant Security",
+    left: "Strongest boundary against untrusted arbitrary code",
+    right: "Lower overhead; harden with non-root USER, --cap-drop=ALL, or gVisor/Firecracker",
+    why: "A kernel exploit inside an unhardened container threatens the shared host. Hardening capabilities, read-only rootfs, and non-root UIDs mitigates this for trusted apps; microVMs isolate untrusted code."
+  }
+];
+
+const dockerQuizQuestions = [
+  {
+    id: "dk-1",
+    question:
+      "Why should COPY package*.json ./ and RUN npm ci appear BEFORE COPY . . in a Node.js Dockerfile?",
+    type: "single",
+    options: [
+      "Docker throws a build error if source files already exist before npm ci executes",
+      "Docker invalidates all subsequent layer caches whenever an earlier COPY layer detects changed files",
+      "package.json must reside inside an OverlayFS upperdir writable layer",
+      "Multi-stage COPY --from=builder fails unless package.json is copied twice"
+    ],
+    answer: 1,
+    explanation:
+      "Source code changes on almost every commit while dependencies change infrequently. Putting dependency manifests and npm ci first keeps expensive install steps cached across code edits."
+  },
+  {
+    id: "dk-2",
+    question:
+      "Which Linux kernel primitives isolate containers and enforce resource limits without a hypervisor? (Select all that apply)",
+    type: "multiple",
+    options: [
+      "Namespaces (PID, NET, MNT, UTS, IPC isolation)",
+      "cgroups v2 (Control Groups enforcing cpu.max and memory.max)",
+      "OverlayFS (copy-on-write stacked image layers)",
+      "Hardware Type-1 Hypervisor virtual BIOS emulation"
+    ],
+    answer: [0, 1, 2],
+    explanation:
+      "Containers combine Namespaces (what you can see), cgroups v2 (what CPU/RAM/I/O you can consume), and OverlayFS (layered filesystem storage) directly on the host Linux kernel."
+  },
+  {
+    id: "dk-3",
+    question:
+      "A container crashes and docker inspect reports ExitCode: 137. What almost always caused it?",
+    type: "single",
+    options: [
+      "Invalid YAML indentation in compose.yaml",
+      "The process received SIGKILL (128 + 9), typically from the OOM Killer exceeding --memory or failing to exit before SIGTERM grace timeout",
+      "Two containers shared the same internal container port on different bridge networks",
+      "The base image lacked a HEALTHCHECK directive"
+    ],
+    answer: 1,
+    explanation:
+      "Exit code 137 equals 128 + 9 (SIGKILL). Linux triggers SIGKILL when memory exceeds cgroups memory.max (OOMKilled) or when Docker force-kills an app that ignored SIGTERM."
+  },
+  {
+    id: "dk-4",
+    question:
+      "Why does adding EXPOSE 3000 in a Dockerfile fail to make localhost:3000 reachable from your host browser?",
+    type: "single",
+    options: [
+      "EXPOSE only binds UDP sockets unless /tcp is appended",
+      "EXPOSE is documentation metadata only; host traffic requires publishing ports via -p 3000:3000 or Compose ports",
+      "Port 3000 is reserved for the Docker daemon Unix socket",
+      "Containers require --network host for any HTTP server above port 1024"
+    ],
+    answer: 1,
+    explanation:
+      "EXPOSE tells readers and tooling which internal port the process listens on; -p hostPort:containerPort configures the host NAT forwarding rules."
+  },
+  {
+    id: "dk-5",
+    question:
+      "Using shell form CMD instead of exec JSON array form can break graceful shutdown because /bin/sh -c becomes PID 1 and may swallow SIGTERM signals.",
+    type: "boolean",
+    answer: true,
+    explanation:
+      "True. Shell form spawns /bin/sh -c as PID 1, which often ignores SIGTERM until Docker kills the container after 10 seconds. Use exec form plus init: true / tini and explicit SIGTERM handlers."
+  }
+];
+</script>
 
 # 🐳 Docker — Complete Guide
 
 <DifficultyBadge level="intermediate" />
 
-> A practical, visual, and example-driven guide to mastering Docker from zero to production.
+> Package any service with its exact runtime, libraries, and OS dependencies into an immutable image that runs identically from your laptop to production clusters.
+
+::: info Prerequisites & Related Deep Dives
+Containerization underpins modern service deployment and elasticity. Pair this guide with **[Microservices Overview →](./README.md)** and **[Distributed Systems →](./distributed-systems.md)**.
+:::
+
+Before containers, deploying software meant shipping code onto shared hosts where conflicting runtime versions, missing OS libraries, and manual environment tweaks caused classic **"it works on my machine"** outages. **Docker** solves this by packaging applications into lightweight **OCI (Open Container Initiative) images** executed as isolated Linux processes on a shared kernel.
 
 ---
 
-## Table of Contents
+## 1. What is Docker? (Containers vs. Virtual Machines)
 
-1. [What is Docker?](#what-is-docker)
-2. [Why Use Docker?](#why-use-docker)
-3. [Core Concepts](#core-concepts)
-4. [Docker Architecture](#docker-architecture)
-5. [Installation](#installation)
-6. [Essential Commands](#essential-commands)
-7. [Dockerfile Deep Dive](#dockerfile-deep-dive)
-8. [Docker Compose](#docker-compose)
-9. [Real-World Examples](#real-world-examples)
-10. [Networking](#networking)
-11. [Volumes & Storage](#volumes--storage)
-12. [When to Use Docker](#when-to-use-docker)
-13. [Best Practices](#best-practices)
-14. [Common Pitfalls](#common-pitfalls)
-15. [Quick Reference Cheat Sheet](#quick-reference-cheat-sheet)
-
----
-
-## What is Docker?
-
-Docker is a **containerization platform** that packages your application and all its dependencies into a lightweight, portable unit called a **container**. Unlike Virtual Machines (VMs), containers share the host OS kernel — making them fast and resource-efficient.
+A **Virtual Machine (VM)** emulates physical hardware and boots an entire **Guest OS kernel** per workload. A **Docker Container** isolates only the application process and its user-space filesystem (`libc`, Node/Python runtime, binaries) while **sharing the host OS kernel**—yielding millisecond-to-second startups and 5×–10× higher server density.
 
 ```mermaid
-graph LR
-    subgraph VM["🖥️ Virtual Machine (Heavy)"]
+flowchart LR
+    subgraph VM["Virtual Machine Stack (Heavyweight)"]
         direction TB
-        A1[App A] --> OS1[Guest OS]
-        B1[App B] --> OS2[Guest OS]
-        OS1 --> HV[Hypervisor]
-        OS2 --> HV
-        HV --> HOST1[Host OS + Hardware]
+        A1["App A (50 MB)"] --> LIB1["Bins / Libs"] --> OS1["Full Guest OS Kernel (2+ GB)"] --> HV["Hypervisor (KVM / ESXi)"] --> HOST1["Host Hardware"]
+        A2["App B (50 MB)"] --> LIB2["Bins / Libs"] --> OS2["Full Guest OS Kernel (2+ GB)"] --> HV
     end
 
-    subgraph DC["🐳 Docker (Lightweight)"]
+    subgraph DC["Docker Container Stack (Lightweight)"]
         direction TB
-        A2[App A] --> C1[Container Runtime]
-        B2[App B] --> C1
-        C1 --> HOST2[Host OS + Hardware]
+        C1["App A (50 MB) + Libs"] --> RT["containerd / runc Runtime"]
+        C2["App B (50 MB) + Libs"] --> RT
+        RT --> KERNEL["Shared Host Linux Kernel"] --> HOST2["Host OS + Hardware"]
     end
 ```
 
-| Feature     | Virtual Machine | Docker Container   |
-| ----------- | --------------- | ------------------ |
-| Boot Time   | Minutes         | Seconds            |
-| Size        | GBs             | MBs                |
-| OS          | Full Guest OS   | Shared Host Kernel |
-| Isolation   | Strong          | Process-level      |
-| Portability | Limited         | Excellent          |
+<TradeOffTable
+  left-title="Virtual Machine (Hypervisor)"
+  right-title="Docker Container (Shared Kernel)"
+  left-tagline="Hardware-level virtualization"
+  right-tagline="OS namespace & cgroups isolation"
+  :rows="vmVsDockerRows"
+/>
 
----
-
-## Why Use Docker?
-
-### The "It works on my machine" Problem
+### Solving "It Works on My Machine"
 
 ```mermaid
 sequenceDiagram
-    participant Dev as 👨‍💻 Developer
-    participant Server as 🖥️ Server
-    Dev->>Server: Deploy App
-    Server-->>Dev: ❌ Error: Wrong Node version
-    Dev->>Server: Fix Node version
-    Server-->>Dev: ❌ Error: Missing env variable
-    Dev->>Server: Fix env
-    Server-->>Dev: ❌ Error: Missing dependency
-    Note over Dev,Server: This repeats forever without Docker...
-```
+    autonumber
+    participant Dev as Developer Laptop
+    participant Reg as Container Registry (GHCR / ECR)
+    participant Prod as Production Node
 
-### With Docker
+    Note over Dev,Prod: Without Containers (Configuration Drift)
+    Dev->>Prod: Deploy source tarball
+    Prod-->>Dev: Fail — Host runs Node 16, app requires Node 20 + libssl3
 
-```mermaid
-sequenceDiagram
-    participant Dev as 👨‍💻 Developer
-    participant Docker as 🐳 Docker Image
-    participant Server as 🖥️ Any Server
-    Dev->>Docker: docker build
-    Docker-->>Dev: ✅ Image ready (everything packaged)
-    Dev->>Server: docker run
-    Server-->>Dev: ✅ Works perfectly, every time
+    Note over Dev,Prod: With Docker (Immutable Artifact Promotion)
+    Dev->>Dev: docker buildx build -t api:sha-a9f2c .
+    Dev->>Reg: docker push api@sha256:81b4...
+    Reg->>Prod: docker pull api@sha256:81b4...
+    Prod-->>Dev: Running identical image digest in 800ms
 ```
 
 ---
 
-## Core Concepts
+## 2. Under the Hood: Docker Architecture & Kernel Primitives
+
+Docker uses a modular client-server architecture adhering to OCI standards. When you run `docker run`, the CLI sends a REST request over `/var/run/docker.sock` to `dockerd`, which delegates lifecycle management to `containerd` and low-level namespace setup to `runc`.
 
 ```mermaid
-graph TB
-    subgraph Registry["📦 Docker Registry (e.g., Docker Hub)"]
-        IMG_HUB[Stored Images]
-    end
-
-    subgraph Host["🖥️ Docker Host"]
-        direction TB
-        DAEMON[Docker Daemon]
-
-        subgraph Images["📄 Images (Read-only Templates)"]
-            IMG1[node:18-alpine]
-            IMG2[postgres:15]
-            IMG3[my-app:1.0]
-        end
-
-        subgraph Containers["📦 Containers (Running Instances)"]
-            C1[web container]
-            C2[db container]
-            C3[cache container]
-        end
-
-        DAEMON --> Images
-        DAEMON --> Containers
-        IMG1 --> C1
-        IMG2 --> C2
-        IMG3 --> C1
-    end
-
-    subgraph Client["💻 Docker Client"]
-        CLI[docker CLI]
-    end
-
-    CLI -->|docker commands| DAEMON
-    Registry -->|docker pull| DAEMON
-    DAEMON -->|docker push| Registry
-```
-
-### Key Terms
-
-| Term           | Description                            | Analogy                       |
-| -------------- | -------------------------------------- | ----------------------------- |
-| **Image**      | Read-only blueprint                    | Recipe / Class definition     |
-| **Container**  | Running instance of an image           | Cooked dish / Object instance |
-| **Dockerfile** | Instructions to build an image         | Recipe steps                  |
-| **Registry**   | Storage for images (Docker Hub)        | App Store                     |
-| **Volume**     | Persistent storage for containers      | External hard drive           |
-| **Network**    | Communication layer between containers | LAN network                   |
-| **Compose**    | Tool to run multi-container apps       | Orchestrator                  |
-
----
-
-## Docker Architecture
-
-```mermaid
-graph TB
+flowchart TB
     subgraph CLIENT["Client Layer"]
-        CLI[docker CLI]
-        COMPOSE[docker compose]
-        API_CLIENT[REST API Clients]
+        CLI["docker CLI / Compose v2"]
+        SDK["REST Clients (/var/run/docker.sock)"]
     end
 
-    subgraph DAEMON_LAYER["Docker Daemon dockerd"]
-        direction TB
-        BUILD[Image Builder]
-        PULL[Image Puller]
-        RUN[Container Runner]
-        NET[Network Manager]
-        VOL[Volume Manager]
+    subgraph DAEMON["Docker Engine (dockerd)"]
+        BUILD["BuildKit Image Builder"]
+        NET["Bridge / Overlay Network Manager"]
+        VOL["Volume & Storage Driver"]
     end
 
-    subgraph RUNTIME["Container Runtime containerd"]
-        RUNC[runc]
-        SHIM[containerd-shim]
+    subgraph RUNTIME["OCI Runtime Layer"]
+        CTRD["containerd Daemon"]
+        SHIM["containerd-shim (Detached Parent)"]
+        RUNC["runc (Spawns Container & Exits)"]
     end
 
-    subgraph OS["Host OS Linux Kernel"]
-        NS[Namespaces]
-        CG[cgroups]
-        UFS[Union Filesystem]
+    subgraph KERNEL["Host Linux Kernel Primitives"]
+        NS["Namespaces (PID, NET, MNT, IPC, UTS)"]
+        CG["cgroups v2 (cpu.max, memory.max)"]
+        OV["OverlayFS (Union Copy-on-Write)"]
     end
 
-    CLIENT -->|Unix Socket / TCP| DAEMON_LAYER
-    DAEMON_LAYER --> RUNTIME
-    RUNTIME --> OS
-
-    NS -.->|Process Isolation| RUNC
-    CG -.->|Resource Limits| RUNC
-    UFS -.->|Layered Filesystem| BUILD
+    CLI -->|"Unix Socket / TLS TCP"| DAEMON
+    SDK -->|"HTTP over Socket"| DAEMON
+    DAEMON --> CTRD --> SHIM --> RUNC --> KERNEL
 ```
 
-### Image Layers
+### Linux Kernel Building Blocks
+
+| Kernel Primitive                                   | What It Controls                                                                                                              | Production Significance                                                                                        |
+| :------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| **Namespaces (`pid`, `net`, `mnt`, `ipc`, `uts`)** | **Visibility**: gives each container its own `PID 1` process tree, virtual network card (`eth0`), mount table, and hostname   | A container cannot inspect or `kill` host processes, and two apps can both bind `:3000` safely                 |
+| **`cgroups v2` (Control Groups)**                  | **Consumption**: enforces hard caps on RAM (`--memory`), CPU quota (`--cpus`), PID count (`--pids-limit`), and disk IOPS      | Prevents a runaway memory leak from starving neighboring containers on the same host (triggers OOM `Exit 137`) |
+| **OverlayFS (Union Filesystem)**                   | **Storage**: stacks immutable read-only `lowerdir` image layers beneath one writable `upperdir` copy-on-write container layer | Running 10 instances of an image only duplicates bytes modified at runtime; immutable base layers stay shared  |
+| **Seccomp + Capabilities**                         | **Syscalls**: drops root Linux capabilities (`--cap-drop=ALL`) and blocks ~44 dangerous kernel syscalls by default            | Limits blast radius even if an attacker exploits RCE inside a containerized web framework                      |
+
+#### `cgroups v2` CPU Throttling Math
+
+When you pass `--cpus="1.5"`, the Linux CFS scheduler translates your fractional CPU limit into microseconds of CPU quota per `100,000 µs` (`100 ms`) window in `/sys/fs/cgroup/cpu.max`:
+
+<MathFormula
+  latex="C_{vCPU} = \frac{Q}{P}"
+  display
+  tooltip="With --cpus=1.5, Linux CFS allocates Q = 150,000 microseconds of CPU time per P = 100,000 microsecond scheduling period across available cores."
+/>
+
+Once the container consumes `150 ms` of total CPU time inside a `100 ms` period, Linux throttles its threads until the next window begins—even if other host cores are idle.
+
+### Image Layers & Copy-on-Write (OverlayFS)
 
 ```mermaid
-graph BT
-    L1["Layer 1: ubuntu:22.04 base 72MB"]
-    L2["Layer 2: apt-get install nodejs 45MB"]
-    L3["Layer 3: COPY package.json 1KB"]
-    L4["Layer 4: npm install 120MB"]
-    L5["Layer 5: COPY app source 5MB"]
-    L6["Writable Container Layer"]
+flowchart BT
+    L1["Layer 1: alpine:3.20 Base OS (7.8 MB, Read-Only)"]
+    L2["Layer 2: Node.js 20 Runtime Binaries (48 MB, Read-Only)"]
+    L3["Layer 3: COPY package*.json + npm ci (21 MB, Read-Only)"]
+    L4["Layer 4: COPY dist/ Build Artifacts (2 MB, Read-Only)"]
+    L5["Container Writable Layer — upperdir (Copy-on-Write / Lost on docker rm)"]
 
-    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+    L1 --> L2 --> L3 --> L4 --> L5
 ```
 
-> **💡 Tip:** Layers are **cached**. If Layer 3 doesn't change, Docker reuses the cached version for layers 1–3, making builds fast.
+Because layers `L1`–`L4` are **content-addressable (`sha256`) and immutable**, editing a file inside a running container triggers **Copy-on-Write (CoW)**: OverlayFS copies the file up into `L5` (`upperdir`) and leaves the underlying image untouched.
 
 ---
 
-## Installation
+## 3. Core Concepts, Container Lifecycle & Essential CLI
 
-### Windows / macOS
+| Concept        | Definition                                                                | Engineering Role                                                   |
+| :------------- | :------------------------------------------------------------------------ | :----------------------------------------------------------------- |
+| **Image**      | Immutable, layered read-only template (`node:20-alpine@sha256:...`)       | Build artifact promoted across Dev -> Staging -> Prod              |
+| **Container**  | Live running process + writable OverlayFS top layer + namespaces          | Ephemeral compute instance; replace rather than patch in-place     |
+| **Dockerfile** | Declarative recipe (`FROM`, `COPY`, `RUN`, `USER`, `CMD`)                 | Reproducible infrastructure-as-code for image builds               |
+| **Registry**   | HTTP API v2 image store (Docker Hub, AWS ECR, GHCR, Harbor)               | Versioned distribution and vulnerability scanning (`docker scout`) |
+| **Volume**     | Host-managed persistent mount outside the container CoW layer             | Survives container upgrades/restarts (`postgres_data`)             |
+| **Compose**    | YAML orchestration of multi-container networks, healthchecks, and volumes | Local parity and single-host production stacks                     |
 
-Download [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-
-### Linux (Ubuntu/Debian)
-
-```bash
-# 1. Update packages
-sudo apt-get update
-
-# 2. Install Docker
-curl -fsSL https://get.docker.com -o get-docker.sh
-sudo sh get-docker.sh
-
-# 3. Add user to docker group (no sudo needed)
-sudo usermod -aG docker $USER
-newgrp docker
-
-# 4. Verify
-docker --version
-docker run hello-world
-```
-
----
-
-## Essential Commands
-
-### Image Commands
-
-```bash
-# Pull an image from Docker Hub
-docker pull node:18-alpine
-
-# List local images
-docker images
-
-# Remove an image
-docker rmi node:18-alpine
-
-# Build an image from Dockerfile
-docker build -t my-app:1.0 .
-
-# Tag an image
-docker tag my-app:1.0 myusername/my-app:1.0
-
-# Push to Docker Hub
-docker push myusername/my-app:1.0
-```
-
-### Container Commands
-
-```bash
-# Run a container (creates + starts)
-docker run nginx
-
-# Run in background (detached mode)
-docker run -d nginx
-
-# Run with port mapping (host:container)
-docker run -d -p 8080:80 nginx
-
-# Run with name
-docker run -d --name my-nginx -p 8080:80 nginx
-
-# Run with environment variables
-docker run -d -e NODE_ENV=production my-app
-
-# Run with volume mount
-docker run -d -v /host/path:/container/path nginx
-
-# Run interactively (bash session)
-docker run -it ubuntu bash
-
-# Run and auto-remove when stopped
-docker run --rm ubuntu echo "Hello!"
-
-# List running containers
-docker ps
-
-# List all containers (including stopped)
-docker ps -a
-
-# Stop a container
-docker stop my-nginx
-
-# Start a stopped container
-docker start my-nginx
-
-# Remove a container
-docker rm my-nginx
-
-# View logs
-docker logs my-nginx
-docker logs -f my-nginx      # follow/stream logs
-
-# Execute command in running container
-docker exec -it my-nginx bash
-
-# Inspect container details
-docker inspect my-nginx
-
-# Resource usage stats
-docker stats
-```
-
-### Container Lifecycle
+### Container Lifecycle State Machine
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Created: docker create
-    Created --> Running: docker start
-    Running --> Paused: docker pause
-    Paused --> Running: docker unpause
-    Running --> Stopped: docker stop
-    Stopped --> Running: docker start
-    Running --> [*]: docker rm -f
-    Stopped --> [*]: docker rm
-    Created --> [*]: docker rm
+    [*] --> Created: "docker create"
+    Created --> Running: "docker start"
+    [*] --> Running: "docker run -d"
+    Running --> Paused: "docker pause (SIGSTOP)"
+    Paused --> Running: "docker unpause (SIGCONT)"
+    Running --> Stopped: "docker stop (SIGTERM -> 10s -> SIGKILL)"
+    Running --> OOMKilled: "Exit 137 (exceeded --memory limit)"
+    OOMKilled --> Running: "Restart policy (--restart unless-stopped)"
+    Stopped --> Running: "docker start"
+    OOMKilled --> [*]: "docker rm"
+    Stopped --> [*]: "docker rm"
+    Running --> [*]: "docker rm -f"
 ```
 
-### Cleanup Commands
+### High-Value CLI Commands
 
 ```bash
-# Remove all stopped containers
-docker container prune
+# ===== BUILD & INSPECT IMAGES =====
+docker build -t my-api:1.4.0 .                         # Build tagged image
+docker buildx build --platform linux/amd64,linux/arm64 -t org/api:1.4.0 --push .
+docker history my-api:1.4.0                            # Audit per-layer byte sizes
+docker inspect --format='{{json .State}}' my-api       # Check ExitCode, OOMKilled, Health
 
-# Remove unused images
-docker image prune
+# ===== RUN HARDENED CONTAINERS =====
+docker run -d \
+  --name my-api \
+  --restart unless-stopped \
+  -p 127.0.0.1:3000:3000 \
+  --memory="512m" --cpus="1.5" --pids-limit=256 \
+  --cap-drop=ALL --read-only --tmpfs /tmp:rw,noexec,nosuid \
+  -e NODE_ENV=production \
+  my-api:1.4.0
 
-# Remove unused volumes
-docker volume prune
+# ===== DEBUG & RESOURCE USAGE =====
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+docker logs -f --tail 100 my-api
+docker exec -it my-api sh                              # Use sh on Alpine (no bash installed)
+docker stats --no-stream                               # Live CPU, Mem%, Net I/O, Block I/O
 
-# Nuclear option: remove EVERYTHING unused
-docker system prune -a --volumes
+# ===== SAFE DISK CLEANUP =====
+docker system df                                       # Inspect wasted build cache & dangling layers
+docker builder prune --keep-storage=5gb                # Prune old BuildKit cache safely
+docker system prune -f                                 # Never pass -a --volumes blindly on prod hosts!
 ```
 
 ---
 
-## Dockerfile Deep Dive
+## 4. Dockerfile Engineering: Caching, Multi-Stage & Hardening
 
-A Dockerfile is a text file with instructions to build a Docker image.
+Ordering instructions from **least frequently changed** to **most frequently changed** prevents invalidating expensive dependency installs on every code edit.
 
-### Instruction Reference
+```mermaid
+flowchart LR
+    subgraph WRONG["Anti-Pattern — Code edit busts npm ci cache every time"]
+        direction TB
+        W1["COPY . . (changes on every commit)"] --> W2["RUN npm ci (re-downloads 150MB!)"] --> W3["Slow 45s rebuilds"]
+    end
+
+    subgraph RIGHT["Best Practice — Cache dependencies + BuildKit mount"]
+        direction TB
+        R1["COPY package.json package-lock.json ./"] --> R2["RUN --mount=type=cache,target=/root/.npm npm ci"] --> R3["COPY src/ ./src/ (only layer rebuilt!)"] --> R4["Fast 2s incremental build"]
+    end
+```
+
+### Multi-Stage Image Size Reduction
+
+TypeScript compilers, build headers (`python3`, `gcc`, `make`), and `devDependencies` belong in a temporary `builder` stage—never in your final runtime image:
+
+<MathFormula
+  latex="R = \frac{B - F}{B} \times 100"
+  display
+  tooltip="Percentage footprint reduction from builder image size B to final runtime image size F. Multi-stage Node/Go builds routinely drop size by 85 to 95 percent."
+/>
+
+```mermaid
+flowchart LR
+    subgraph S1["Stage 1: builder (node:20-bookworm-slim ~910 MB)"]
+        direction TB
+        B1["Full Build Tools + devDeps"] --> B2["npm ci + tsc build -> /app/dist"]
+    end
+
+    subgraph S2["Stage 2: production (node:20-alpine ~78 MB)"]
+        direction TB
+        P1["Clean Alpine + dumb-init"] --> P2["Prod deps only + non-root USER node"] --> P3["Final Image (91.4% smaller!)"]
+    end
+
+    S1 -->|"COPY --from=builder"| S2
+```
+
+### Production Multi-Stage `Dockerfile` + `.dockerignore`
 
 ```dockerfile
-# Base image (always first)
-FROM node:18-alpine
+# syntax=docker/dockerfile:1.7
 
-# Set maintainer metadata
-LABEL maintainer="you@example.com"
-
-# Set working directory (creates it if not exists)
+# ============ Stage 1: Dependencies & Build ============
+FROM node:20.18-alpine3.20 AS builder
 WORKDIR /app
 
-# Set environment variable
+# 1. Dependency manifest first -> preserves BuildKit cache across source edits
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
+
+# 2. Copy only build inputs, compile, then prune devDependencies
+COPY tsconfig.json ./
+COPY src/ ./src/
+RUN npm run build && npm prune --omit=dev
+
+# ============ Stage 2: Minimal Runtime ============
+FROM node:20.18-alpine3.20 AS production
+
+# dumb-init acts as PID 1, forwards SIGTERM cleanly, and reaps zombie processes
+RUN apk add --no-cache dumb-init
+
+WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-# Copy files: COPY <src> <dest>
-COPY package*.json ./
+# Copy compiled artifacts and production-only node_modules owned by non-root user
+COPY --chown=node:node --from=builder /app/package.json ./
+COPY --chown=node:node --from=builder /app/node_modules ./node_modules
+COPY --chown=node:node --from=builder /app/dist ./dist
 
-# Run command during BUILD time
-RUN npm install --only=production
-
-# Copy the rest of source code
-COPY . .
-
-# Expose port (documentation only, doesn't publish)
+USER node
 EXPOSE 3000
 
-# Volume mount point
-VOLUME ["/app/data"]
+# Exec form (JSON array) ensures signals reach dumb-init without /bin/sh wrapper
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-# Set default user (never run as root in production!)
-USER node
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=5s \
-  CMD wget -qO- http://localhost:3000/health || exit 1
-
-# Command to run when container STARTS
-CMD ["node", "server.js"]
-```
-
-### COPY vs ADD vs RUN
-
-| Instruction  | When to Use                                      |
-| ------------ | ------------------------------------------------ |
-| `COPY`       | Simple file copying (preferred)                  |
-| `ADD`        | Copying + auto-extract tar files (use sparingly) |
-| `RUN`        | Execute commands during build                    |
-| `CMD`        | Default command at container start (overridable) |
-| `ENTRYPOINT` | Fixed command; `CMD` becomes its arguments       |
-
-### CMD vs ENTRYPOINT
-
-```dockerfile
-# CMD only — fully overridable
-CMD ["node", "server.js"]
-# docker run my-app python script.py   ← overrides CMD
-
-# ENTRYPOINT + CMD — ENTRYPOINT is fixed, CMD are default args
-ENTRYPOINT ["node"]
-CMD ["server.js"]
-# docker run my-app other.js   ← runs: node other.js
-```
-
-### Multi-Stage Build (Production Pattern)
-
-```dockerfile
-# ============ Stage 1: Builder ============
-FROM node:18 AS builder
-
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-
-COPY . .
-RUN npm run build   # produces /app/dist
-
-# ============ Stage 2: Production ============
-FROM node:18-alpine AS production
-
-WORKDIR /app
-
-# Only copy what we need from builder
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY package.json .
-
-ENV NODE_ENV=production
-USER node
-
-EXPOSE 3000
+ENTRYPOINT ["dumb-init", "--"]
 CMD ["node", "dist/server.js"]
 ```
 
-```mermaid
-graph LR
-    subgraph Stage1["Stage 1: builder node:18 ~900MB"]
-        S1A[Full Node.js] --> S1B[Install devDependencies]
-        S1B --> S1C[Compile TypeScript / Build]
-    end
-
-    subgraph Stage2["Stage 2: production node:18-alpine ~50MB"]
-        S2A[Alpine Node.js] --> S2B[Copy dist only]
-        S2B --> S2C["Final Image ✅"]
-    end
-
-    Stage1 -->|"COPY --from=builder"| Stage2
-```
-
-> **⚠️ Important:** Multi-stage builds drastically reduce final image size. A typical Node.js app goes from ~900MB → ~80MB.
-
-### Layer Caching Strategy
-
-```mermaid
-graph TB
-    subgraph WRONG["❌ Wrong Order — Cache busted on every code change"]
-        W1["COPY . ."] --> W2["RUN npm install"] --> W3["EXPOSE 3000"]
-    end
-
-    subgraph RIGHT["✅ Right Order — Only last COPY invalidates cache"]
-        R1["COPY package.json ./"] --> R2["RUN npm install"] --> R3["COPY . ."] --> R4["EXPOSE 3000"]
-    end
-```
-
-### .dockerignore File
+Always pair your Dockerfile with a strict `.dockerignore` so `.git`, host `node_modules`, and `.env` secrets never enter the build context:
 
 ```text
 # .dockerignore
 node_modules
-npm-debug.log
-.git
-.gitignore
-*.md
-.env
 dist
 coverage
-.DS_Store
+.git
+.env
+.env.*
+*.log
+*.md
 ```
+
+### Key Dockerfile Distinctions
+
+| Instruction Pair                | Critical Difference                                                                                            | Production Rule                                                                                             |
+| :------------------------------ | :------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
+| `COPY` vs `ADD`                 | `COPY` transfers local files transparently; `ADD` auto-extracts local `.tar` archives and supports remote URLs | Always use `COPY`; use `RUN curl` + checksum verify if fetching remote artifacts                            |
+| `RUN` vs `CMD`                  | `RUN` executes at **build time** and commits a new image layer; `CMD` executes at **runtime**                  | Never run DB migrations in `RUN`; run them in CI/CD or pre-start jobs                                       |
+| **Exec Form** vs **Shell Form** | `CMD ["node", "server.js"]` runs Node directly; `CMD node server.js` wraps it in `/bin/sh -c`                  | Always use JSON **exec form** so `SIGTERM` reaches your app during `docker stop`                            |
+| `ARG` vs `ENV`                  | `ARG` exists only during `docker build` (still visible in `docker history`); `ENV` persists at runtime         | **Never put API keys or passwords in `ARG` or `ENV`** — inject via runtime secrets or `--mount=type=secret` |
 
 ---
 
-## Docker Compose
+## 5. Multi-Container Compose, Networking & Persistent Storage
 
-Docker Compose lets you define and run **multi-container applications** using a single YAML file.
-
-### Full-Stack Architecture
+Docker Compose v2 (`docker compose`) turns multi-service topologies—with health-gated startup order, isolated bridge networks, and persistent storage—into a single declarative `compose.yaml` (note: modern Compose v2 omits the deprecated `version:` key).
 
 ```mermaid
-graph TB
-    subgraph compose["docker-compose.yml"]
-        direction TB
+flowchart TB
+    USER["External Client"] -->|":8080 -> :80"| NGINX
 
-        subgraph frontend["Frontend Service"]
-            FE["React App — port: 3000"]
-        end
-
-        subgraph backend["Backend Service"]
-            BE["Node.js API — port: 5000"]
-        end
-
-        subgraph db["Database Service"]
-            DB[("PostgreSQL — port: 5432")]
-        end
-
-        subgraph cache["Cache Service"]
-            REDIS["Redis — port: 6379"]
-        end
-
-        subgraph storage["Storage"]
-            VOL1["📁 postgres_data volume"]
-            VOL2["📁 redis_data volume"]
-        end
+    subgraph FE_NET["frontend-net (172.21.0.0/24) — Public Tier"]
+        NGINX["nginx:1.27-alpine Reverse Proxy"]
+        API_FE["api service (Dual-Homed)"]
+        NGINX -->|"http://api:3000 (Docker DNS)"| API_FE
     end
 
-    USER["👤 User"] -->|":3000"| FE
-    FE -->|"API calls :5000"| BE
-    BE -->|"queries"| DB
-    BE -->|"cache"| REDIS
-    DB --- VOL1
-    REDIS --- VOL2
+    subgraph BE_NET["backend-net (172.22.0.0/24, internal: true) — Private Tier"]
+        API_BE["api service (Shared Instance)"]
+        PG[("postgres:16-alpine :5432")]
+        REDIS[("redis:7-alpine :6379")]
+        API_BE -->|"pg_isready healthy"| PG
+        API_BE -->|"redis://redis:6379"| REDIS
+    end
+
+    API_FE -.->|"Dual-Homed Process"| API_BE
+    VOL_PG["Named Volume: postgres_data"] --- PG
+    VOL_RD["Named Volume: redis_data"] --- REDIS
 ```
 
-### docker-compose.yml Example
-
 ```yaml
-version: "3.9"
-
+# compose.yaml (Docker Compose v2)
 services:
-  # ---- Frontend ----
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+  nginx:
+    image: nginx:1.27-alpine
     ports:
-      - "3000:3000"
-    environment:
-      - REACT_APP_API_URL=http://localhost:5000
-    depends_on:
-      - backend
-    networks:
-      - app-network
-
-  # ---- Backend ----
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    ports:
-      - "5000:5000"
-    environment:
-      - NODE_ENV=development
-      - DB_HOST=db
-      - DB_PORT=5432
-      - DB_NAME=myapp
-      - DB_USER=postgres
-      - DB_PASSWORD=${DB_PASSWORD} # from .env file
-      - REDIS_URL=redis://cache:6379
-    depends_on:
-      db:
-        condition: service_healthy # wait for DB to be ready
-      cache:
-        condition: service_started
+      - "8080:80"
     volumes:
-      - ./backend:/app # bind mount for hot reload
-      - /app/node_modules # anonymous volume (don't overwrite)
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
     networks:
-      - app-network
+      - frontend-net
 
-  # ---- Database ----
-  db:
-    image: postgres:15-alpine
+  api:
+    build:
+      context: .
+      target: production
+    init: true
     environment:
-      - POSTGRES_DB=myapp
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=${DB_PASSWORD}
-    ports:
-      - "5432:5432"
+      NODE_ENV: production
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@postgres:5432/orders
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    networks:
+      - frontend-net
+      - backend-net
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: ["CMD-SHELL", "pg_isready -U app -d orders"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
-      - app-network
+      - backend-net
 
-  # ---- Cache ----
-  cache:
+  redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
-    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     networks:
-      - app-network
+      - backend-net
 
-  # ---- Optional: Database Admin UI ----
-  adminer:
-    image: adminer
-    ports:
-      - "8080:8080"
-    depends_on:
-      - db
-    networks:
-      - app-network
-    profiles:
-      - tools # only starts with: docker compose --profile tools up
-
-# Named volumes (persisted by Docker)
 volumes:
   postgres_data:
   redis_data:
 
-# Custom network
 networks:
-  app-network:
+  frontend-net:
     driver: bridge
+  backend-net:
+    driver: bridge
+    internal: true # Blocks outbound internet access from DB & cache containers!
 ```
 
-### Compose Commands
+### Networking & Storage Quick Comparison
 
-```bash
-# Start all services (builds if needed)
-docker compose up
+- **Always prefer User-Defined Bridge Networks** over the legacy default `bridge` network: custom bridges include Docker's **embedded DNS resolver (`127.0.0.11`)**, letting `api` resolve `postgres` and `redis` by service name automatically while keeping `nginx` blocked from touching `postgres` directly on `internal: true` networks.
 
-# Start in background
-docker compose up -d
+| Network Driver              | Behavior                                                           | When to Use                                                     |
+| :-------------------------- | :----------------------------------------------------------------- | :-------------------------------------------------------------- |
+| **`bridge` (User-Defined)** | Isolated L2/L3 software bridge with automatic service DNS          | 95% of single-host apps and Compose stacks                      |
+| **`host`**                  | Shares host network stack directly (zero NAT overhead, Linux only) | High-PPS proxies or telemetry collectors needing lowest latency |
+| **`none`**                  | Disables all networking (`lo` only)                                | Untrusted batch parsers, offline crypto signing workers         |
+| **`overlay`**               | VXLAN encrypted tunnel spanning multiple Docker Swarm hosts        | Multi-host Swarm clusters (Kubernetes uses CNI plugins instead) |
 
-# Build images before starting
-docker compose up --build
-
-# Start specific service only
-docker compose up backend
-
-# Stop all services
-docker compose down
-
-# Stop AND remove volumes (⚠️ deletes data!)
-docker compose down -v
-
-# View logs for all services
-docker compose logs
-
-# View logs for specific service (follow)
-docker compose logs -f backend
-
-# Scale a service
-docker compose up -d --scale backend=3
-
-# Run one-off command in a service
-docker compose exec backend bash
-docker compose run --rm backend npm run migrate
-
-# List running services
-docker compose ps
-```
+| Storage Type                                    | Lifetime & Owner                                                    | Best Use Case                                                 |
+| :---------------------------------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------ |
+| **Named Volume (`postgres_data:/var/lib/...`)** | Managed by Docker; survives `docker rm` and `docker compose down`   | Stateful databases, Redis AOF logs, persistent upload buckets |
+| **Bind Mount (`./src:/app/src`)**               | Direct host path mapped into container                              | Local development hot-reload, `:ro` mounted `nginx.conf`      |
+| **`tmpfs` Mount (`--tmpfs /run/secrets`)**      | Stored strictly in host RAM; vanishes immediately on container stop | Ephemeral TLS keys, scratch caches, high-speed CI test DBs    |
 
 ---
 
-## Real-World Examples
+## 6. Production JavaScript / Node.js Examples + Live Playground
 
-### Example 1: Node.js REST API
+### A. Container-Ready Node.js Service (`src/server.mjs`)
 
-**Project structure:**
+Inside Docker, `docker stop` sends `SIGTERM` and waits **10 seconds** before firing `SIGKILL` (`Exit 137`). A production Node.js container must expose `/healthz` (process alive) and `/readyz` (accepting traffic), drain in-flight HTTP requests on `SIGTERM`, and log structured JSON to `stdout`.
 
-```text
-my-api/
-├── Dockerfile
-├── .dockerignore
-├── package.json
-└── src/
-    └── server.js
-```
+```javascript
+// src/server.mjs — Graceful-shutdown HTTP service built for Docker PID 1 + Healthchecks
+import http from "node:http";
 
-```dockerfile
-FROM node:18-alpine
+export function createContainerServer({
+  shutdownTimeoutMs = 8000,
+  port = 3000,
+  logger = console.log,
+} = {}) {
+  let isShuttingDown = false;
+  let inFlightRequests = 0;
 
-RUN apk add --no-cache dumb-init
+  const logEvent = (level, msg, meta = {}) => {
+    logger(
+      JSON.stringify({ ts: new Date().toISOString(), level, msg, ...meta })
+    );
+  };
 
-WORKDIR /app
-
-COPY package*.json ./
-RUN npm ci --only=production
-
-COPY src/ ./src/
-
-USER node
-EXPOSE 3000
-
-ENTRYPOINT ["dumb-init", "--"]
-CMD ["node", "src/server.js"]
-```
-
-```bash
-docker build -t my-api:latest .
-docker run -d \
-  --name my-api \
-  -p 3000:3000 \
-  -e NODE_ENV=production \
-  --restart unless-stopped \
-  my-api:latest
-```
-
----
-
-### Example 2: Python Flask App with Redis
-
-```yaml
-# docker-compose.yml
-version: "3.9"
-
-services:
-  web:
-    build: .
-    ports:
-      - "5000:5000"
-    environment:
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
-
-  redis:
-    image: redis:7-alpine
-```
-
-```dockerfile
-# Dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-CMD ["python", "app.py"]
-```
-
-```python
-# app.py
-from flask import Flask
-import redis, os
-
-app = Flask(__name__)
-cache = redis.Redis(host=os.environ.get('REDIS_HOST', 'localhost'))
-
-@app.route('/')
-def hello():
-    count = cache.incr('hits')
-    return f'Hello! Page views: {count}'
-
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
-```
-
----
-
-### Example 3: Nginx as Reverse Proxy
-
-```mermaid
-graph LR
-    USER["👤 User"] -->|":80 / :443"| NGINX["Nginx Container"]
-    NGINX -->|":3000"| APP1["App 1 Container"]
-    NGINX -->|":4000"| APP2["App 2 Container"]
-    NGINX -->|":5000"| APP3["App 3 Container"]
-```
-
-```yaml
-# docker-compose.yml
-version: "3.9"
-
-services:
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-    depends_on:
-      - app1
-      - app2
-
-  app1:
-    build: ./app1
-    expose:
-      - "3000" # internal only, not published to host
-
-  app2:
-    build: ./app2
-    expose:
-      - "4000"
-```
-
-```nginx
-# nginx.conf
-events {}
-http {
-  server {
-    listen 80;
-
-    location /api/v1/ {
-      proxy_pass http://app1:3000/;
+  const server = http.createServer(async (req, res) => {
+    if (req.url === "/healthz") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({ ok: true, uptimeSec: Math.round(process.uptime()) })
+      );
+      return;
     }
 
-    location /api/v2/ {
-      proxy_pass http://app2:4000/;
+    if (req.url === "/readyz") {
+      // Returning 503 immediately signals load balancers / proxies to drain connections
+      const status = isShuttingDown ? 503 : 200;
+      res.writeHead(status, { "content-type": "application/json" });
+      res.end(JSON.stringify({ ready: !isShuttingDown, inFlightRequests }));
+      return;
     }
+
+    if (isShuttingDown) {
+      res.writeHead(503, {
+        Connection: "close",
+        "content-type": "application/json",
+      });
+      res.end(
+        JSON.stringify({ error: "Server draining for container shutdown" })
+      );
+      return;
+    }
+
+    inFlightRequests++;
+    try {
+      // Simulate request work (e.g. Postgres / Redis query)
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ service: "orders-api", status: "ok" }));
+    } finally {
+      inFlightRequests--;
+    }
+  });
+
+  async function shutdown(signal) {
+    if (isShuttingDown) return 0;
+    isShuttingDown = true;
+    logEvent("info", "Received shutdown signal; draining connections", {
+      signal,
+      inFlightRequests,
+    });
+
+    const forceTimer = setTimeout(() => {
+      logEvent("error", "Drain deadline exceeded; closing remaining sockets", {
+        inFlightRequests,
+      });
+      server.closeAllConnections?.();
+    }, shutdownTimeoutMs);
+    forceTimer.unref();
+
+    await new Promise((resolve) => {
+      server.close(() => {
+        clearTimeout(forceTimer);
+        logEvent("info", "All HTTP connections drained cleanly");
+        resolve();
+      });
+      server.closeIdleConnections?.();
+    });
+
+    return 0;
+  }
+
+  return {
+    server,
+    shutdown,
+    listen: () => new Promise((r) => server.listen(port, "0.0.0.0", r)),
+  };
+}
+```
+
+### B. Programmatic Docker Engine Client over `/var/run/docker.sock` (`docker-engine-client.mjs`)
+
+Every `docker` CLI subcommand calls Docker Engine's REST API directly over a local Unix domain socket (`/var/run/docker.sock`). Here is a zero-dependency Node.js client you can use for custom deployment tooling, health auditors, or CI test runners (mirroring Testcontainers internals):
+
+```javascript
+// docker-engine-client.mjs — Zero-dependency Docker Engine REST API client
+import http from "node:http";
+
+export class DockerSocketClient {
+  constructor({ socketPath = "/var/run/docker.sock", timeoutMs = 5000 } = {}) {
+    this.socketPath = socketPath;
+    this.timeoutMs = timeoutMs;
+  }
+
+  request(method, path, body = null) {
+    return new Promise((resolve, reject) => {
+      const payload = body ? JSON.stringify(body) : null;
+      const req = http.request(
+        {
+          socketPath: this.socketPath,
+          path,
+          method,
+          headers: payload
+            ? {
+                "content-type": "application/json",
+                "content-length": Buffer.byteLength(payload),
+              }
+            : {},
+          timeout: this.timeoutMs,
+        },
+        (res) => {
+          const chunks = [];
+          res.on("data", (c) => chunks.push(c));
+          res.on("end", () => {
+            const raw = Buffer.concat(chunks).toString("utf8");
+            const data = raw ? JSON.parse(raw) : null;
+            if (res.statusCode >= 400) {
+              return reject(
+                new Error(
+                  `Docker Engine ${res.statusCode}: ${data?.message || raw}`
+                )
+              );
+            }
+            resolve(data);
+          });
+        }
+      );
+
+      req.on("timeout", () =>
+        req.destroy(new Error(`Docker socket timeout (${path})`))
+      );
+      req.on("error", reject);
+      if (payload) req.write(payload);
+      req.end();
+    });
+  }
+
+  listContainers({ all = false } = {}) {
+    return this.request("GET", `/v1.45/containers/json?all=${all}`);
+  }
+
+  inspectContainer(id) {
+    return this.request(
+      "GET",
+      `/v1.45/containers/${encodeURIComponent(id)}/json`
+    );
+  }
+
+  getOneShotStats(id) {
+    return this.request(
+      "GET",
+      `/v1.45/containers/${encodeURIComponent(id)}/stats?stream=false`
+    );
   }
 }
 ```
 
----
+### C. Try It Live in Your Browser: Docker Runtime & Cache Simulator
 
-## Networking
+Experiment directly with Dockerfile layer invalidation (`COPY . .` vs `COPY package*.json`), Bridge DNS segmentation, and Linux `cgroups v2` CPU/OOM limits right here—edit the inputs (`commit2`, `--cpus`, `heapUsedMb`) and click **Run Code**:
 
-```mermaid
-graph TB
-    subgraph host["Host Machine"]
-        subgraph net1["bridge network: app-network"]
-            A["web container 172.20.0.2"]
-            B["db container 172.20.0.3"]
-            C["cache container 172.20.0.4"]
-            A <-->|"web → db:5432"| B
-            A <-->|"web → cache:6379"| C
-        end
-
-        subgraph net2["bridge network: monitoring-network"]
-            D[prometheus]
-            E[grafana]
-            D <--> E
-        end
-
-        GW[Docker Bridge Gateway]
-    end
-
-    INTERNET["🌐 Internet"] -->|"Port 80 → web:80"| A
-    net1 --- GW
-    net2 --- GW
-    GW --- INTERNET
-```
-
-### Network Types
-
-| Type      | Description                          | Use Case            |
-| --------- | ------------------------------------ | ------------------- |
-| `bridge`  | Default. Isolated virtual network    | Most apps           |
-| `host`    | Container uses host network directly | High performance    |
-| `none`    | No network                           | Completely isolated |
-| `overlay` | Multi-host networking                | Docker Swarm        |
-| `macvlan` | Container gets its own MAC address   | Legacy apps         |
-
-```bash
-# Create a custom network
-docker network create my-network
-
-# Containers on same network reach each other by service name
-docker run -d --network my-network --name db postgres
-docker run -d --network my-network --name web my-app
-# web → connects to db at: postgres://db:5432/...
-
-# List and inspect
-docker network ls
-docker network inspect my-network
-```
+<CodePlayground
+  title="Docker Runtime, Layer Cache & cgroups Simulator"
+  description="Simulates OverlayFS content-addressable layer caching, user-defined bridge DNS isolation, and cgroups v2 CPU/OOM Exit 137 detection."
+  :code="dockerPlaygroundCode"
+  editorHeight="340px"
+/>
 
 ---
 
-## Volumes & Storage
+## 7. Real-World Use Cases
 
-```mermaid
-graph LR
-    subgraph BM["Bind Mount"]
-        BM1["/host/path ←→ /container/path"]
-    end
+<div class="concept-grid">
 
-    subgraph NV["Named Volume"]
-        NV1["docker volume ←→ /container/path"]
-    end
+<ConceptCard title="Polyglot Microservice Isolation" icon="🧩" difficulty="intermediate" :tags="['microservices', 'node', 'python']">
+Package Node.js gateways, Python ML workers, and Go gRPC services into independent images pinned by digest so teams upgrade language runtimes without host library conflicts.
+</ConceptCard>
 
-    subgraph AV["Anonymous Volume"]
-        AV1["/container/path auto-managed"]
-    end
+<ConceptCard title="Zero-Setup Local Dev & Ephemeral DBs" icon="💻" difficulty="beginner" :tags="['compose', 'postgres', 'dx']">
+Replace multi-page onboarding docs with a single <code>docker compose up</code> stack featuring seeded PostgreSQL, Redis, and Mailpit plus <code>service_healthy</code> readiness gates.
+</ConceptCard>
 
-    subgraph TF["tmpfs Mount"]
-        TF1["In-memory only"]
-    end
+<ConceptCard title="Reproducible CI/CD Testcontainers" icon="🧪" difficulty="intermediate" :tags="['ci-cd', 'testing', 'tmpfs']">
+Spin up real ephemeral PostgreSQL, Kafka, and MinIO containers via <code>/var/run/docker.sock</code> mounted on <code>tmpfs</code> in CI so integration tests run in seconds with zero shared state.
+</ConceptCard>
 
-    BM -->|"✅ Dev: hot reload"| DEV[Development]
-    NV -->|"✅ Prod: databases"| PROD[Production]
-    AV -->|"⚠️ Temp data"| TEMP[Temporary]
-    TF -->|"✅ Secrets/tokens"| SEC[Security]
-```
+<ConceptCard title="Edge Reverse Proxy & API Gateway" icon="🛡️" difficulty="intermediate" :tags="['nginx', 'networking', 'tls']">
+Terminate TLS in an Nginx container on a public <code>frontend-net</code> bridge while keeping internal microservices and databases reachable only over private <code>internal: true</code> Compose bridges.
+</ConceptCard>
 
-```bash
-# Named volume (managed by Docker — preferred for databases)
-docker run -v postgres_data:/var/lib/postgresql/data postgres
+<ConceptCard title="Security-Hardened FinTech Workloads" icon="🔐" difficulty="advanced" :tags="['non-root', 'seccomp', 'distroless']">
+Deploy multi-stage <code>alpine</code> or Distroless images running as non-root <code>USER</code> with <code>--cap-drop=ALL</code>, read-only root filesystems, and <code>docker scout</code> CVE gates.
+</ConceptCard>
 
-# Bind mount (development — hot reload)
-docker run -v ./src:/app/src my-app
+<ConceptCard title="Elastic Autoscaling Workers" icon="⚡" difficulty="intermediate" :tags="['sigterm', 'healthcheck', 'workers']">
+Ship stateless queue consumers configured with <code>dumb-init</code>, <code>SIGTERM</code> connection draining, and explicit <code>--memory</code> / <code>--cpus</code> bounds for predictable pod scheduling.
+</ConceptCard>
 
-# Read-only bind mount (config files)
-docker run -v /host/config:/app/config:ro my-app
-
-# tmpfs mount (sensitive data — in memory only)
-docker run --tmpfs /app/tmp my-app
-
-# Manage volumes
-docker volume ls
-docker volume create my-data
-docker volume inspect my-data
-docker volume rm my-data
-
-# Backup a named volume
-docker run --rm \
-  -v my-data:/data \
-  -v $(pwd):/backup \
-  alpine tar czf /backup/backup.tar.gz /data
-```
+</div>
 
 ---
 
-## When to Use Docker
+## 8. Decision Flowchart, Production Pitfalls & Knowledge Check
 
 ```mermaid
 flowchart TD
-    START(["🤔 Should I use Docker?"]) --> Q1
+    START{"Should you containerize<br/>this workload?"}
 
-    Q1{"Is your app\ndeveloped by a team?"}
-    Q1 -->|Yes| USE1["✅ Use Docker\nConsistent dev environments"]
-    Q1 -->|No| Q2
+    START -->|"Local CLI script<br/>no dependencies"| SKIP["Skip Docker<br/>Run native binary directly"]
+    START -->|"Server app, API,<br/>DB, or CI pipeline"| CHOOSE{"Choose Base Image Strategy"}
 
-    Q2{"Does it run on\nservers or cloud?"}
-    Q2 -->|Yes| USE2["✅ Use Docker\nReliable, portable deployments"]
-    Q2 -->|No| Q3
-
-    Q3{"Multiple services\nor dependencies?"}
-    Q3 -->|Yes| USE3["✅ Use Docker Compose\nOrchestrate services easily"]
-    Q3 -->|No| Q4
-
-    Q4{"Simple one-off\nlocal script?"}
-    Q4 -->|Yes| SKIP["⚠️ Maybe skip Docker\nOverkill for scripts"]
-    Q4 -->|No| USE4["✅ Use Docker\nPortability benefits"]
+    CHOOSE -->|"Maximum security & smallest size<br/>(Go / Rust / compiled JS)"| DISTRO["Distroless / Scratch<br/>(2 MB – 45 MB, zero shell)"]
+    CHOOSE -->|"Need sh / apk debugging tools<br/>& small footprint"| ALPINE["Pinned Alpine<br/>(node:20.18-alpine3.20 ~78 MB)"]
+    CHOOSE -->|"C extensions / glibc required<br/>(Python ML, sharp, canvas)"| SLIM["Debian Slim<br/>(node:20-bookworm-slim / python:3.12-slim)"]
 ```
 
-### Ideal Use Cases
+::: warning Production Pitfalls to Guard Against
 
-| Scenario                 | Why Docker Helps                                 |
-| ------------------------ | ------------------------------------------------ |
-| 🚀 **Microservices**     | Isolate and deploy each service independently    |
-| 🔄 **CI/CD Pipelines**   | Reproducible build & test environments           |
-| 🌍 **Multi-environment** | Dev → Staging → Prod with identical containers   |
-| 🧪 **Testing**           | Spin up fresh DB instances per test suite        |
-| 📦 **Legacy migration**  | Containerize old apps without changing them      |
-| 🔧 **Local dev setup**   | `docker compose up` replaces installing 10 tools |
-| ☁️ **Cloud deployment**  | Native support in AWS ECS, GKE, Azure ACI        |
+1. **Swallowed `SIGTERM` at `PID 1`:** Using shell form (`CMD node server.js`) launches `/bin/sh -c` as `PID 1`, delaying container shutdowns by 10 full seconds before `SIGKILL` corrupts in-flight writes. Always use exec array form paired with `init: true` or `dumb-init`.
+2. **Baking Secrets Into Image Layers:** Deleting an `.env` file in a later `RUN rm .env` instruction does **not** remove it—the bytes remain readable in earlier immutable OverlayFS layers via `docker history` or `docker save`. Exclude secrets in `.dockerignore` and inject them only at runtime.
+3. **Node.js Ignoring Container Memory Caps Without Tuning:** Older workloads unaware of `cgroups` limits or holding unbounded in-memory caches hit `Exit 137` (`OOMKilled`). Always set `--memory` + `NODE_OPTIONS=--max-old-space-size=...` and monitor `docker inspect`.
+4. **Assuming `EXPOSE` Publishes Host Ports:** `EXPOSE 3000` is purely documentation metadata. You must explicitly map `-p 127.0.0.1:3000:3000` (or Compose `ports:`) to expose ports, and bind `127.0.0.1` for local DBs so Docker does not bypass your host firewall.
+5. **Forgetting Named Volumes on Databases:** Without `-v postgres_data:/var/lib/postgresql/data`, running `docker compose down` or `docker rm` permanently destroys all data stored inside the writable OverlayFS layer.
+   :::
 
-### When NOT to Use Docker
+### Mastery Checklist
 
-| Scenario                | Reason                          |
-| ----------------------- | ------------------------------- |
-| Desktop GUI apps        | Complex X11 forwarding required |
-| Tiny one-person scripts | Overhead not worth it           |
-| Embedded / IoT systems  | Resource constrained            |
+- [ ] I can explain **Namespaces**, **`cgroups v2`**, and **OverlayFS** and why containers differ from VMs.
+- [ ] I structure **Dockerfiles** with manifests (`package*.json`) before source code and use **multi-stage builds**.
+- [ ] I run containers as a **non-root `USER`**, drop Linux capabilities (`--cap-drop=ALL`), and keep secrets out of build layers.
+- [ ] I design **Compose v2** stacks with isolated bridge networks (`internal: true`), `service_healthy` checks, and **named volumes**.
+- [ ] I implement **`SIGTERM` graceful shutdown** handlers and debug `Exit 137` / `HEALTHCHECK` failures systematically.
+
+<Quiz
+  quiz-id="06-microservices-docker"
+  title="Docker & Containerization Knowledge Check"
+  description="Test your mastery of Linux kernel primitives, Dockerfile layer caching, multi-stage builds, networking, and production container safety."
+  :questions="dockerQuizQuestions"
+/>
+
+<RelatedConcepts
+  :related="[
+    {
+      slug: '06-microservices/README',
+      title: 'Microservices Overview',
+      icon: '🔧',
+      description: 'Monolith vs. microservices, API gateways, service discovery, and deployment units.'
+    },
+    {
+      slug: '06-microservices/distributed-systems',
+      title: 'Distributed Systems',
+      icon: '🌐',
+      description: 'CAP/PACELC, Raft consensus, circuit breakers, consistent hashing, and Saga rollbacks.'
+    },
+    {
+      slug: '06-microservices/grpc',
+      title: 'gRPC & Protocol Buffers',
+      icon: '⚡',
+      description: 'High-performance binary RPC between containerized backend microservices.'
+    },
+    {
+      slug: '08-case-studies/04-ecommerce-microservices',
+      title: 'Case Study: E-Commerce Services',
+      icon: '🛒',
+      description: 'End-to-end multi-service container architecture with Postgres, Redis, and async queues.'
+    },
+    {
+      slug: '10-monitoring/prometheus-grafana',
+      title: 'Prometheus & Grafana',
+      icon: '📊',
+      description: 'Scrape cAdvisor container metrics, cgroup CPU throttling, and /healthz uptime.'
+    }
+  ]"
+/>
 
 ---
 
-## Best Practices
-
-### Dockerfile Best Practices
-
-```dockerfile
-# ✅ Use specific versions (not :latest)
-FROM node:18.17.0-alpine3.18
-
-# ✅ Combine RUN commands to reduce layers
-RUN apt-get update && \
-    apt-get install -y curl git && \
-    rm -rf /var/lib/apt/lists/*
-
-# ✅ Copy dependencies FIRST for layer caching
-COPY package*.json ./
-RUN npm ci
-
-# Then copy source (changes more often)
-COPY src/ ./src/
-
-# ✅ Use non-root user
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
-USER appuser
-
-# ✅ Add health check
-HEALTHCHECK --interval=30s CMD wget -qO- http://localhost:3000/health || exit 1
-
-# ❌ NEVER store secrets in images
-# ENV SECRET_KEY=abc123   ← DO NOT DO THIS
-```
-
-### Security Best Practices
-
-```bash
-# Scan image for vulnerabilities
-docker scout cves my-app:latest
-
-# Run with limited capabilities
-docker run --cap-drop=ALL --cap-add=NET_BIND_SERVICE my-app
-
-# Run as read-only filesystem
-docker run --read-only my-app
-
-# Limit memory and CPU
-docker run \
-  --memory="512m" \
-  --cpus="1.5" \
-  my-app
-```
-
----
-
-## Common Pitfalls
-
-| Pitfall               | Symptom                      | Fix                                     |
-| --------------------- | ---------------------------- | --------------------------------------- |
-| Using `:latest` tag   | Unpredictable builds         | Pin to specific version: `node:18.17.0` |
-| Running as root       | Security risk                | Add `USER node` in Dockerfile           |
-| Large image size      | Slow pulls & deploys         | Use Alpine base + multi-stage builds    |
-| Hardcoded config      | Can't change without rebuild | Use environment variables               |
-| Data loss on `rm`     | DB data disappears           | Mount named volumes for stateful data   |
-| Wrong layer order     | Slow rebuilds                | Order: deps first, source last          |
-| Secrets in Dockerfile | Credentials in git history   | Use `.env` files + add to `.gitignore`  |
-| PID 1 signal problem  | Container won't stop cleanly | Use `dumb-init` or `tini` as entrypoint |
-
-> **⚠️ Warning:** `EXPOSE` does **NOT** publish ports — it's documentation only. Use `-p 8080:80` or `ports:` in compose to actually publish.
-
-> **⚠️ Warning:** Data is lost when a container is removed unless you use volumes. Always use named volumes for databases.
-
----
-
-## Quick Reference Cheat Sheet
-
-```bash
-# ===== IMAGES =====
-docker pull <image>                          # Download image
-docker build -t <name>:<tag> .               # Build from Dockerfile
-docker images                                # List images
-docker rmi <image>                           # Remove image
-docker push <name>:<tag>                     # Push to registry
-
-# ===== CONTAINERS =====
-docker run -d -p <h>:<c> --name <n> <image> # Run detached with port
-docker run -it <image> bash                  # Interactive shell
-docker ps                                    # List running
-docker ps -a                                 # List all
-docker stop / start / rm <name>             # Lifecycle
-docker logs -f <name>                        # Follow logs
-docker exec -it <name> bash                  # Shell into running
-docker stats                                 # Resource usage
-
-# ===== COMPOSE =====
-docker compose up -d                         # Start all (detached)
-docker compose up -d --build                 # Rebuild and start
-docker compose down                          # Stop and remove
-docker compose down -v                       # Also remove volumes
-docker compose logs -f <service>             # Follow service logs
-docker compose exec <service> bash           # Shell into service
-docker compose ps                            # List services
-
-# ===== CLEANUP =====
-docker container prune                       # Remove stopped containers
-docker image prune -a                        # Remove unused images
-docker volume prune                          # Remove unused volumes
-docker system prune -a --volumes             # Remove everything unused
-```
-
----
-
-_Guide covers Docker 24.x / Compose v2.x_
+➡️ **Next:** [gRPC & Protocol Buffers →](./grpc.md) — or return to [Microservices Overview →](./README.md)
