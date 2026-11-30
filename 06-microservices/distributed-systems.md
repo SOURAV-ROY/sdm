@@ -1,55 +1,219 @@
 ---
 title: Distributed Systems
 related:
-  - microservices/docker
-  - microservices/grpc
-  - microservices/model-context-protocol
   - microservices/README
-  - microservices/role-menu-permission
+  - databases/distributed-databases
+  - scalability/load-balancing
+  - messaging/dead-letter-queues
+  - design-patterns/saga-pattern
 ---
+
+<script setup>
+const distributedPlaygroundCode = `// Interactive Distributed Systems Simulator
+// Demonstrates: 1) Circuit Breaker (CLOSED -> OPEN -> HALF_OPEN -> CLOSED)
+//               2) Saga Orchestrator with Reverse Compensating Rollback
+//               3) Consistent Hash Ring Rebalancing (Virtual Nodes)
+// Click "Run Code" to execute all 3 distributed patterns in your browser!
+
+// === 1. Circuit Breaker Simulator ===
+class CircuitBreaker {
+  constructor({ failureThreshold = 3, recoveryTimeoutMs = 5000 } = {}) {
+    this.failureThreshold = failureThreshold;
+    this.recoveryTimeoutMs = recoveryTimeoutMs;
+    this.state = "CLOSED";
+    this.failures = 0;
+    this.openedAt = 0;
+    this.nowMs = 0;
+  }
+
+  advanceClock(ms) { this.nowMs += ms; }
+
+  call(fn) {
+    if (this.state === "OPEN") {
+      if (this.nowMs - this.openedAt >= this.recoveryTimeoutMs) {
+        this.state = "HALF_OPEN";
+      } else {
+        return { ok: false, state: this.state, fallback: "FAIL_FAST_QUEUED" };
+      }
+    }
+
+    try {
+      const value = fn();
+      this.failures = 0;
+      this.state = "CLOSED";
+      return { ok: true, state: this.state, value };
+    } catch (err) {
+      this.failures++;
+      if (this.state === "HALF_OPEN" || this.failures >= this.failureThreshold) {
+        this.state = "OPEN";
+        this.openedAt = this.nowMs;
+      }
+      return { ok: false, state: this.state, error: err.message };
+    }
+  }
+}
+
+log("=== 1. Circuit Breaker State Machine ===");
+const cb = new CircuitBreaker({ failureThreshold: 3, recoveryTimeoutMs: 5000 });
+let downstreamHealthy = false;
+const callPayment = () => {
+  if (!downstreamHealthy) throw new Error("504 Gateway Timeout");
+  return "txn_ok";
+};
+
+for (let i = 1; i <= 4; i++) {
+  log("  Call #" + i + ":", cb.call(callPayment));
+}
+cb.advanceClock(5500);
+downstreamHealthy = true;
+log("  After 5.5s cooldown (HALF_OPEN probe):", cb.call(callPayment));
+log("  Next call (recovered):", cb.call(callPayment));
+
+// === 2. Saga Pattern with Reverse Compensation ===
+function runOrderSaga() {
+  const ctx = { orderId: "ord-77" };
+  const logTrail = [];
+  const steps = [
+    {
+      name: "ReservePayment",
+      run: () => { ctx.paymentId = "pay-10"; return "Authorized $120"; },
+      undo: () => "Refunded " + ctx.paymentId,
+    },
+    {
+      name: "ReserveInventory",
+      run: () => { ctx.resId = "res-88"; return "Locked 2x GPU"; },
+      undo: () => "Released " + ctx.resId,
+    },
+    {
+      name: "CreateShipment",
+      run: () => { throw new Error("Carrier API unavailable"); },
+      undo: () => "Cancelled label",
+    },
+  ];
+
+  const completed = [];
+  for (const step of steps) {
+    try {
+      const msg = step.run();
+      completed.push(step);
+      logTrail.push("  DO   [" + step.name + "] -> " + msg);
+    } catch (err) {
+      logTrail.push("  FAIL [" + step.name + "] -> " + err.message);
+      for (const done of [...completed].reverse()) {
+        logTrail.push("  UNDO [" + done.name + "] -> " + done.undo());
+      }
+      return { status: "ROLLED_BACK", logTrail };
+    }
+  }
+  return { status: "COMMITTED", logTrail };
+}
+
+log("\\n=== 2. Saga Orchestrator (Automatic Reverse Rollback) ===");
+const sagaOut = runOrderSaga();
+sagaOut.logTrail.forEach((line) => log(line));
+log("  Final Saga Status:", sagaOut.status);
+
+// === 3. Consistent Hash Ring (Virtual Nodes + Murmur3 Avalanche Mix) ===
+function mixHash32(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+class MiniHashRing {
+  constructor(vnodes = 150) {
+    this.vnodes = vnodes;
+    this.ring = [];
+  }
+  addNode(node) {
+    for (let i = 0; i < this.vnodes; i++) {
+      this.ring.push({ hash: mixHash32(node + "#vnode:" + i), node });
+    }
+    this.ring.sort((a, b) => a.hash - b.hash);
+  }
+  getNode(key) {
+    const h = mixHash32(key);
+    let lo = 0, hi = this.ring.length - 1, ans = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (this.ring[mid].hash >= h) { ans = mid; hi = mid - 1; }
+      else { lo = mid + 1; }
+    }
+    return this.ring[ans].node;
+  }
+}
+
+const ring = new MiniHashRing(150);
+["shard-A", "shard-B", "shard-C"].forEach((n) => ring.addNode(n));
+const keys = Array.from({ length: 1000 }, (_, i) => "user:" + i);
+const before = keys.map((k) => ring.getNode(k));
+ring.addNode("shard-D");
+const after = keys.map((k) => ring.getNode(k));
+const moved = before.filter((n, idx) => n !== after[idx]).length;
+
+log("\\n=== 3. Consistent Hashing (Adding 4th Shard Across 1,000 Keys) ===");
+log("Keys remapped:", moved + "/1000 (" + ((moved / 1000) * 100).toFixed(1) + "% — ~25% ideal vs ~75% with hash % N!)");`;
+</script>
 
 # 🌐 Distributed Systems — Complete Guide
 
 <DifficultyBadge level="intermediate" />
 
-A distributed system is a collection of independent computers that appear to the user as a single coherent system. They communicate via a network to coordinate their work.
+> Designing reliable software over unreliable networks — mastering CAP/PACELC, consensus (Raft), consistent hashing, circuit breakers, sagas, and distributed tracing.
+
+::: info Prerequisites
+This guide connects cleanly with **[Microservices Overview →](./README.md)**, **[Distributed Databases →](../03-databases/distributed-databases.md)**, and **[Dead Letter Queues →](../05-messaging/dead-letter-queues.md)**.
+:::
+
+A **distributed system** is a collection of independent nodes connected over a network that coordinate via message passing to look like one unified platform to users. Unlike a single-process monolith sharing RAM and ACID SQL locks, distributed systems must survive **partial failures**: one service hangs, packets drop, clocks drift, or a network cable splits a cluster in two.
+
+::: tip TL;DR — The 4 Core Rules of Distributed Systems
+
+- **Assume Partial Failure:** Networks drop packets and time out. Every remote call needs a strict **timeout**, bounded **retries with jitter**, **circuit breaking**, and **idempotency keys**.
+- **Respect CAP & PACELC:** Network partitions happen; choose **CP** (consistency over availability) or **AP** (availability over strict freshness). In healthy operation (`Else`), trade **Latency (`L`)** against **Consistency (`C`)**.
+- **Scale & Coordinate Without Global Locks:** Use **Raft** quorums for leader state, **Consistent Hashing** for partition routing, and **Sagas + Transactional Outbox** instead of blocking 2-Phase Commit across microservices.
+- **Observe Everything:** Propagate W3C `trace_id` headers across HTTP, gRPC, and Kafka hops so Logs, Metrics, and Traces correlate into one request timeline.
+  :::
 
 ---
 
-## 1. Core Architecture Overview
+## 1. Core Reference Architecture & The 8 Network Fallacies
+
+In a production distributed backend, clients enter through load balancers and an API Gateway, microservices own isolated datastores (**Database per Service**), and async domain events flow through a message bus:
 
 ```mermaid
-graph TB
-    subgraph Clients
-        C1[📱 Mobile Client]
-        C2[🖥️ Web Browser]
-        C3[🔧 API Client]
+flowchart TB
+    subgraph Clients["Clients"]
+        C1["Mobile Client"]
+        C2["Web Browser"]
+        C3["API Partner"]
     end
 
-    subgraph "Load Balancer Layer"
-        LB[⚖️ Load Balancer\nNginx / HAProxy]
+    LB["Load Balancer<br/>(Nginx / Envoy)"]
+    GW["API Gateway<br/>(Auth · Rate Limits · Routing)"]
+
+    subgraph Mesh["Microservices Layer"]
+        S1["Order Service"]
+        S2["User Service"]
+        S3["Inventory Service"]
+        S4["Payment Service"]
     end
 
-    subgraph "API Gateway"
-        GW[🔀 API Gateway\nRate Limiting · Auth · Routing]
-    end
+    MQ["Event Bus / Queue<br/>(Kafka / RabbitMQ)"]
 
-    subgraph "Service Mesh"
-        S1[🛒 Order Service]
-        S2[👤 User Service]
-        S3[📦 Inventory Service]
-        S4[💳 Payment Service]
-    end
-
-    subgraph "Message Bus"
-        MQ[📨 Message Queue\nKafka / RabbitMQ]
-    end
-
-    subgraph "Data Layer"
-        DB1[(🗄️ Orders DB\nPostgres)]
-        DB2[(🗄️ Users DB\nMongo)]
-        DB3[(⚡ Cache\nRedis)]
-        DB4[(🔍 Search\nElastic)]
+    subgraph Data["Isolated Data Stores"]
+        DB1[("Orders DB<br/>(PostgreSQL)")]
+        DB2[("Users DB<br/>(MongoDB)")]
+        DB3[("Hot Cache<br/>(Redis)")]
+        DB4[("Search Index<br/>(Elasticsearch)")]
     end
 
     C1 & C2 & C3 --> LB --> GW
@@ -61,470 +225,71 @@ graph TB
     S1 --> DB4
 ```
 
----
+### The 8 Fallacies of Distributed Computing
 
-## 2. The 8 Fallacies of Distributed Systems
+Every subtle distributed outage starts when code implicitly relies on one of Peter Deutsch's **8 Fallacies**:
 
-> [!CAUTION]
-> These are common wrong assumptions developers make. Ignoring them causes production failures.
-
-| #   | Fallacy                    | Reality                               |
-| --- | -------------------------- | ------------------------------------- |
-| 1   | The network is reliable    | Packets drop, connections time out    |
-| 2   | Latency is zero            | Every network hop adds delay          |
-| 3   | Bandwidth is infinite      | You can saturate links                |
-| 4   | The network is secure      | Assume adversarial conditions         |
-| 5   | Topology doesn't change    | IPs change, nodes go down             |
-| 6   | There is one administrator | Many teams, many configs              |
-| 7   | Transport cost is zero     | Serialization + bandwidth costs money |
-| 8   | The network is homogeneous | Mixed OS, languages, protocols        |
+|  #  | Fallacy                    | Reality in Production                            | Concrete Engineering Defense                       |
+| :-: | :------------------------- | :----------------------------------------------- | :------------------------------------------------- |
+|  1  | The network is reliable    | Packets drop, sockets reset mid-flight           | Timeouts, retries with backoff, idempotency keys   |
+|  2  | Latency is zero            | Cross-AZ hops take `1–3ms`; cross-ocean `120ms+` | Batching, gRPC, caching, colocation                |
+|  3  | Bandwidth is infinite      | Large payloads saturate NICs & egress            | Compression, pagination, Protobuf binary encoding  |
+|  4  | The network is secure      | Internal traffic can be sniffed/spoofed          | Zero-trust mTLS inside Service Mesh + JWT auth     |
+|  5  | Topology doesn't change    | Containers autoscale, IPs rotate daily           | Dynamic Service Discovery (CoreDNS / Consul)       |
+|  6  | There is one administrator | Multi-team deployments & cloud upgrades          | Backward-compatible API & schema versioning        |
+|  7  | Transport cost is zero     | JSON parsing & cloud egress cost real money      | Binary payloads, CDN shielding, regional affinity  |
+|  8  | The network is homogeneous | Mixed OS, runtimes, endianness & versions        | Standardized contracts (OpenAPI, Protobuf, HTTP/2) |
 
 ---
 
-## 3. CAP Theorem
+## 2. CAP, PACELC & Quorum Consensus (Raft)
 
-```mermaid
-graph TD
-    CAP(("🔺 CAP\nTheorem"))
+### CAP Theorem & The PACELC Extension
 
-    CAP --> C["✅ Consistency\nEvery read gets\nthe latest write"]
-    CAP --> A["✅ Availability\nEvery request\ngets a response"]
-    CAP --> P["✅ Partition\nTolerance\nSystem works\ndespite network splits"]
+When a network partition (`P`) splits nodes apart, you must choose between **Consistency (`C`)** — refusing reads/writes on the isolated side to avoid divergence — or **Availability (`A`)** — accepting operations everywhere and reconciling later. Because partitions always happen in multi-node systems, pure **CA** across a network is impossible.
 
-    C & P --> CP["CP Systems\n🔒 MongoDB, HBase\nZookeeper, Redis\n\nSacrifices: Availability"]
-    A & P --> AP["AP Systems\n⚡ Cassandra, CouchDB\nDynamoDB, Riak\n\nSacrifices: Consistency"]
-    C & A --> CA["CA Systems\n🗄️ Traditional RDBMS\nPostgreSQL, MySQL\n\nSacrifices: Partition Tolerance\n(Not viable in real distributed systems)"]
+**PACELC** completes the picture for normal non-partitioned (`Else`) traffic: even when the network is healthy, synchronous replication trades higher **Latency (`L`)** for strict **Consistency (`C`)**, whereas asynchronous replication keeps latency low at the risk of brief stale reads.
 
-    style CP fill:#4a90d9,color:#fff
-    style AP fill:#e67e22,color:#fff
-    style CA fill:#27ae60,color:#fff
-```
+Toggle network partitions and compare **CP**, **AP**, and **PACELC** database profiles interactively below:
 
-> [!IMPORTANT]
-> In a real distributed system, network partitions **will** happen. So you must always choose between **CP** or **AP** — never CA.
+<ClientOnly>
+  <CAP />
+</ClientOnly>
 
----
+### Quorum Math & Raft Consensus
 
-## 4. Key Patterns with Code Examples
+How do clusters agree on a single truth without split-brain corruption? Majority quorum rules require write acknowledgements (`W`) and read responses (`R`) across `N` replicas to overlap:
 
-### 4.1 Service Discovery
+<MathFormula
+  latex="W + R > N"
+  display
+  tooltip="When write quorum W plus read quorum R exceeds total replica count N, at least one responding node holds the latest committed version."
+/>
+
+Algorithms like **Raft** elect one **Leader** per term and replicate log entries to followers (`AppendEntries`). Once a majority of nodes acknowledge (`2/3` or `3/5`), the entry commits permanently. If the leader crashes, followers trigger a `RequestVote` election using randomized timeouts so only one node wins majority leadership.
 
 ```mermaid
 sequenceDiagram
-    participant S as 🛒 Order Service
-    participant R as 📋 Service Registry (Consul/Etcd)
-    participant P as 💳 Payment Service
-
-    S->>R: "Where is Payment Service?"
-    R-->>S: "payment-svc:8080, payment-svc:8081"
-    S->>P: POST /charge {amount: 100}
-    P-->>S: 200 OK {transactionId: "txn_abc"}
-```
-
-```python
-# service_registry.py — Simple in-memory service registry
-import random
-from typing import List, Dict
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
-
-@dataclass
-class ServiceInstance:
-    host: str
-    port: int
-    service_name: str
-    last_heartbeat: datetime = field(default_factory=datetime.now)
-    healthy: bool = True
-
-class ServiceRegistry:
-    """Consul/Eureka-style service registry."""
-
-    def __init__(self, ttl_seconds: int = 30):
-        self._registry: Dict[str, List[ServiceInstance]] = {}
-        self._ttl = timedelta(seconds=ttl_seconds)
-
-    def register(self, instance: ServiceInstance) -> None:
-        """Service registers itself on startup."""
-        name = instance.service_name
-        if name not in self._registry:
-            self._registry[name] = []
-        # Avoid duplicate registration
-        self._registry[name] = [
-            i for i in self._registry[name]
-            if not (i.host == instance.host and i.port == instance.port)
-        ]
-        self._registry[name].append(instance)
-        print(f"✅ Registered {name} at {instance.host}:{instance.port}")
-
-    def deregister(self, service_name: str, host: str, port: int) -> None:
-        """Service deregisters on graceful shutdown."""
-        if service_name in self._registry:
-            self._registry[service_name] = [
-                i for i in self._registry[service_name]
-                if not (i.host == host and i.port == port)
-            ]
-
-    def heartbeat(self, service_name: str, host: str, port: int) -> None:
-        """Keep-alive ping every N seconds."""
-        for instance in self._registry.get(service_name, []):
-            if instance.host == host and instance.port == port:
-                instance.last_heartbeat = datetime.now()
-                instance.healthy = True
-
-    def get_instance(self, service_name: str) -> ServiceInstance | None:
-        """Client-side load balancing — Round Robin / Random."""
-        self._evict_stale()
-        instances = [
-            i for i in self._registry.get(service_name, [])
-            if i.healthy
-        ]
-        return random.choice(instances) if instances else None
-
-    def _evict_stale(self) -> None:
-        """Remove instances that missed their heartbeat."""
-        now = datetime.now()
-        for name, instances in self._registry.items():
-            for inst in instances:
-                if now - inst.last_heartbeat > self._ttl:
-                    inst.healthy = False
-                    print(f"⚠️  {name} at {inst.host}:{inst.port} marked unhealthy")
-
-
-# --- Usage ---
-registry = ServiceRegistry(ttl_seconds=30)
-
-# Payment service instances register themselves
-registry.register(ServiceInstance("10.0.0.1", 8080, "payment-svc"))
-registry.register(ServiceInstance("10.0.0.2", 8080, "payment-svc"))
-registry.register(ServiceInstance("10.0.0.3", 8080, "payment-svc"))
-
-# Order service discovers payment service
-instance = registry.get_instance("payment-svc")
-print(f"📡 Connecting to payment-svc at {instance.host}:{instance.port}")
-```
-
----
-
-### 4.2 Circuit Breaker
-
-Prevents cascading failures by stopping requests to a failing service.
-
-```mermaid
-stateDiagram-v2
-    [*] --> Closed : Initial State
-
-    Closed --> Open : failure_count > threshold
-    Open --> HalfOpen : timeout elapsed
-    HalfOpen --> Closed : probe request succeeds
-    HalfOpen --> Open : probe request fails
-
-    Closed : 🟢 CLOSED\nRequests flow normally\nTrack failures
-    Open : 🔴 OPEN\nAll requests fail fast\nNo calls to downstream
-    HalfOpen : 🟡 HALF-OPEN\nAllow 1 probe request\nTest if service recovered
-```
-
-```python
-# circuit_breaker.py
-import time
-import functools
-from enum import Enum
-from threading import Lock
-from typing import Callable, Any
-
-class CircuitState(Enum):
-    CLOSED   = "CLOSED"    # Normal — requests pass through
-    OPEN     = "OPEN"      # Tripped — fail fast
-    HALF_OPEN = "HALF_OPEN" # Testing recovery
-
-class CircuitBreakerOpenError(Exception):
-    """Raised when the circuit is open and requests are blocked."""
-    pass
-
-class CircuitBreaker:
-    def __init__(
-        self,
-        failure_threshold: int = 5,
-        recovery_timeout: float = 30.0,
-        expected_exception: type = Exception,
-    ):
-        self.failure_threshold = failure_threshold
-        self.recovery_timeout = recovery_timeout
-        self.expected_exception = expected_exception
-
-        self._state = CircuitState.CLOSED
-        self._failure_count = 0
-        self._last_failure_time: float = 0
-        self._lock = Lock()
-
-    @property
-    def state(self) -> CircuitState:
-        with self._lock:
-            if self._state == CircuitState.OPEN:
-                # Check if recovery timeout has elapsed
-                if time.monotonic() - self._last_failure_time >= self.recovery_timeout:
-                    self._state = CircuitState.HALF_OPEN
-                    print("🟡 Circuit HALF-OPEN — sending probe request")
-            return self._state
-
-    def call(self, func: Callable, *args, **kwargs) -> Any:
-        state = self.state
-
-        if state == CircuitState.OPEN:
-            raise CircuitBreakerOpenError(
-                f"⛔ Circuit OPEN — {func.__name__} blocked. "
-                f"Retry in {self.recovery_timeout}s"
-            )
-
-        try:
-            result = func(*args, **kwargs)
-            self._on_success()
-            return result
-        except self.expected_exception as e:
-            self._on_failure()
-            raise e
-
-    def _on_success(self):
-        with self._lock:
-            self._failure_count = 0
-            if self._state == CircuitState.HALF_OPEN:
-                self._state = CircuitState.CLOSED
-                print("🟢 Circuit CLOSED — service recovered!")
-
-    def _on_failure(self):
-        with self._lock:
-            self._failure_count += 1
-            self._last_failure_time = time.monotonic()
-            print(f"❌ Failure {self._failure_count}/{self.failure_threshold}")
-            if self._failure_count >= self.failure_threshold:
-                self._state = CircuitState.OPEN
-                print("🔴 Circuit OPEN — blocking all requests!")
-
-
-# --- Decorator usage ---
-payment_circuit = CircuitBreaker(failure_threshold=3, recovery_timeout=10.0)
-
-def charge_customer(user_id: str, amount: float) -> dict:
-    """Simulated payment API call."""
-    # Simulate a failing downstream service
-    raise ConnectionError("Payment gateway timeout")
-
-def safe_charge(user_id: str, amount: float):
-    try:
-        return payment_circuit.call(charge_customer, user_id, amount)
-    except CircuitBreakerOpenError as e:
-        # Return cached response or graceful fallback
-        print(f"Fallback: {e}")
-        return {"status": "pending", "message": "Payment queued for retry"}
-    except ConnectionError:
-        return {"status": "error", "message": "Payment failed"}
-
-# Test it
-for i in range(6):
-    result = safe_charge("user_123", 99.99)
-    print(f"Attempt {i+1}: {result}\n")
-```
-
----
-
-### 4.3 Event-Driven Architecture with Kafka
-
-```mermaid
-graph LR
-    subgraph Producers
-        OS[🛒 Order Service]
-        US[👤 User Service]
-    end
-
-    subgraph "Kafka Cluster"
-        direction TB
-        T1["📨 Topic: order.created\nPartitions: 3\nReplication: 3"]
-        T2["📨 Topic: user.registered\nPartitions: 2\nReplication: 3"]
-    end
-
-    subgraph Consumers
-        IS[📦 Inventory Service\nConsumer Group A]
-        PS[💳 Payment Service\nConsumer Group A]
-        NS[🔔 Notification Svc\nConsumer Group B]
-        AS[📊 Analytics Svc\nConsumer Group C]
-    end
-
-    OS -->|publish| T1
-    US -->|publish| T2
-    T1 -->|subscribe| IS
-    T1 -->|subscribe| PS
-    T1 -->|subscribe| NS
-    T2 -->|subscribe| NS
-    T1 -->|subscribe| AS
-    T2 -->|subscribe| AS
-```
-
-```python
-# event_bus.py — Kafka-like pub/sub event bus
-import json
-import time
-import threading
-from collections import defaultdict, deque
-from dataclasses import dataclass, asdict
-from typing import Callable, Dict, List, Any
-from uuid import uuid4
-
-@dataclass
-class Event:
-    topic: str
-    payload: dict
-    event_id: str = ""
-    timestamp: float = 0.0
-
-    def __post_init__(self):
-        if not self.event_id:
-            self.event_id = str(uuid4())
-        if not self.timestamp:
-            self.timestamp = time.time()
-
-ConsumerHandler = Callable[[Event], None]
-
-class EventBus:
-    """
-    Simplified in-process event bus.
-    In production: replace with confluent-kafka or aiokafka.
-    """
-
-    def __init__(self):
-        # topic -> list of (group_id, handler)
-        self._subscribers: Dict[str, List[tuple]] = defaultdict(list)
-        # group_id -> offset per topic (for exactly-once delivery simulation)
-        self._offsets: Dict[str, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
-        self._topic_queues: Dict[str, deque] = defaultdict(deque)
-        self._lock = threading.RLock()
-
-    def publish(self, event: Event) -> None:
-        """Publish an event to a topic."""
-        with self._lock:
-            self._topic_queues[event.topic].append(event)
-            print(f"📤 Published [{event.topic}] event_id={event.event_id[:8]}")
-
-        # Notify all consumer groups
-        self._dispatch(event.topic)
-
-    def subscribe(self, topic: str, group_id: str, handler: ConsumerHandler) -> None:
-        """Subscribe to a topic as part of a consumer group."""
-        with self._lock:
-            self._subscribers[topic].append((group_id, handler))
-            print(f"📥 {group_id} subscribed to [{topic}]")
-
-    def _dispatch(self, topic: str) -> None:
-        """Dispatch events to all consumer groups in parallel."""
-        seen_groups = set()
-        for group_id, handler in self._subscribers.get(topic, []):
-            if group_id not in seen_groups:
-                seen_groups.add(group_id)
-                # Each consumer group gets its own thread (simulates parallel processing)
-                t = threading.Thread(
-                    target=self._consume,
-                    args=(topic, group_id, handler),
-                    daemon=True
-                )
-                t.start()
-
-    def _consume(self, topic: str, group_id: str, handler: ConsumerHandler) -> None:
-        """Consume events from a topic, tracking offset per consumer group."""
-        with self._lock:
-            queue = self._topic_queues[topic]
-            offset = self._offsets[group_id][topic]
-            events_to_process = list(queue)[offset:]
-            self._offsets[group_id][topic] = len(queue)
-
-        for event in events_to_process:
-            try:
-                handler(event)
-            except Exception as e:
-                print(f"💥 [{group_id}] failed to process {event.event_id[:8]}: {e}")
-                # In real Kafka: send to Dead Letter Queue
-
-
-# =======================
-# Define our microservices
-# =======================
-
-bus = EventBus()
-
-def inventory_handler(event: Event):
-    """Inventory service: reserve stock when order is created."""
-    order = event.payload
-    print(f"📦 [Inventory] Reserving {order['quantity']}x {order['product_id']}")
-
-def payment_handler(event: Event):
-    """Payment service: charge customer when order is created."""
-    order = event.payload
-    print(f"💳 [Payment] Charging ${order['amount']} to user {order['user_id']}")
-
-def notification_handler(event: Event):
-    """Notification service: send confirmation email."""
-    order = event.payload
-    print(f"📧 [Notification] Sending confirmation to {order.get('email', 'user@example.com')}")
-
-def analytics_handler(event: Event):
-    """Analytics service: track order metrics."""
-    print(f"📊 [Analytics] Recording order event for dashboard")
-
-# Wire up subscriptions
-bus.subscribe("order.created", "inventory-group",    inventory_handler)
-bus.subscribe("order.created", "payment-group",      payment_handler)
-bus.subscribe("order.created", "notification-group", notification_handler)
-bus.subscribe("order.created", "analytics-group",    analytics_handler)
-
-# Order service publishes an event
-order_event = Event(
-    topic="order.created",
-    payload={
-        "order_id": "ord_9921",
-        "user_id": "user_123",
-        "product_id": "SKU-LAPTOP-PRO",
-        "quantity": 1,
-        "amount": 1299.99,
-        "email": "alice@example.com",
-    }
-)
-
-bus.publish(order_event)
-time.sleep(0.1)  # Allow async handlers to complete
-```
-
-**Output:**
-
-```
-📤 Published [order.created] event_id=9b4f12a3
-📦 [Inventory] Reserving 1x SKU-LAPTOP-PRO
-💳 [Payment] Charging $1299.99 to user user_123
-📧 [Notification] Sending confirmation to alice@example.com
-📊 [Analytics] Recording order event for dashboard
-```
-
----
-
-### 4.4 Distributed Consensus — Raft Algorithm
-
-```mermaid
-sequenceDiagram
-    participant L as 👑 Leader (Node 1)
+    autonumber
+    participant L as Leader (Node 1)
     participant F1 as Follower (Node 2)
     participant F2 as Follower (Node 3)
 
-    Note over L,F2: Normal Operation - Log Replication
-    L->>F1: AppendEntries {term:5, entry:"SET x=10"}
-    L->>F2: AppendEntries {term:5, entry:"SET x=10"}
+    Note over L,F2: Normal Operation — Quorum Log Replication
+    L->>F1: AppendEntries (term=5, entry="SET x=10")
+    L->>F2: AppendEntries (term=5, entry="SET x=10")
     F1-->>L: ACK (success=true)
     F2-->>L: ACK (success=true)
-    Note over L: Majority ACK received (2/3)\nCommit entry to state machine
-    L->>F1: Commit "SET x=10"
-    L->>F2: Commit "SET x=10"
+    Note over L: Majority ACK (2/3) -> Commit entry safely!
 
-    Note over L,F2: Leader Election (Leader fails)
-    L-xF1: ❌ Leader crashes
-    F1->>F2: RequestVote {term:6, candidateId: Node2}
-    F2-->>F1: VoteGranted {term:6}
-    Note over F1: Wins majority\nBecomes new Leader 👑
+    Note over L,F2: Leader Failure — Automatic Election
+    L--xF1: Leader crashes / times out
+    F1->>F2: RequestVote (term=6, candidate=Node 2)
+    F2-->>F1: VoteGranted (term=6)
+    Note over F1: Node 2 wins majority -> Becomes Leader
 ```
+
+Step through Raft leader elections, heartbeats, and log replication live:
 
 <ClientOnly>
   <Raft />
@@ -532,404 +297,346 @@ sequenceDiagram
 
 ---
 
-### 4.5 Consistent Hashing (for Distributed Cache / Sharding)
+## 3. Core Resilience & Coordination Patterns
+
+### 3.1 Service Discovery & Circuit Breakers
+
+In containerized clusters (Kubernetes, ECS), pod IPs appear and vanish constantly. Services register health endpoints with a **Service Registry** (CoreDNS, Consul, Etcd), while callers wrap every external hop in **Timeouts**, **Bulkheads** (separate connection pools so one slow dependency cannot exhaust all threads), and a **Circuit Breaker** (`CLOSED → OPEN → HALF_OPEN`):
 
 ```mermaid
-graph TD
-    subgraph "Hash Ring (0 → 2³² - 1)"
-        R["🔵 0
-         Node A: 0
-         🟢 1,073,741,824
-         Node B: 1,073,741,824
-         🔴 2,147,483,648
-         Node C: 2,147,483,648
-         🟡 3,221,225,472
-         Node D: 3,221,225,472"]
-    end
+stateDiagram-v2
+    [*] --> Closed : Initial State
 
-    K1["Key: user_123\nhash = 500M\n→ Routes to Node B 🟢"]
-    K2["Key: product_456\nhash = 2.5B\n→ Routes to Node C 🔴"]
-    K3["Key: session_789\nhash = 3.8B\n→ Routes to Node A 🔵\n(wraps around ring)"]
+    Closed --> Open : failures >= threshold
+    Open --> HalfOpen : recoveryTimeout elapsed
+    HalfOpen --> Closed : probe request succeeds
+    HalfOpen --> Open : probe request fails
+
+    Closed : CLOSED (Normal Traffic + Track Errors)
+    Open : OPEN (Fail Fast in <1ms, Protect Downstream)
+    HalfOpen : HALF-OPEN (Allow Limited Recovery Probe)
 ```
 
-```python
-# consistent_hash.py
-import hashlib
-from bisect import bisect_right, insort
-from typing import Optional
+### 3.2 Consistent Hashing (Virtual Nodes)
 
-class ConsistentHashRing:
-    """
-    A consistent hash ring for distributing keys across nodes.
-    Virtual nodes reduce key imbalance when nodes are added/removed.
-    """
+Naive `hash(key) % N` sharding remaps almost **75%–90%** of keys whenever a cache or storage node joins or crashes. **Consistent Hashing** places both servers (via **100–200 virtual nodes** each for even balance) and keys onto a `0 → 2³² - 1` ring. Adding a node to an `N`-node ring moves only:
 
-    def __init__(self, virtual_nodes: int = 150):
-        self.virtual_nodes = virtual_nodes
-        self._ring: list[int] = []               # sorted hash positions
-        self._hash_to_node: dict[int, str] = {}  # hash → node name
+<MathFormula
+  latex="K_{moved} \approx \frac{K}{N + 1}"
+  display
+  tooltip="Adding 1 server to an N-server consistent hash ring moves roughly 1/(N+1) of total keys rather than nearly all keys."
+/>
 
-    def _hash(self, key: str) -> int:
-        """Deterministic 32-bit hash of a string."""
-        return int(hashlib.md5(key.encode()).hexdigest(), 16) % (2**32)
+### 3.3 Distributed Transactions: 2-Phase Commit vs. Saga Pattern
 
-    def add_node(self, node: str) -> None:
-        """Add a node (with virtual replicas) to the ring."""
-        for i in range(self.virtual_nodes):
-            virtual_key = f"{node}#vnode{i}"
-            h = self._hash(virtual_key)
-            insort(self._ring, h)
-            self._hash_to_node[h] = node
-        print(f"✅ Added node '{node}' with {self.virtual_nodes} virtual nodes")
-
-    def remove_node(self, node: str) -> None:
-        """Remove a node and its virtual replicas."""
-        for i in range(self.virtual_nodes):
-            virtual_key = f"{node}#vnode{i}"
-            h = self._hash(virtual_key)
-            self._ring.remove(h)
-            del self._hash_to_node[h]
-        print(f"🗑️  Removed node '{node}'")
-
-    def get_node(self, key: str) -> Optional[str]:
-        """Route a key to its responsible node."""
-        if not self._ring:
-            return None
-        h = self._hash(key)
-        # Find the first node position >= h (clockwise on the ring)
-        idx = bisect_right(self._ring, h) % len(self._ring)
-        return self._hash_to_node[self._ring[idx]]
-
-    def get_distribution(self, keys: list[str]) -> dict[str, int]:
-        """Show how keys are distributed across nodes."""
-        distribution: dict[str, int] = {}
-        for key in keys:
-            node = self.get_node(key)
-            distribution[node] = distribution.get(node, 0) + 1
-        return distribution
-
-
-# --- Demo ---
-ring = ConsistentHashRing(virtual_nodes=150)
-ring.add_node("node-A")
-ring.add_node("node-B")
-ring.add_node("node-C")
-ring.add_node("node-D")
-
-# Route some keys
-test_keys = [f"user_{i}" for i in range(1000)]
-print("\n📊 Key distribution (1000 keys across 4 nodes):")
-dist = ring.get_distribution(test_keys)
-for node, count in sorted(dist.items()):
-    bar = "█" * (count // 10)
-    print(f"  {node}: {count:4d} keys  {bar}")
-
-# Add a new node — minimal key redistribution!
-print("\n➕ Adding node-E...")
-ring.add_node("node-E")
-new_dist = ring.get_distribution(test_keys)
-print("\n📊 New distribution after adding node-E:")
-for node, count in sorted(new_dist.items()):
-    bar = "█" * (count // 10)
-    print(f"  {node}: {count:4d} keys  {bar}")
-```
-
----
-
-### 4.6 Saga Pattern (Distributed Transactions)
-
-> [!NOTE]
-> In microservices, you can't use database transactions across services. The **Saga Pattern** breaks a transaction into local steps with compensating rollbacks.
+You cannot hold an ACID database lock across independent microservices without sacrificing availability. Instead, the **Saga Pattern** executes local transactions sequentially and repairs partial failures with **Compensating Transactions** in reverse order (paired with the **Transactional Outbox** pattern so DB writes and domain events commit atomically):
 
 ```mermaid
 sequenceDiagram
-    participant O as 🛒 Order Svc
-    participant P as 💳 Payment Svc
-    participant I as 📦 Inventory Svc
-    participant S as 🚚 Shipping Svc
+    autonumber
+    participant O as Order Service
+    participant P as Payment Service
+    participant I as Inventory Service
+    participant S as Shipping Service
 
-    O->>P: Step 1: Reserve payment
-    P-->>O: ✅ Payment reserved
+    O->>P: Step 1 — ReservePayment ($120)
+    P-->>O: Payment Reserved (pay_10)
+    O->>I: Step 2 — ReserveInventory (2x GPU)
+    I-->>O: Stock Reserved (res_88)
+    O->>S: Step 3 — CreateShipment
+    S-->>O: Failed (Carrier Unavailable)
 
-    O->>I: Step 2: Reserve inventory
-    I-->>O: ✅ Stock reserved
-
-    O->>S: Step 3: Create shipment
-    S-->>O: ❌ FAILED (no carrier available)
-
-    Note over O: ROLLBACK begins
-    O->>I: Compensate: Release inventory
-    O->>P: Compensate: Refund payment
-    O->>O: Mark order as FAILED
+    Note over O,S: Reverse Compensation Rollback Begins
+    O->>I: Compensate — ReleaseInventory (res_88)
+    O->>P: Compensate — RefundPayment (pay_10)
+    O->>O: Mark Order FAILED cleanly
 ```
 
-```python
-# saga.py — Choreography-based Saga with compensating transactions
-from dataclasses import dataclass, field
-from typing import Callable, List, Tuple
-from enum import Enum
-
-class SagaStatus(Enum):
-    PENDING    = "PENDING"
-    SUCCESS    = "SUCCESS"
-    ROLLING_BACK = "ROLLING_BACK"
-    FAILED     = "FAILED"
-
-@dataclass
-class SagaStep:
-    name: str
-    action: Callable        # Forward action
-    compensate: Callable    # Rollback action
-
-@dataclass
-class SagaResult:
-    success: bool
-    completed_steps: List[str]
-    error: str = ""
-    status: SagaStatus = SagaStatus.PENDING
-
-class SagaOrchestrator:
-    """
-    Executes a sequence of steps and automatically
-    rolls back on failure using compensating transactions.
-    """
-
-    def __init__(self, name: str, steps: List[SagaStep]):
-        self.name = name
-        self.steps = steps
-
-    def execute(self, context: dict) -> SagaResult:
-        completed: List[SagaStep] = []
-
-        print(f"\n🚀 Starting Saga: {self.name}")
-        print("─" * 50)
-
-        for step in self.steps:
-            try:
-                print(f"  ▶️  [{step.name}] Executing...")
-                step.action(context)
-                completed.append(step)
-                print(f"  ✅ [{step.name}] Success")
-            except Exception as e:
-                print(f"  ❌ [{step.name}] Failed: {e}")
-                print(f"\n⏪ Rolling back {len(completed)} completed step(s)...")
-
-                # Compensate in reverse order
-                for done_step in reversed(completed):
-                    try:
-                        print(f"  ↩️  [{done_step.name}] Compensating...")
-                        done_step.compensate(context)
-                        print(f"  ✅ [{done_step.name}] Compensated")
-                    except Exception as comp_err:
-                        print(f"  💥 [{done_step.name}] Compensation FAILED: {comp_err}")
-                        # Log to outbox for manual recovery
-
-                return SagaResult(
-                    success=False,
-                    completed_steps=[s.name for s in completed],
-                    error=str(e),
-                    status=SagaStatus.FAILED
-                )
-
-        return SagaResult(
-            success=True,
-            completed_steps=[s.name for s in self.steps],
-            status=SagaStatus.SUCCESS
-        )
-
-
-# --- Define steps for "Create Order" saga ---
-def reserve_payment(ctx):
-    ctx["payment_id"] = "pay_abc123"
-    print(f"    💳 Reserved ${ctx['amount']} → payment_id={ctx['payment_id']}")
-
-def refund_payment(ctx):
-    print(f"    💳 Refunded payment_id={ctx.get('payment_id', 'N/A')}")
-
-def reserve_inventory(ctx):
-    ctx["reservation_id"] = "res_xyz789"
-    print(f"    📦 Reserved {ctx['quantity']}x {ctx['product_id']}")
-
-def release_inventory(ctx):
-    print(f"    📦 Released reservation_id={ctx.get('reservation_id', 'N/A')}")
-
-def create_shipment(ctx):
-    # Simulate failure
-    raise RuntimeError("No carrier available for region US-WEST-3")
-
-def cancel_shipment(ctx):
-    print(f"    🚚 Cancelled shipment (if any)")
-
-
-order_saga = SagaOrchestrator(
-    name="CreateOrder",
-    steps=[
-        SagaStep("ReservePayment",   reserve_payment,   refund_payment),
-        SagaStep("ReserveInventory", reserve_inventory, release_inventory),
-        SagaStep("CreateShipment",   create_shipment,   cancel_shipment),
-    ]
-)
-
-result = order_saga.execute({
-    "order_id": "ord_001",
-    "user_id": "user_123",
-    "product_id": "SKU-LAPTOP",
-    "quantity": 1,
-    "amount": 1299.99,
-})
-
-print(f"\n📋 Saga Result: {result.status.value}")
-```
+<TradeOffTable
+  left-title="2-Phase Commit (2PC)"
+  left-tagline="Blocking coordinator locks across DBs"
+  right-title="Saga Pattern + Outbox"
+  right-tagline="Eventual consistency via local steps + undo"
+  :rows="[
+    { label: 'Availability Under Failures', left: 'Blocking — coordinator crash leaves locks held across participants', right: 'High — each service commits locally and never holds global locks', why: 'If a 2PC coordinator dies after Prepare, participant databases must lock rows until it recovers.' },
+    { label: 'Latency & Throughput', left: 'Slow — multiple synchronous network round-trips under locks', right: 'Fast — local ACID commits + async message progression', why: 'Sagas allow independent services to scale horizontally without lock contention.' },
+    { label: 'Isolation Guarantees', left: 'Strict ACID atomicity across all participants', right: 'Eventual consistency (intermediate states visible; dirty reads possible)', why: 'Sagas trade strict isolation for resilience, requiring semantic locks (e.g. PENDING status) in business logic.' },
+    { label: 'Best Use Case', left: 'Same-region distributed SQL shards (Spanner / CockroachDB)', right: 'Cross-microservice business workflows (E-commerce, Travel Booking)', why: 'Never run 2PC across independent microservice APIs or third-party payment gateways.' }
+  ]"
+/>
 
 ---
 
-## 5. Observability: The Three Pillars
+## 4. Observability (The Three Pillars) & Failure Playbook
+
+When a single user click fans out across 12 microservices, debugging requires uniting **Logs** (what happened), **Metrics** (how fast / error rate), and **Distributed Traces** (which span stalled) via a shared W3C **`trace_id`**:
 
 ```mermaid
-graph LR
-    subgraph "🔍 Observability"
-        L["📜 Logs\nWhat happened\n\nStructured JSON logs\nCorrelation IDs\nLog levels"]
-        M["📈 Metrics\nHow it's performing\n\nCounters, Gauges\nHistograms\nPrometheus / Grafana"]
-        T["🔗 Traces\nWhy it's slow\n\nDistributed tracing\nSpan trees\nJaeger / Zipkin"]
-    end
+flowchart LR
+    REQ["Client Request<br/>traceparent: 00-4bf92f..."] --> GW["API Gateway<br/>span: a1 (2ms)"]
+    GW --> ORD["Order Service<br/>span: b2 (12ms)"]
+    ORD --> PAY["Payment Svc<br/>span: c3 (48ms - Bottleneck!)"]
 
-    L & M & T --> O["🎯 Full System\nVisibility"]
+    GW & ORD & PAY --> OBS["Unified Observability<br/>Structured Logs + Prometheus Metrics + OTel Traces"]
 ```
 
-```python
-# observability.py — Structured logging with trace IDs
-import json
-import time
-import uuid
-import contextlib
-from contextvars import ContextVar
+### Common Failure Scenarios & Proven Mitigations
 
-# Thread-local trace context
-_trace_id: ContextVar[str] = ContextVar("trace_id", default="")
-_span_id: ContextVar[str] = ContextVar("span_id", default="")
+| Failure Scenario           | Why It Happens                                     | Proven Distributed Solution                                |
+| :------------------------- | :------------------------------------------------- | :--------------------------------------------------------- |
+| **Slow Dependency**        | Downstream hangs; caller threads pile up           | Strict **Timeouts** + **Circuit Breaker** + **Bulkhead**   |
+| **Duplicate Messages**     | At-least-once broker redelivery after network drop | **Idempotency Keys** (`Idempotency-Key` + unique DB index) |
+| **Dual-Write Lost Event**  | DB commit succeeds, Kafka publish crashes          | **Transactional Outbox** + CDC (Debezium)                  |
+| **Split-Brain Leadership** | Network split leaves two nodes claiming Leader     | **Raft / Paxos Majority Quorum** + Fencing Tokens          |
+| **Hot Shard / Key Skew**   | Modulo sharding or celebrity key overloads 1 host  | **Consistent Hashing + Virtual Nodes** + Read Cache        |
+| **Retry Storm**            | All clients retry failed service at exact same ms  | **Exponential Backoff + Full Jitter**                      |
 
-def new_trace_id() -> str:
-    return uuid.uuid4().hex[:16]
+---
 
-def new_span_id() -> str:
-    return uuid.uuid4().hex[:8]
+## 5. JavaScript / Node.js Implementations + Live Playground
 
-class StructuredLogger:
-    def __init__(self, service_name: str):
-        self.service = service_name
+### A. Production-Style `ResilientHttpClient` (Timeout + Circuit Breaker + Idempotency)
 
-    def _log(self, level: str, message: str, **kwargs):
-        entry = {
-            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "level": level,
-            "service": self.service,
-            "trace_id": _trace_id.get(),
-            "span_id": _span_id.get(),
-            "message": message,
-            **kwargs
+This Node.js ESM wrapper combines strict per-request timeouts (`AbortSignal.timeout`), a `CLOSED / OPEN / HALF_OPEN` circuit breaker, and deterministic `Idempotency-Key` headers on mutations:
+
+```javascript
+/**
+ * Production-patterned HTTP client combining:
+ *   - Circuit Breaker state machine (CLOSED -> OPEN -> HALF_OPEN)
+ *   - Strict per-call timeout via AbortSignal.timeout
+ *   - Idempotency-Key propagation for safe retries
+ */
+export class CircuitOpenError extends Error {
+  constructor(serviceName) {
+    super(`Circuit OPEN for ${serviceName} — failing fast`);
+    this.name = "CircuitOpenError";
+  }
+}
+
+export class ResilientHttpClient {
+  constructor(
+    serviceName,
+    { failureThreshold = 3, recoveryTimeoutMs = 10_000, timeoutMs = 1500 } = {}
+  ) {
+    this.serviceName = serviceName;
+    this.failureThreshold = failureThreshold;
+    this.recoveryTimeoutMs = recoveryTimeoutMs;
+    this.timeoutMs = timeoutMs;
+    this.state = "CLOSED";
+    this.failureCount = 0;
+    this.openedAt = 0;
+  }
+
+  async request(
+    url,
+    { method = "GET", body = null, idempotencyKey = null } = {}
+  ) {
+    if (this.state === "OPEN") {
+      if (Date.now() - this.openedAt >= this.recoveryTimeoutMs) {
+        this.state = "HALF_OPEN";
+      } else {
+        throw new CircuitOpenError(this.serviceName);
+      }
+    }
+
+    const headers = { "Content-Type": "application/json" };
+    if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+
+      if (res.status >= 500) {
+        throw new Error(`Upstream HTTP ${res.status}`);
+      }
+
+      // Success resets failure counter and closes HALF_OPEN circuit
+      this.failureCount = 0;
+      this.state = "CLOSED";
+      return await res.json();
+    } catch (err) {
+      this.failureCount++;
+      if (
+        this.state === "HALF_OPEN" ||
+        this.failureCount >= this.failureThreshold
+      ) {
+        this.state = "OPEN";
+        this.openedAt = Date.now();
+      }
+      throw err;
+    }
+  }
+}
+```
+
+### B. Zero-Dependency `SagaOrchestrator` (Forward Execution + Reverse Compensation)
+
+Below is a clean async JavaScript Saga coordinator that tracks completed steps and runs compensating rollbacks in reverse order whenever a downstream microservice fails:
+
+```javascript
+/**
+ * Orchestrated Saga runner with automatic reverse compensating rollbacks.
+ */
+export class SagaOrchestrator {
+  constructor(name, steps) {
+    this.name = name;
+    this.steps = steps; // [{ name, execute(ctx), compensate(ctx) }]
+  }
+
+  async run(context = {}) {
+    const completed = [];
+
+    for (const step of this.steps) {
+      try {
+        await step.execute(context);
+        completed.push(step);
+      } catch (err) {
+        const compensationErrors = [];
+        for (const doneStep of [...completed].reverse()) {
+          try {
+            await doneStep.compensate(context);
+          } catch (compErr) {
+            // Persist failed compensations to an Outbox / DLQ for ops recovery
+            compensationErrors.push({
+              step: doneStep.name,
+              error: compErr.message,
+            });
+          }
         }
-        print(json.dumps(entry))
+        return {
+          status: "ROLLED_BACK",
+          failedStep: step.name,
+          error: err.message,
+          compensatedSteps: completed.map((s) => s.name).reverse(),
+          compensationErrors,
+        };
+      }
+    }
 
-    def info(self, msg, **kw):  self._log("INFO", msg, **kw)
-    def warn(self, msg, **kw):  self._log("WARN", msg, **kw)
-    def error(self, msg, **kw): self._log("ERROR", msg, **kw)
-
-@contextlib.contextmanager
-def traced_operation(operation_name: str, logger: StructuredLogger):
-    """Context manager that creates a new span for an operation."""
-    trace_id = _trace_id.get() or new_trace_id()
-    span_id = new_span_id()
-
-    _trace_id.set(trace_id)
-    _span_id.set(span_id)
-
-    start = time.monotonic()
-    logger.info(f"Started {operation_name}", operation=operation_name)
-
-    try:
-        yield
-        duration_ms = (time.monotonic() - start) * 1000
-        logger.info(f"Completed {operation_name}",
-                   operation=operation_name,
-                   duration_ms=round(duration_ms, 2),
-                   status="success")
-    except Exception as e:
-        duration_ms = (time.monotonic() - start) * 1000
-        logger.error(f"Failed {operation_name}",
-                    operation=operation_name,
-                    duration_ms=round(duration_ms, 2),
-                    status="error",
-                    error=str(e))
-        raise
-
-# Usage
-log = StructuredLogger("order-service")
-
-_trace_id.set(new_trace_id())
-with traced_operation("create_order", log):
-    log.info("Validating order payload", user_id="user_123", amount=99.99)
-    with traced_operation("charge_payment", log):
-        log.info("Calling payment gateway", gateway="stripe")
-    with traced_operation("reserve_stock", log):
-        log.info("Checking inventory", product_id="SKU-001", quantity=2)
+    return {
+      status: "COMMITTED",
+      completedSteps: completed.map((s) => s.name),
+      context,
+    };
+  }
+}
 ```
 
----
+### C. Try It Live in Your Browser: Distributed Resilience Simulator
 
-## 6. Common Failure Scenarios & Solutions
+Click **Run Code** below to execute three distributed algorithms directly in your browser: watch a **Circuit Breaker** trip and recover after cooldown, watch a **Saga** automatically roll back payment and inventory when shipping fails, and watch **Consistent Hashing** remap only ~25% of 1,000 keys when adding a 4th shard.
 
-| Scenario         | Problem                | Solution Pattern                   |
-| ---------------- | ---------------------- | ---------------------------------- |
-| Service crashes  | Requests lost          | Health checks + Auto-restart (K8s) |
-| Slow dependency  | Thread pool exhausted  | Timeouts + Circuit Breaker         |
-| Message flood    | Consumer overwhelmed   | Backpressure + Rate limiting       |
-| Split brain      | Two leaders elected    | Leader election (Raft/Paxos)       |
-| Stale cache      | Serving old data       | Cache invalidation + TTL           |
-| Data skew        | One shard overloaded   | Consistent hashing + Virtual nodes |
-| Lost messages    | Broker restart         | Write-ahead log + Replication      |
-| Duplicate events | At-least-once delivery | Idempotency keys                   |
+<CodePlayground
+  title="Distributed Systems Simulator (Circuit Breaker + Saga + Hash Ring)"
+  description="Run live JavaScript to watch state transitions, reverse compensating transactions, and virtual-node consistent hashing."
+  :code="distributedPlaygroundCode"
+  editorHeight="340px"
+/>
 
 ---
 
-## 7. Technology Decision Matrix
+## 6. Real-World Use Cases
+
+<div class="concept-grid">
+
+<ConceptCard title="Global E-Commerce Checkout" icon="🛒" difficulty="intermediate" :tags="['saga', 'idempotency', 'outbox']">
+Coordinate Payment, Inventory, and Shipping microservices using an orchestrated <strong>Saga</strong> paired with <code>Idempotency-Key</code> headers and a <strong>Transactional Outbox</strong> so orders never double-charge or lose stock.
+</ConceptCard>
+
+<ConceptCard title="High-Throughput Payment Gateways" icon="💳" difficulty="advanced" :tags="['circuit-breaker', 'bulkhead', 'cp']">
+Isolate slow bank processors behind <strong>Bulkheads</strong> and <strong>Circuit Breakers</strong> while enforcing strict <strong>CP</strong> ledger writes so account balances remain consistent during network splits.
+</ConceptCard>
+
+<ConceptCard title="Cluster Coordination & Metadata" icon="🧭" difficulty="advanced" :tags="['raft', 'quorum', 'etcd']">
+Systems like Kubernetes (<code>etcd</code>), Consul, and ZooKeeper use <strong>Raft</strong> consensus quorums to elect leaders and manage cluster topology without split-brain corruption.
+</ConceptCard>
+
+<ConceptCard title="Elastic Distributed Caching" icon="⚡" difficulty="intermediate" :tags="['consistent-hashing', 'vnodes', 'redis']">
+Sharded caches and object stores distribute keys across nodes using <strong>Consistent Hashing</strong> with virtual nodes so scaling out moves only <code>1/(N+1)</code> of cached entries.
+</ConceptCard>
+
+<ConceptCard title="Event Streaming & Multi-Region Feeds" icon="📨" difficulty="intermediate" :tags="['kafka', 'ap', 'backpressure']">
+Social timelines and telemetry pipelines favor <strong>AP</strong> availability with Kafka consumer groups, decoupling producers from downstream analytics, search indexing, and notifications.
+</ConceptCard>
+
+<ConceptCard title="Distributed Root-Cause Tracing" icon="🔍" difficulty="intermediate" :tags="['otel', 'traces', 'logs']">
+Propagate OpenTelemetry <code>traceparent</code> headers across gateways, gRPC services, and queues to pinpoint which exact microservice hop inflated p99 tail latency.
+</ConceptCard>
+
+</div>
+
+---
+
+## 7. Technology Decision Matrix, Pitfalls & Knowledge Check
 
 ```mermaid
-graph TD
-    Q1{"What type\nof data?"}
+flowchart TD
+    Q1{"What workload &<br/>consistency model?"}
 
-    Q1 -->|Relational| Q2{"Need ACID\ntransactions?"}
-    Q1 -->|Document| MongoDB["🍃 MongoDB\nFlexible schema"]
-    Q1 -->|Time-series| Influx["📈 InfluxDB\nMetrics & IoT"]
-    Q1 -->|Graph| Neo4j["🕸️ Neo4j\nRelationships"]
-    Q1 -->|Key-Value| Redis["⚡ Redis\nCache & Sessions"]
+    Q1 -->|"Relational + Strict ACID"| Q2{"Fits on 1 Primary?"}
+    Q2 -->|"Yes"| PG["PostgreSQL<br/>(ACID + Read Replicas)"]
+    Q2 -->|"No (Global Horizontal)"| SPANNER["Spanner / CockroachDB<br/>(Raft + Distributed SQL)"]
 
-    Q2 -->|Yes| PG["🐘 PostgreSQL\nFull ACID"]
-    Q2 -->|No - need scale| Q3{"Read or Write\nheavy?"}
-    Q3 -->|Write heavy| Cassandra["💍 Cassandra\nWrite-optimized"]
-    Q3 -->|Read heavy| Q4["Add Read Replicas\n+ Caching Layer"]
+    Q1 -->|"High-Write Telemetry / AP"| CASS["Cassandra / DynamoDB<br/>(Tunable Quorums)"]
+    Q1 -->|"Flexible JSON Docs"| MONGO["MongoDB<br/>(Sharded Replica Sets)"]
+    Q1 -->|"Sub-ms Cache / Locks"| REDIS["Redis Cluster<br/>(16,384 Hash Slots)"]
+    Q1 -->|"Connected Graph Relations"| NEO["Neo4j<br/>(Graph Traversal)"]
 ```
 
----
+::: warning Production Pitfalls to Guard Against
 
-## 8. Summary: The Distributed Systems Cheat Sheet
+1. **Dual-Write Without Transactional Outbox:** Writing to PostgreSQL and then calling `kafka.publish()` directly drops events whenever the network blips or process crashes between the two calls.
+2. **Retries Without Timeouts or Idempotency Keys:** Unbounded retries multiply traffic during brownouts ("retry storms"), and retrying non-idempotent POST requests creates duplicate charges.
+3. **Distributed Monolith (Long Sync Chains):** If Service A calls B → C → D → E synchronously via REST/gRPC, total availability multiplies down (`0.99^5 = 95%`) and p99 latencies add up. Decouple non-critical side effects onto queues.
+4. **Shared Database Across Services:** Letting two microservices read/write the same SQL tables destroys independent deployments and schema evolution.
+   :::
 
-> [!TIP]
-> **Design Principles to live by:**
->
-> - **Design for failure** — assume every service, network, and disk can fail
-> - **Be idempotent** — operations should be safe to retry
-> - **Prefer async** — decouple services with message queues
-> - **Embrace eventual consistency** — don't fight the CAP theorem
-> - **Observe everything** — logs + metrics + traces are non-negotiable
-> - **Bound your latency** — always set timeouts, never wait forever
-> - **Make rollback easy** — use sagas, feature flags, blue-green deployments
-
----
-
-## 🧠 Knowledge Check
+- [ ] I can apply the **8 Network Fallacies** to justify timeouts, backoff with jitter, and idempotency keys.
+- [ ] I can explain **CAP & PACELC** trade-offs and why `W + R > N` / **Raft** quorums prevent split-brain.
+- [ ] I know how **Circuit Breakers**, **Bulkheads**, and **Consistent Hashing** stabilize distributed systems.
+- [ ] I can choose between **2PC** and **Saga Orchestration/Choreography** and trace requests with `trace_id`.
 
 <Quiz quiz-id="06-microservices-patterns" />
 
+<RelatedConcepts
+  :related="[
+    {
+      slug: '06-microservices/README',
+      title: 'Microservices Overview',
+      icon: '🔧',
+      description: 'Monolith vs. microservices, API Gateways, service meshes, and database-per-service.'
+    },
+    {
+      slug: '03-databases/distributed-databases',
+      title: 'Distributed Databases',
+      icon: '🗄️',
+      description: 'Interactive quorum read/write simulator, read repair, Spanner, and Cassandra.'
+    },
+    {
+      slug: '02-scalability/load-balancing',
+      title: 'Load Balancing & Hash Rings',
+      icon: '⚖️',
+      description: 'Layer 4 vs Layer 7 routing, health checks, and interactive ConsistentHashRing visualizer.'
+    },
+    {
+      slug: '05-messaging/dead-letter-queues',
+      title: 'Dead Letter Queues (DLQ)',
+      icon: '☠️',
+      description: 'Poison-pill isolation, error classification, and throttled re-drive replays.'
+    },
+    {
+      slug: '09-design-patterns/saga-pattern',
+      title: 'Saga Pattern Deep Dive',
+      icon: '🔄',
+      description: 'Choreography vs. Orchestration workflows and idempotent compensations.'
+    }
+  ]"
+/>
+
 ---
 
-_Generated with ❤️ — Distributed Systems Complete Guide_
+➡️ **Next:** [Microservices Overview →](./README.md) — or explore [gRPC Deep Dive →](./grpc.md)
