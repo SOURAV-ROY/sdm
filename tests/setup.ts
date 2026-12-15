@@ -5,6 +5,7 @@
  *   • `ResizeObserver` polyfill (happy-dom doesn't include one)
  *   • `IntersectionObserver` polyfill (same)
  *   • `crypto.randomUUID` shim if missing
+ *   • `localStorage` polyfill (Node's experimental Web Storage global shadows happy-dom's)
  *   • Console-warning suppression for known-noisy libs in tests
  */
 
@@ -54,6 +55,23 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
     removeListener: () => {},
     dispatchEvent: () => true,
   });
+}
+
+// ─── localStorage / sessionStorage ───────────────────────────────────────
+// Node 24+ defines `localStorage` as a global getter that returns `undefined`
+// unless `--localstorage-file` is passed. Vitest only copies a happy-dom key
+// onto the global when the key is absent from it (see `getWindowKeys`), so
+// Node's stub wins and every `localStorage.clear()` in a spec throws.
+// Shadow the stub with happy-dom's own Storage implementation.
+if (typeof globalThis.localStorage === "undefined") {
+  // `window === globalThis` under happy-dom, so this covers both.
+  for (const key of ["localStorage", "sessionStorage"] as const) {
+    Object.defineProperty(globalThis, key, {
+      value: new Storage(),
+      configurable: true,
+      writable: true,
+    });
+  }
 }
 
 // ─── Suppress noisy console.warn during tests (dev-mode warnings) ────────
