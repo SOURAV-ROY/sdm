@@ -23,9 +23,6 @@ import SearchSynonyms from "./components/SearchSynonyms.vue";
 import CodeCopyButton from "./components/CodeCopyButton.vue";
 import SuggestEdit from "./components/SuggestEdit.vue";
 import ShortcutsHelp from "./components/ShortcutsHelp.vue";
-import XPBadge from "./components/XPBadge.vue";
-import StreakBadge from "./components/StreakBadge.vue";
-import AchievementBadge from "./components/AchievementBadge.vue";
 import { createLazyComponent } from "./composables/useLazyOnVisible";
 import {
   initHeadingFadeIn,
@@ -75,9 +72,6 @@ export default {
       "layout-bottom": () => [
         h(SystemDesignParticles),
         h(ShortcutsHelp),
-        h(XPBadge),
-        h(StreakBadge),
-        h(AchievementBadge),
         h(OfflineReady),
       ],
       "sidebar-nav-before": () => [h(DifficultyFilter), h(SearchSynonyms)],
@@ -102,9 +96,6 @@ export default {
     app.component("CodeCopyButton", CodeCopyButton);
     app.component("SuggestEdit", SuggestEdit);
     app.component("ShortcutsHelp", ShortcutsHelp);
-    app.component("XPBadge", XPBadge);
-    app.component("StreakBadge", StreakBadge);
-    app.component("AchievementBadge", AchievementBadge);
     app.component("ProfilePage", ProfilePage);
     app.component("ContributionHeatmap", ContributionHeatmap);
     app.component("LeaderboardPanel", LeaderboardPanel);

@@ -1,161 +1,344 @@
 ---
 title: Event Sourcing
 related:
-  - design-patterns/circuit-breakers
   - design-patterns/design-patterns-in-system-design
-  - design-patterns/exponential-backoff
   - design-patterns/idempotency-keys
-  - design-patterns/README
+  - design-patterns/saga-pattern
+  - foundations/system-design-patterns
 ---
 
-# Event Sourcing (Building an Impervious Audit Trail)
+<script setup>
+const esCode = `// Interactive Event Sourcing Simulator: Append-Only Ledger + Time-Travel + Snapshots
+class BankEventStore {
+  constructor() {
+    this.events = [];
+    this.snapshots = new Map(); // accountId -> { version, balance }
+  }
+
+  append(accountId, type, amount) {
+    const version = this.events.filter((e) => e.accountId === accountId).length + 1;
+    this.events.push({ version, accountId, type, amount });
+    return version;
+  }
+
+  saveSnapshot(accountId) {
+    const state = this.rebuildState(accountId);
+    this.snapshots.set(accountId, { version: state.version, balance: state.balance });
+    log("  [Snapshot saved @ v" + state.version + ": balance=$" + state.balance + "]");
+  }
+
+  // Supports time-travel upToVersion AND fast snapshot delta replay!
+  rebuildState(accountId, { upToVersion = Infinity, useSnapshot = false } = {}) {
+    let balance = 0;
+    let startVersion = 0;
+    let replayedEvents = 0;
+
+    if (useSnapshot && this.snapshots.has(accountId)) {
+      const snap = this.snapshots.get(accountId);
+      if (snap.version <= upToVersion) {
+        balance = snap.balance;
+        startVersion = snap.version;
+      }
+    }
+
+    for (const ev of this.events) {
+      if (ev.accountId !== accountId) continue;
+      if (ev.version <= startVersion || ev.version > upToVersion) continue;
+      replayedEvents++;
+      if (ev.type === "DEPOSIT") balance += ev.amount;
+      if (ev.type === "WITHDRAW") balance -= ev.amount;
+    }
+
+    return {
+      accountId,
+      balance,
+      version: Math.min(upToVersion, startVersion + replayedEvents),
+      replayedEvents,
+    };
+  }
+}
+
+const store = new BankEventStore();
+store.append("acc-1", "ACCOUNT_OPENED", 0);
+store.append("acc-1", "DEPOSIT", 500);
+store.append("acc-1", "WITHDRAW", 120);
+store.saveSnapshot("acc-1");
+store.append("acc-1", "DEPOSIT", 250);
+store.append("acc-1", "WITHDRAW", 80);
+
+log("=== 1. Full Replay vs. Snapshot Replay ===");
+log("Full replay (v1..v5):", JSON.stringify(store.rebuildState("acc-1", { useSnapshot: false })));
+log("From snapshot (v4..v5):", JSON.stringify(store.rebuildState("acc-1", { useSnapshot: true })));
+
+log("\\n=== 2. Time-Travel Debugging (What was balance at v2?) ===");
+log("Balance at v2:", JSON.stringify(store.rebuildState("acc-1", { upToVersion: 2 })));`;
+</script>
+
+# Event Sourcing — Complete Guide
 
 <DifficultyBadge level="advanced" />
 
-In a traditional application, the database simply stores the **Current State** of an entity.
-If a user changes their shipping address, your application runs an `UPDATE` SQL command. But because you literally overwrote the old database row, the previous address is gone forever. If you need to know _why_ a package was sent to the wrong place last Tuesday, you have absolutely zero historical proof.
+In traditional **CRUD (Create, Read, Update, Delete)** databases, updating an entity mutates state **in place**. If a customer deposits \$100, withdraws \$30, and triggers an automated \$15 refund, a CRUD table retains only `balance = $85`. All memory of _why_ the balance became \$85—what happened, in what order, and which workflow initiated each change—vanishes forever.
 
-**Event Sourcing** completely changes this architecture. Instead of randomly altering the "Current State", you securely store **every single action (Event)** that has ever organically happened to the data in an append-only log.
-
-To figure out the "Current State", you simply calculate it on-the-fly by chronologically replaying all the historical events from the beginning of time.
+**Event Sourcing** turns database storage inside out: instead of storing only the _current snapshot_, you persist an **immutable, append-only log of domain facts** (`AccountOpened`, `FundsDeposited`, `FundsWithdrawn`). Current state is simply the deterministic **fold (`reduce`)** over those historical events.
 
 ---
 
-## 1. How Event Sourcing Works (The Bank Account)
-
-The easiest way to physically understand Event Sourcing is by looking at a standard Bank Account.
-Banks **never** just store your current "Balance". Standard accounting prohibits destroying history. Instead, they strictly store a Ledger containing every transaction (Event) you've ever legitimately made.
-
-- `ACCOUNT_OPENED` (+ $0)
-- `MONEY_DEPOSITED` (+ $1000)
-- `BILL_PAID` (- $100)
-- **Calculated Current State**: $900
-
-If someone aggressively disputes a charge, the bank has a mathematically perfect, legally unalterable **Audit Trail**.
-
----
-
-## 2. Architecture Diagram (Event Sourcing Flow)
+## 1. CRUD Overwrite vs. Immutable Event Log + CQRS Projections
 
 ```mermaid
-sequenceDiagram
-    participant C as Client (Web)
-    participant API as Transaction API
-    participant ES as Event Store (Append-Only DB)
-    participant RM as Read Model (Current Balance)
+flowchart LR
+    Cmd["Command<br/>Withdraw $120"] --> Agg["Aggregate Validation<br/>(Rehydrate current balance)"]
+    Agg -->|"Valid (expectedVersion=2)"| Store[("Append-Only Event Store<br/>v1..v5 Immutable Facts")]
+    Store -->|"Periodic Checkpoint"| Snap[("Snapshot Cache<br/>v3 Balance = $380")]
+    Store -->|"Async Projection"| ReadDB[("Optimized Read Model<br/>SQL / Elasticsearch Views")]
 
-    Note over C,RM: Writing Data (Append Only)
-    C->>API: Deposit $50
-    API->>ES: 💾 Append: {type: 'DEPOSIT', amount: 50, time: 10:00}
-    ES-->>API: Saved
-
-    C->>API: Withdraw $20
-    API->>ES: 💾 Append: {type: 'WITHDRAW', amount: 20, time: 10:05}
-    ES-->>API: Saved
-
-    Note over C,RM: Reading Data (Rebuilding State)
-    C->>API: GET /balance (What is my money?)
-    API->>ES: Fetch all events for Account 123
-    ES-->>API: [DEPOSIT 50, WITHDRAW 20]
-
-    API->>API: 🧠 Calculate: 0 + 50 - 20 = 30
-    API-->>C: Your Balance is $30!
+    style Store fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style Snap fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style ReadDB fill:#f3e8ff,stroke:#9333ea,color:#3b0764
 ```
+
+<TradeOffTable
+  left-title="Traditional CRUD Storage"
+  left-tagline="Store latest snapshot in place"
+  right-title="Event Sourcing"
+  right-tagline="Store every immutable state transition"
+  :rows="[
+    {
+      label: 'Write operation',
+      left: 'UPDATE accounts SET balance = 550 (destructive overwrite)',
+      right: 'INSERT INTO events (...) (append-only, sequential I/O)',
+      why: 'Sequential appends eliminate hot-row locks caused by mutating historical records.'
+    },
+    {
+      label: 'Audit & compliance',
+      left: 'Requires fragile manual audit triggers or separate log tables that can drift',
+      right: '100% lossless audit trail built natively as the single source of truth',
+      why: 'Because current state IS derived from events, the log can never lie or lag behind state.'
+    },
+    {
+      label: 'Point-in-time queries',
+      left: 'Impossible unless backups are restored',
+      right: 'Reconstruct exact state on any past date/version in milliseconds',
+      why: 'Stop replaying at version k (or timestamp T) to inspect yesterday state.'
+    },
+    {
+      label: 'Operational complexity',
+      left: 'Low — standard SQL SELECT * FROM accounts',
+      right: 'High — requires CQRS read projections, snapshots, and schema upcasting',
+      why: 'Querying aggregates like accounts with balance > 1000 requires a separate materialized projection.'
+    }
+  ]"
+/>
+
+### Bounding Replay Cost with Snapshots
+
+If an active checking account accumulates 500,000 events over ten years, replaying from `version = 1` on every withdrawal becomes too slow. Checkpointing a **Snapshot** at every $K$ events bounds worst-case replay time strictly to $O(n - k)$:
+
+<MathFormula
+  latex="\text{State}_n = \text{Fold}\Big(\text{Snapshot}_k,\; [e_{k+1},\; e_{k+2},\; \dots,\; e_n]\Big)"
+  tooltip="Hydrate state quickly by loading the latest snapshot at version k and folding only newer events"
+  display
+/>
 
 ---
 
-## 3. Architectural Code Example
+## 2. Interactive Simulator: Ledger Replay, Snapshots & Time-Travel
 
-Here is an amazingly readable Node.js implementation of an Event-Sourced system. Notice structurally how we **NEVER** run an `UPDATE` or `DELETE` database command. We purely append immutable events to an array, and dynamically rebuild the object completely from scratch on read.
+Click **Run** below to watch full replay (`replayedEvents: 5`) compared against snapshot delta replay (`replayedEvents: 2`), plus exact **time-travel debugging** back to `version = 2`:
+
+<CodePlayground
+  title="Interactive Lab: Bank Event Store + Snapshots + Time-Travel"
+  description="Modify append calls or upToVersion to explore deterministic replay and snapshot checkpoints."
+  :code="esCode"
+  editorHeight="450px"
+/>
+
+---
+
+## 3. Production JavaScript Implementation: Optimistic Concurrency & Projections
+
+A real production Event Store needs two critical safety guarantees:
+
+1. **Optimistic Concurrency Control (`expectedVersion`):** If two withdrawal requests load version `2` simultaneously and race to commit version `3`, the store must accept the first write (`version: 3`) and reject the second with a `ConcurrencyConflictError` so the account cannot overdraft.
+2. **Decoupled Projections (CQRS):** New analytics views can be built retroactively months later simply by replaying historical events through a new projection listener!
 
 ```javascript
-const express = require("express");
-const app = express();
-app.use(express.json());
+// event-store.mjs — Optimistic concurrency + Aggregate rehydration + Read Projections
+export class ConcurrencyConflictError extends Error {
+  constructor(aggregateId, expected, actual) {
+    super(
+      `Conflict on ${aggregateId}: expected v${expected}, found v${actual}`
+    );
+    this.name = "ConcurrencyConflictError";
+    this.statusCode = 409;
+  }
+}
 
-// ---------------------------------------------------------
-// 1. THE EVENT STORE (Append-Only Database)
-// ---------------------------------------------------------
-// In a highly-scalable system, this would be Kafka, Cassandra, or EventStoreDB
-const eventStore = [
-  // Example of how data is physically and immutably stored:
-  // { accountId: "123", type: "ACCOUNT_CREATED", amount: 0, timestamp: 1600000 },
-  // { accountId: "123", type: "DEPOSIT", amount: 100, timestamp: 1600050 }
-];
-
-// ---------------------------------------------------------
-// 2. THE WRITE API (Appending Events)
-// ---------------------------------------------------------
-app.post("/api/bank/deposit", (req, res) => {
-  const { accountId, amount } = req.body;
-
-  // We NEVER query the current balance or UPDATE a row.
-  // We strictly append a historical event to the end of the ledger.
-  const newEvent = {
-    accountId: accountId,
-    type: "DEPOSIT",
-    amount: amount,
-    timestamp: Date.now(),
-  };
-
-  eventStore.push(newEvent); // Insert forcefully into DB
-
-  return res.status(201).json({ message: "Deposit event securely recorded." });
-});
-
-app.post("/api/bank/withdraw", (req, res) => {
-  const { accountId, amount } = req.body;
-
-  eventStore.push({
-    accountId: accountId,
-    type: "WITHDRAW",
-    amount: amount,
-    timestamp: Date.now(),
-  });
-
-  return res
-    .status(201)
-    .json({ message: "Withdrawal event securely recorded." });
-});
-
-// ---------------------------------------------------------
-// 3. THE READ API (Rebuilding State dynamically on the fly)
-// ---------------------------------------------------------
-app.get("/api/bank/balance/:accountId", (req, res) => {
-  const targetId = req.params.accountId;
-
-  // 1. Fetch EVERY single event that has ever happened to this specific account
-  const accountEvents = eventStore.filter(
-    (event) => event.accountId === targetId
-  );
-
-  // 2. Mathematically rebuild the exact current state (The Balance)
-  let currentBalance = 0;
-
-  for (const event of accountEvents) {
-    if (event.type === "DEPOSIT") {
-      currentBalance += event.amount;
-    } else if (event.type === "WITHDRAW") {
-      currentBalance -= event.amount;
-    }
-    // Note: If type is ACCOUNT_CREATED, it mathematically does nothing to balance
+export class EventStore {
+  constructor() {
+    this.streams = new Map(); // aggregateId -> Array<Event>
+    this.subscribers = [];
   }
 
-  // 3. Return the meticulously calculated state
-  return res.status(200).json({
-    accountId: targetId,
-    reconstructedBalance: currentBalance,
-    auditTrailLength: accountEvents.length,
-  });
-});
+  subscribe(projectionFn) {
+    this.subscribers.push(projectionFn);
+  }
 
-app.listen(8080, () => console.log("Event Sourced Bank API running..."));
+  getStream(aggregateId) {
+    return this.streams.get(aggregateId) ?? [];
+  }
+
+  append(aggregateId, expectedVersion, newEvents) {
+    const stream = this.getStream(aggregateId);
+    const currentVersion = stream.length;
+
+    // Enforce strict linear history per entity via expectedVersion CAS check
+    if (currentVersion !== expectedVersion) {
+      throw new ConcurrencyConflictError(
+        aggregateId,
+        expectedVersion,
+        currentVersion
+      );
+    }
+
+    const persisted = newEvents.map((ev, idx) => ({
+      ...ev,
+      aggregateId,
+      version: currentVersion + idx + 1,
+      occurredAt: new Date().toISOString(),
+    }));
+
+    this.streams.set(aggregateId, [...stream, ...persisted]);
+    for (const ev of persisted) {
+      for (const listener of this.subscribers) listener(ev);
+    }
+    return persisted;
+  }
+}
+
+// Pure domain state rehydration (Domain Aggregate)
+export function rehydrateAccount(events) {
+  return events.reduce(
+    (state, ev) => {
+      switch (ev.type) {
+        case "ACCOUNT_OPENED":
+          return { ...state, exists: true, version: ev.version };
+        case "DEPOSIT":
+          return {
+            ...state,
+            balance: state.balance + ev.amount,
+            version: ev.version,
+          };
+        case "WITHDRAW":
+          return {
+            ...state,
+            balance: state.balance - ev.amount,
+            version: ev.version,
+          };
+        default:
+          return { ...state, version: ev.version };
+      }
+    },
+    { exists: false, balance: 0, version: 0 }
+  );
+}
+
+// Command Handler enforcing domain rules + optimistic locking
+export function executeWithdraw(store, accountId, amount) {
+  const state = rehydrateAccount(store.getStream(accountId));
+  if (!state.exists) throw new Error("Account not found");
+  if (amount <= 0 || state.balance < amount)
+    throw new Error("Insufficient funds");
+
+  return store.append(accountId, state.version, [{ type: "WITHDRAW", amount }]);
+}
 ```
 
 ---
 
-## 4. Key Takeaways & Advanced Handling
+## 4. Production Pitfalls & How Teams Solve Them
 
-1. **The Ultimate Audit Trail**: Because the architecture literally only allows `INSERT` operations (absolutely no updates, no deletes intrinsically permitted), it is logically impossible for a hacker or a rogue bug to silently erase historical data. You generate a legally binding, 100% accurate trail of exactly when, why, and how data changed.
-2. **Time Travel Debugging**: Because you have an intact list of historically timed events, an engineer can literally "Time Travel". If a user reported a serious bug at 4:00 PM yesterday, the engineer can rebuild the system state by mathematically playing back all events _up to exactly 3:59 PM yesterday_ and perfectly recreate the exact state of the system identical to when the bug historically happened.
-3. **Snapshots (Fixing the Speed Issue)**: If an old bank account generates 50,000 transactions over 10 years, playing back 50,000 heavy events just to view their `$300` balance is painfully slow. To fix this latency, systems use **Snapshots**. Every night at midnight, a worker job silently plays back the events, calculates the balance, and permanently saves a separate cached "Snapshot" (e.g., `Balance on Jan 1st = $500`). The next morning, the API just loads the fixed Snapshot and simply applies the few new events from that morning on top of it.
+| Challenge                 | Why It Happens                                                    | Production Solution                                                                                                      |
+| :------------------------ | :---------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| **Schema Evolution**      | Events from 2022 lack fields required in 2026 (`currency: "USD"`) | **Upcasters:** Small pure functions run on read to upgrade legacy `v1` events into `v2` shapes on the fly                |
+| **GDPR Right to Erasure** | Regulations demand deleting PII, yet event streams are immutable  | **Crypto-Shredding:** Encrypt PII inside events using a per-user key; erasing the user deletes only their encryption key |
+| **Stale Read Views**      | Async projections lag 50ms behind the write store                 | **Read-Your-Writes Tokens:** Return the committed event `version` to the client and wait until the read model catches up |
+
+---
+
+## 5. Real-World Use Cases
+
+- **FinTech & Banking Double-Entry Ledgers:** Regulatory audits demand immutable provenance for every penny moved, refunded, or disputed—retroactive SQL `UPDATE` statements are legally unacceptable.
+- **Version Control (Git):** Git literally _is_ an Event Sourcing system—commits store immutable diffs/trees, `HEAD` is a projection pointer, and `git checkout <sha>` is pure time-travel reconstruction.
+- **Healthcare Electronic Health Records (EHR):** Doctors record diagnoses, corrections, and amended prescriptions as appended clinical events so past diagnostic context is never erased.
+
+---
+
+## 6. Check Your Understanding
+
+<Quiz
+quiz-id="09-design-patterns-event-sourcing"
+title="Event Sourcing Mastery Quiz"
+description="Check your understanding of immutable logs, snapshots, optimistic concurrency, and CQRS projections."
+:questions="[
+{
+question: 'Why does an Event Store verify expectedVersion before appending a new domain event?',
+options: [
+'To compress JSON payloads automatically',
+'To prevent lost updates and overdrafts when two commands concurrently read stale state and race to append',
+'To keep GDPR encryption keys synchronized across regions',
+'Because SQLite forbids more than 100 events per table'
+],
+correctIndex: 1,
+explanation: 'Optimistic concurrency checks ensure the entity stream has not moved forward between when your command validated business rules and when it persisted the new event.'
+},
+{
+question: 'What problem do Snapshots solve in Event Sourcing?',
+options: [
+'They eliminate the need to store immutable events altogether',
+'They reduce aggregate rehydration latency by checkpointing accumulated state so only newer events need replaying',
+'They convert NoSQL databases into ACID relational tables',
+'They replace message brokers for external webhooks'
+],
+correctIndex: 1,
+explanation: 'Replaying 500,000 events per request is slow. Loading Snapshot #499,900 and folding the last 100 events restores exact state in sub-millisecond time.'
+},
+{
+question: 'How do Event-Sourced systems comply with GDPR Right to be Forgotten without mutating immutable logs?',
+options: [
+'By storing PII in plain text inside SQLite memory',
+'Via Crypto-Shredding: encrypting sensitive user fields with a per-user key and deleting that key upon erasure request',
+'By disabling event replay completely',
+'By dropping the entire database once per week'
+],
+correctIndex: 1,
+explanation: 'Once the per-user key is permanently shredded, encrypted PII fields inside immutable historical logs become unreadable cryptographic noise while preserving ledger integrity.'
+}
+]"
+/>
+
+---
+
+<RelatedConcepts
+  :related="[
+    {
+      slug: '09-design-patterns/saga-pattern',
+      title: 'Saga Pattern',
+      icon: '🔄',
+      description: 'Coordinate long-lived transactions using persisted domain events.'
+    },
+    {
+      slug: '09-design-patterns/design-patterns-in-system-design',
+      title: 'Complete Pattern Reference',
+      icon: '🗺️',
+      description: 'Explore CQRS and the Transactional Outbox alongside Event Sourcing.'
+    },
+    {
+      slug: '09-design-patterns/idempotency-keys',
+      title: 'Idempotency Keys',
+      icon: '🔑',
+      description: 'Stop retried commands from appending duplicate domain events.'
+    }
+  ]"
+/>

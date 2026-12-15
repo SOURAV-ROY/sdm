@@ -772,27 +772,29 @@ Global keyboard shortcuts mounted at `layout-bottom` (Task 3.1.10): **`g h`** na
 
 ### `<XPBadge>`
 
-A small floating badge mounted at `layout-bottom` for the opt-in XP system (Task 3.2.1). XP is **off by default** — visitors click "Enable XP" to join; turning it off keeps earned XP. Awards: **10 XP** per page read (completion), **25 XP** per quiz passed, **50 XP** per visualizer interaction. Each item is rewarded **once** (keyed `page:<path>`, `quiz:<id>`, `viz:<id>`), so XP cannot be farmed by re-reading or re-submitting. All state is local (`sdm:xp` + `sdm:xp:enabled`) — no server or leaderboard.
+An inline control rendered inside the **Enable tracking** section of `<ProfilePage>` (Task 3.2.1) — it is no longer mounted globally. XP is **off by default** — visitors click "Enable XP" to join; turning it off keeps earned XP. Awards: **10 XP** per page read (completion), **25 XP** per quiz passed, **50 XP** per visualizer interaction. Each item is rewarded **once** (keyed `page:<path>`, `quiz:<id>`, `viz:<id>`), so XP cannot be farmed by re-reading or re-submitting. All state is local (`sdm:xp` + `sdm:xp:enabled`) — no server or leaderboard.
+
+> **Tracking scope:** the three gamification stores only install their event listeners while a component that calls them is mounted. Since the badges now live on `/profile` alone, XP/streak/achievement events are recorded **only while the profile page is open** — reading a doc page or passing a quiz elsewhere does not award XP.
 
 #### Example
 
 ```html
-<!-- Mounted globally at layout-bottom; no author action needed. -->
+<!-- Rendered by ProfilePage; no author action needed. -->
 <XPBadge />
 ```
 
 #### Behavior
 
-[`useXp.ts`](./composables/useXp.ts) exposes frozen `XP_AWARDS`, pure helpers (`makeAwardId`, `normalizeXpState`, `applyXpAward`, `vizIdFromEventTarget`), dispatch helpers (`dispatchQuizPassed`, `dispatchVizCompleted`), and the reactive `useXp()` store. It listens to existing app signals rather than reimplementing tracking: `sdm:completion-changed` (page read), a new `sdm:quiz-passed` event dispatched from `<Quiz>` on a passing score, and a new `sdm:viz-completed` event plus a delegated `[data-viz]` interaction listener (all 11 visualizers carry `data-viz`). Every award emits `sdm:xp-changed`, which the badge shows as a gentle `+XP` live-region toast (reduced-motion aware). The badge is added to `PRINT_HIDE_SELECTORS` so it never appears on paper. Tests: `useXp.spec.ts` (32) and `XPBadge.spec.ts` (9), plus a `Quiz.spec.ts` case for the new event.
+[`useXp.ts`](./composables/useXp.ts) exposes frozen `XP_AWARDS`, pure helpers (`makeAwardId`, `normalizeXpState`, `applyXpAward`, `vizIdFromEventTarget`), dispatch helpers (`dispatchQuizPassed`, `dispatchVizCompleted`), and the reactive `useXp()` store. It listens to existing app signals rather than reimplementing tracking: `sdm:completion-changed` (page read), a new `sdm:quiz-passed` event dispatched from `<Quiz>` on a passing score, and a new `sdm:viz-completed` event plus a delegated `[data-viz]` interaction listener (all 11 visualizers carry `data-viz`). Every award emits `sdm:xp-changed`, which the badge shows as a gentle `+XP` live-region toast. The badge is added to `PRINT_HIDE_SELECTORS` so it never appears on paper. Tests: `useXp.spec.ts` (32) and `XPBadge.spec.ts` (9), plus a `Quiz.spec.ts` case for the new event.
 
 ---
 
 ### `<StreakBadge>`
 
-A small floating badge (stacked above the XP badge on the left) for the opt-in daily-visit streak (Task 3.2.2). Like XP, tracking is **off by default** (`sdm:streak:enabled`); opting in records today's visit immediately. Visiting on consecutive local days grows the streak; a missed day resets it to 1 while the historical `best` is preserved. Re-visiting on the same day is a no-op (idempotent).
+An inline control rendered inside the **Enable tracking** section of `<ProfilePage>` for the opt-in daily-visit streak (Task 3.2.2). Like XP, tracking is **off by default** (`sdm:streak:enabled`); opting in records today's visit immediately. Visiting on consecutive local days grows the streak; a missed day resets it to 1 while the historical `best` is preserved. Re-visiting on the same day is a no-op (idempotent).
 
 ```html
-<!-- Mounted globally at layout-bottom; no author action needed. -->
+<!-- Rendered by ProfilePage; no author action needed. -->
 <StreakBadge />
 ```
 
@@ -804,7 +806,7 @@ A small floating badge (stacked above the XP badge on the left) for the opt-in d
 
 ### `<AchievementBadge>`
 
-A small floating badge (stacked above the streak badge on the left) that opens an achievement panel (Task 3.2.3). Opt-in is **off by default** via its own `sdm:achievements:enabled` flag; unlocking progress is derived from existing local state rather than a separate tracking system:
+An inline control rendered inside the **Enable tracking** section of `<ProfilePage>` that opens an achievement panel (Task 3.2.3). Opt-in is **off by default** via its own `sdm:achievements:enabled` flag; unlocking progress is derived from existing local state rather than a separate tracking system:
 
 | Badge            | Unlocked when                                                                                |
 | :--------------- | :------------------------------------------------------------------------------------------- |
@@ -817,7 +819,7 @@ A small floating badge (stacked above the streak badge on the left) that opens a
 **Note on "25 vizzes":** the site has only 11 distinct visualizers (`VIZ_TOTAL`), and XP is once-per-viz, so "25" is interpreted as **25 viz interactions** rather than 25 distinct vizzes. Every viz interaction (via `[data-viz]` pointer/keyboard or `sdm:viz-completed`) increments a counter; the goal caps at 25.
 
 ```html
-<!-- Mounted globally at layout-bottom; no author action needed. -->
+<!-- Rendered by ProfilePage; no author action needed. -->
 <AchievementBadge />
 ```
 
@@ -829,7 +831,7 @@ A small floating badge (stacked above the streak badge on the left) that opens a
 
 ### `<ProfilePage>`
 
-A local-only profile page at **`/profile`** (Task 3.2.4). Route shell is [`profile.md`](../../profile.md) (`layout: page`, wrapped in `<ClientOnly>` because the data is read from localStorage and a static SSG render would otherwise cause a hydration mismatch). Shows six summary stats (XP, streak/best, badges, quizzes passed, pages completed, viz interactions), all five achievement badges with unlock dates, a merged recent-activity feed, and a JSON export. A "Profile" nav link is in `.vitepress/config.ts`.
+A local-only profile page at **`/profile`** (Task 3.2.4). Route shell is [`profile.md`](../../profile.md) (`layout: page`, wrapped in `<ClientOnly>` because the data is read from localStorage and a static SSG render would otherwise cause a hydration mismatch). Renders the **Enable tracking** section (the `<XPBadge>`, `<StreakBadge>` and `<AchievementBadge>` controls, which are no longer global chrome), six summary stats (XP, streak/best, badges, quizzes passed, pages completed, viz interactions), all five achievement badges with unlock dates, a merged recent-activity feed, and a JSON export. A "Profile" nav link is in `.vitepress/config.ts`.
 
 #### Example
 

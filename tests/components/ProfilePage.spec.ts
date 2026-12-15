@@ -1,7 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import ProfilePage from "../../.vitepress/theme/components/ProfilePage.vue";
-import { ACHIEVEMENTS_STORAGE_KEY } from "../../.vitepress/theme/composables/useAchievements";
+import {
+  ACHIEVEMENT_DEFINITIONS,
+  ACHIEVEMENTS_STORAGE_KEY,
+} from "../../.vitepress/theme/composables/useAchievements";
 import { PROGRESS_STORAGE_KEY } from "../../.vitepress/theme/composables/useProgress";
 import { QUIZ_STORAGE_KEY } from "../../.vitepress/theme/composables/useQuiz";
 import { STREAK_STORAGE_KEY } from "../../.vitepress/theme/composables/useStreak";
@@ -193,5 +199,107 @@ describe("<ProfilePage /> Component (Task 3.2.4)", () => {
 
   it("mounts without a VitePress app context", () => {
     expect(() => mountProfile()).not.toThrow();
+  });
+});
+
+describe("<ProfilePage /> — inline tracking controls", () => {
+  it("renders the three badges in an Enable tracking section", () => {
+    wrapper = mountProfile();
+    const section = wrapper.find(".sdm-profile__tracking");
+    expect(section.exists()).toBe(true);
+    expect(wrapper.text()).toContain("Enable tracking");
+    expect(section.find(".sdm-xp-badge").exists()).toBe(true);
+    expect(section.find(".sdm-streak-badge").exists()).toBe(true);
+    expect(section.find(".sdm-achievements").exists()).toBe(true);
+  });
+
+  it("shows an opt-in button for each system when nothing is enabled", () => {
+    wrapper = mountProfile();
+    expect(wrapper.find(".sdm-xp-badge__enable").text()).toContain("Enable XP");
+    expect(wrapper.find(".sdm-streak-badge__enable").text()).toContain(
+      "Enable streak"
+    );
+    expect(wrapper.find(".sdm-achievements__enable").text()).toContain(
+      "Enable achievements"
+    );
+  });
+
+  it("enabling XP from the profile persists the flag and refreshes the summary", async () => {
+    wrapper = mountProfile();
+    await wrapper.find(".sdm-xp-badge__enable").trigger("click");
+
+    expect(localStorage.getItem("sdm:xp:enabled")).toBe("true");
+    expect(wrapper.find(".sdm-xp-badge__on").exists()).toBe(true);
+  });
+
+  it("enabling the streak records today's visit", async () => {
+    wrapper = mountProfile();
+    await wrapper.find(".sdm-streak-badge__enable").trigger("click");
+
+    expect(localStorage.getItem("sdm:streak:enabled")).toBe("true");
+    expect(wrapper.text()).toContain("1 day streak");
+  });
+
+  it("enabling achievements opens the panel inline", async () => {
+    wrapper = mountProfile();
+    await wrapper.find(".sdm-achievements__enable").trigger("click");
+
+    expect(localStorage.getItem("sdm:achievements:enabled")).toBe("true");
+    const panel = wrapper.find(".sdm-achievements__panel");
+    expect(panel.exists()).toBe(true);
+    expect(panel.findAll(".sdm-achievements__item")).toHaveLength(
+      ACHIEVEMENT_DEFINITIONS.length
+    );
+  });
+
+  it("explains that tracking only runs while this page is open", () => {
+    wrapper = mountProfile();
+    expect(wrapper.find(".sdm-profile__lead").text()).toContain(
+      "only active while this page is open"
+    );
+  });
+});
+
+describe("gamification badges — no longer global chrome", () => {
+  const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+  const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
+  const index = read(".vitepress/theme/index.ts");
+
+  it("does not mount the badges in layout-bottom", () => {
+    const layoutBottom = index.slice(
+      index.indexOf('"layout-bottom"'),
+      index.indexOf('"sidebar-nav-before"')
+    );
+    expect(layoutBottom).not.toContain("XPBadge");
+    expect(layoutBottom).not.toContain("StreakBadge");
+    expect(layoutBottom).not.toContain("AchievementBadge");
+  });
+
+  it("does not eagerly import the badge components", () => {
+    // They now load with the ProfilePage chunk instead of the shared theme
+    // chunk, so no content page downloads them.
+    for (const name of ["XPBadge", "StreakBadge", "AchievementBadge"]) {
+      expect(index).not.toMatch(new RegExp(`import ${name} from`));
+    }
+  });
+
+  it("does not reference the badges anywhere in the theme entry", () => {
+    // Guards against a dangling `app.component("XPBadge", XPBadge)` left
+    // behind after the import was removed — that would be a build error.
+    for (const name of ["XPBadge", "StreakBadge", "AchievementBadge"]) {
+      expect(index).not.toContain(name);
+    }
+  });
+
+  it("renders the badges as flow content, not fixed overlays", () => {
+    for (const [file, selector] of [
+      ["XPBadge.vue", ".sdm-xp-badge {"],
+      ["StreakBadge.vue", ".sdm-streak-badge {"],
+      ["AchievementBadge.vue", ".sdm-achievements {"],
+    ] as const) {
+      const css = read(`.vitepress/theme/components/${file}`);
+      const rule = css.slice(css.indexOf(selector));
+      expect(rule.slice(0, rule.indexOf("}"))).not.toContain("position: fixed");
+    }
   });
 });
