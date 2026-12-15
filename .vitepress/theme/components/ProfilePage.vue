@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useProfile } from "../composables/useProfile";
+import XPBadge from "./XPBadge.vue";
+import StreakBadge from "./StreakBadge.vue";
+import AchievementBadge from "./AchievementBadge.vue";
 
 const { data, refresh, exportJson } = useProfile();
 
@@ -50,9 +53,22 @@ onMounted(refresh);
   <div class="sdm-profile">
     <p class="sdm-profile__lead">
       Your learning stats live entirely in this browser — nothing is sent to a
-      server. Enable XP, streak and achievements in the floating badges to start
-      tracking.
+      server. Tracking is only active while this page is open, so enable it here
+      to start earning.
     </p>
+
+    <section
+      class="sdm-profile__section"
+      aria-labelledby="profile-tracking-title"
+    >
+      <h2 id="profile-tracking-title">Enable tracking</h2>
+      <!-- Re-read the snapshot after any toggle so the summary below updates. -->
+      <div class="sdm-profile__tracking" @click="refresh">
+        <XPBadge />
+        <StreakBadge />
+        <AchievementBadge />
+      </div>
+    </section>
 
     <section class="sdm-profile__section" aria-labelledby="profile-stats-title">
       <h2 id="profile-stats-title">Summary</h2>
@@ -203,6 +219,13 @@ onMounted(refresh);
 
 .sdm-profile__section h2 {
   margin-bottom: 14px;
+}
+
+.sdm-profile__tracking {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .sdm-profile__stats {

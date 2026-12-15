@@ -158,10 +158,7 @@ const recentTitles = computed(() =>
 
 <style scoped>
 .sdm-achievements {
-  position: fixed;
-  bottom: 150px;
-  left: 18px;
-  z-index: 60;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -219,12 +216,8 @@ const recentTitles = computed(() =>
 }
 
 .sdm-achievements__panel {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  margin-bottom: 8px;
-  width: 300px;
-  max-width: calc(100vw - 36px);
+  margin-top: 8px;
+  width: 100%;
   padding: 14px 16px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
@@ -308,29 +301,17 @@ const recentTitles = computed(() =>
 }
 
 .sdm-achievements__status {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  margin-bottom: 6px;
   border-radius: 6px;
   padding: 4px 8px;
   background: var(--sdm-brand-solid);
   color: #fff;
   font-size: 11px;
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.2s ease;
   pointer-events: none;
 }
 
-.sdm-achievements__status:not(:empty) {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sdm-achievements__status {
-    transition: none;
-  }
+.sdm-achievements__status:empty {
+  display: none;
 }
 
 @media print {

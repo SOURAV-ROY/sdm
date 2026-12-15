@@ -94,10 +94,7 @@ const sourceLabel: Record<string, string> = {
 
 <style scoped>
 .sdm-xp-badge {
-  position: fixed;
-  bottom: 18px;
-  left: 18px;
-  z-index: 60;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -164,33 +161,17 @@ const sourceLabel: Record<string, string> = {
 }
 
 .sdm-xp-badge__status {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  margin-bottom: 6px;
   border-radius: 6px;
   padding: 4px 8px;
   background: var(--sdm-brand-solid);
   color: #fff;
   font-size: 11px;
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
   pointer-events: none;
 }
 
-.sdm-xp-badge__status:not(:empty) {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sdm-xp-badge__status {
-    transition: none;
-  }
+.sdm-xp-badge__status:empty {
+  display: none;
 }
 
 @media print {
