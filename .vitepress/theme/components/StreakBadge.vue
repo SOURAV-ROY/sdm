@@ -95,10 +95,7 @@ const label = computed(() =>
 
 <style scoped>
 .sdm-streak-badge {
-  position: fixed;
-  bottom: 84px;
-  left: 18px;
-  z-index: 60;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -165,33 +162,17 @@ const label = computed(() =>
 }
 
 .sdm-streak-badge__status {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  margin-bottom: 6px;
   border-radius: 6px;
   padding: 4px 8px;
   background: var(--sdm-brand-solid);
   color: #fff;
   font-size: 11px;
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
   pointer-events: none;
 }
 
-.sdm-streak-badge__status:not(:empty) {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sdm-streak-badge__status {
-    transition: none;
-  }
+.sdm-streak-badge__status:empty {
+  display: none;
 }
 
 @media print {
