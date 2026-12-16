@@ -621,7 +621,18 @@ graph TD
 
 ---
 
-## 5.6 ✅ Checklist Before Moving On
+## 5.6 Deep Dives in This Module
+
+| Page                                                   | What it covers                                                                                            |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| **[SMPP v3.4 Protocol Reference](./smpp-protocol.md)** | The wire protocol behind every A2P SMS gateway — binds, PDUs, DLRs, encoding, UDH, windowing, error codes |
+| **[Dead Letter Queues](./dead-letter-queues.md)**      | Retry classification, poison pills, re-drive, and DLQ alerting                                            |
+
+> 🎯 **Interviewing for a messaging or CPaaS role?** Read the [SMPP reference](./smpp-protocol.md) first, then drill the [Telecom Messaging Interview Prep](../12-interview-prep/telecom-messaging-interview-prep.md).
+
+---
+
+## 5.7 ✅ Checklist Before Moving On
 
 - [ ] I can explain why async messaging is better than synchronous calls
 - [ ] I understand Kafka partitions and consumer groups
