@@ -362,10 +362,10 @@ Conflict resolution: prefer **last-write-wins** for simple counters; **CRDT** fo
 
 ```mermaid
 flowchart LR
-    P[git push] --> CI["CI<br/>(lint, test, build)"]
-    CI --> IMG[Build & sign image]
+    P["git push"] --> CI["CI<br/>(lint, test, build)"]
+    CI --> IMG["Build & sign image"]
     IMG --> CD["CD<br/>(staging → canary → prod)"]
-    CD --> OBS[Observability<br/>(logs, metrics, traces)]
+    CD --> OBS["Observability<br/>(logs, metrics, traces)"]
     OBS --> P
 
     style CI fill:#C8E6C9
@@ -650,4 +650,5 @@ gantt
 - [Practice Problems](./practice-problems.md) — Node.js / SQL / GraphQL drills
 - [Wrap-Up](./wrap-up.md) — single points of failure, monitoring, future scaling
 - [Trade-offs](./trade-offs.md) — explicit trade-off catalogue
+- [Telecom Messaging Engineer Interview Prep](./telecom-messaging-interview-prep.md) — SMPP, WhatsApp/Viber/Telegram, throughput, and reconciliation drills for messaging-platform roles
 - Topic deep dives: [Caching](./caching.md), [Databases](./databases.md), [Database Scaling](./database-scaling.md), [Load Balancing](./load-balancing.md), [Message Queues](./message-queues.md), [Microservices](./microservices.md), [Storage Systems](./storage-systems.md), [Rate Limiting](./rate-limiting.md), [Security](./security.md), [Network Protocols](./network-protocols.md), [GraphQL vs REST](./graphql-vs-rest.md), [Consistency Patterns](./consistency-patterns.md), [Monitoring & Observability](./monitoring-observability.md)

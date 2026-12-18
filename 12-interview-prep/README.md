@@ -110,6 +110,8 @@ Interviewer rubrics generally assess you on:
 
 **🎯 Full-Stack Path** — End-to-end reference for full-stack loops (frontend, backend, data, mobile, DevOps, system design, behavioural, project walkthrough, 8-week study plan): **[Full-Stack Engineer Interview Prep](full-stack-engineer-interview-prep.md)**
 
+**📡 Telecom / Messaging Path** — Interviewing for an SMS gateway, CPaaS, or channel-integration role? **[Telecom Messaging Engineer Interview Prep](telecom-messaging-interview-prep.md)** drills SMPP depth, WhatsApp/Viber/Telegram rules, throughput, and reconciliation — pair it with the [SMPP v3.4 Protocol Reference](../05-messaging/smpp-protocol.md).
+
 **[📝 Practice Problems](practice-problems.md)** — Coding problems with solutions and diagrams across three areas:
 
 | Area        | Problems Covered                                                        |
