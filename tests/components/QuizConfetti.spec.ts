@@ -49,7 +49,7 @@ describe("<Quiz /> Confetti Integration (Task 2.3.2)", () => {
     const submitBtn = wrapper.find(".sdm-quiz__submit-btn");
     await submitBtn.trigger("click");
 
-    expect(wrapper.vm.score.passed).toBe(true);
+    expect((wrapper.vm as any).score.passed).toBe(true);
     expect(celebrationSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -75,7 +75,7 @@ describe("<Quiz /> Confetti Integration (Task 2.3.2)", () => {
     const submitBtn = wrapper.find(".sdm-quiz__submit-btn");
     await submitBtn.trigger("click");
 
-    expect(wrapper.vm.score.passed).toBe(false);
+    expect((wrapper.vm as any).score.passed).toBe(false);
     expect(celebrationSpy).not.toHaveBeenCalled();
   });
 });

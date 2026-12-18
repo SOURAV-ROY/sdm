@@ -130,6 +130,67 @@ describe("MathFormula — rendering", () => {
     expect(html).toContain("≤");
     expect(html).toContain("≈");
   });
+
+  it("subscripts text groups: \\text{Score}_i", () => {
+    const wrapper = mount(MathFormula, {
+      props: { latex: "\\text{Score}_i" },
+    });
+    const html = wrapper.html();
+    expect(html).toContain("mf-rm");
+    expect(html).toContain("Score");
+    // The _i must become a real mf-sub, not literal "_i" text
+    expect(html).toMatch(/<\/span><span class="mf-sub">i<\/span>/);
+    expect(html).not.toContain("Score</span>_i");
+  });
+
+  it("keeps escaped underscores literal inside \\text{...}", () => {
+    const wrapper = mount(MathFormula, {
+      props: { latex: "\\text{EWMA\\_Latency}" },
+    });
+    const html = wrapper.find(".math-formula__rendered").element.innerHTML;
+    // Renders "EWMA_Latency" — no stray backslash, no subscript mangling
+    expect(html).toContain("EWMA_Latency");
+    expect(html).not.toContain("\\_");
+    // The underscore must stay literal — no mf-sub emitted at all
+    expect(html).not.toContain("mf-sub");
+  });
+
+  it("renders the EWMA load-balancer score formula correctly", () => {
+    const wrapper = mount(MathFormula, {
+      props: {
+        latex:
+          "\\text{Score}\\_i = (\\text{ActiveConnections}\\_i + 1) \\times \\text{EWMA\\_Latency}\\_i",
+      },
+    });
+    const html = wrapper.find(".math-formula__rendered").element.innerHTML;
+    expect(html).toContain("mf-rm");
+    expect(html).toContain("×");
+    // Three real subscripts (Score_i, Connections_i, Latency_i)
+    expect((html.match(/mf-sub/g) || []).length).toBe(3);
+    // Literal underscore preserved inside the EWMA text group
+    expect(html).toContain("EWMA_Latency");
+    expect(html).not.toContain("\\_");
+  });
+
+  it("subscripts Greek letters: \\alpha_i", () => {
+    const wrapper = mount(MathFormula, {
+      props: { latex: "\\alpha_i + \\beta^2" },
+    });
+    const html = wrapper.html();
+    expect(html).toContain("α");
+    expect(html).toContain("mf-sub");
+    expect(html).toContain("mf-sup");
+    // Command name must not be mangled into "\alph"
+    expect(html).not.toContain("alph<");
+  });
+
+  it("superscripts text groups: \\text{cm}^2", () => {
+    const wrapper = mount(MathFormula, {
+      props: { latex: "\\text{cm}^2" },
+    });
+    const html = wrapper.html();
+    expect(html).toMatch(/<\/span><span class="mf-sup">2<\/span>/);
+  });
 });
 
 describe("MathFormula — display vs inline", () => {

@@ -73,7 +73,7 @@ describe("<DifficultyFilter /> Component (Task 3.1.5)", () => {
   it("displays chapter counter and filter keyword without 'chapters' word", async () => {
     const wrapper = mount(DifficultyFilter);
 
-    wrapper.vm.stats = { total: 120, visible: 45 };
+    (wrapper.vm as any).stats = { total: 120, visible: 45 };
     await wrapper.vm.$nextTick();
 
     expect(wrapper.find(".sdm-difficulty-filter__count").text()).toBe("45/120");

@@ -28,6 +28,18 @@ declare module "virtual:pwa-register" {
   ): (() => Promise<void> | void) | undefined;
 }
 
+/** Wildcard shim so tsc accepts .vue SFC imports (runtime handled by Vite). */
+
+declare module "*.vue" {
+  import type { DefineComponent } from "vue";
+  const component: DefineComponent<
+    Record<string, never>,
+    Record<string, never>,
+    unknown
+  >;
+  export default component;
+}
+
 /** Type declaration for vitepress-plugin-mermaid's Vue component. */
 
 declare module "vitepress-plugin-mermaid/Mermaid.vue" {

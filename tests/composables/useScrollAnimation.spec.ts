@@ -106,17 +106,20 @@ describe("useScrollAnimation composable", () => {
       });
 
       expect(window.requestAnimationFrame).toHaveBeenCalled();
-      if (rAFCallback) {
+      // rAFCallback is assigned inside the mock above; TS narrows the
+      // captured variable to `null`, so cast before invoking.
+      const raf = rAFCallback as unknown as FrameRequestCallback | null;
+      if (raf) {
         // Step 1: Start at t=0
-        rAFCallback(1000);
+        raf(1000);
         expect(onUpdate).toHaveBeenCalledWith(0);
 
         // Step 2: Halfway at t=500ms
-        rAFCallback(1500);
+        raf(1500);
         expect(onUpdate).toHaveBeenCalled();
 
         // Step 3: Finish at t=1000ms
-        rAFCallback(2000);
+        raf(2000);
         expect(onUpdate).toHaveBeenCalledWith(100);
         expect(onComplete).toHaveBeenCalled();
       }
@@ -229,7 +232,12 @@ describe("useScrollAnimation composable", () => {
 
       if (observerCb) {
         (observerCb as IntersectionObserverCallback)(
-          [{ isIntersecting: true, target: svg } as IntersectionObserverEntry],
+          [
+            {
+              isIntersecting: true,
+              target: svg,
+            } as unknown as IntersectionObserverEntry,
+          ],
           { unobserve: vi.fn() } as unknown as IntersectionObserver
         );
       }

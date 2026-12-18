@@ -32,6 +32,7 @@ import {
 } from "./composables/useScrollAnimation";
 import { initCardTilt } from "./composables/useCardTilt";
 import { initDarkModeTransition } from "./composables/useDarkModeTransition";
+import { initDiagramThemeTransition } from "./composables/useDiagramThemeTransition";
 import { initHeroGradient } from "./composables/useHeroGradient";
 import { labelRenderedDiagrams } from "./composables/useDiagramA11y";
 import { initHoverPrefetch } from "./composables/useHoverPrefetch";
@@ -167,6 +168,7 @@ export default {
       initSmoothTOCScroll();
       initParallaxHero();
       initDarkModeTransition();
+      initDiagramThemeTransition();
       // Task 4.1.8 — hover/focus prefetch for next/prev pager links.
       initHoverPrefetch();
 
