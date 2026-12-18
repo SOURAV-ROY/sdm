@@ -362,10 +362,10 @@ Conflict resolution: prefer **last-write-wins** for simple counters; **CRDT** fo
 
 ```mermaid
 flowchart LR
-    P[git push] --> CI["CI<br/>(lint, test, build)"]
-    CI --> IMG[Build & sign image]
+    P["git push"] --> CI["CI<br/>(lint, test, build)"]
+    CI --> IMG["Build & sign image"]
     IMG --> CD["CD<br/>(staging → canary → prod)"]
-    CD --> OBS[Observability<br/>(logs, metrics, traces)]
+    CD --> OBS["Observability<br/>(logs, metrics, traces)"]
     OBS --> P
 
     style CI fill:#C8E6C9

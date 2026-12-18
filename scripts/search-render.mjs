@@ -15,16 +15,31 @@
  * VitePress splits the rendered page into MiniSearch sections.
  */
 export function stripSearchNoise(html) {
-  return String(html ?? "")
-    .replace(
-      /<p\b[^>]*class="[^"]*\bsdm-sr-only\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi,
-      ""
-    )
-    .replace(/<mjx-container\b[^>]*>[\s\S]*?<\/mjx-container>/gi, " ")
-    .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, " ")
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&(?:amp|quot|lt|gt|nbsp);|&#\d+;|&#x[0-9a-f]+;/gi, " ");
+  return (
+    String(html ?? "")
+      .replace(
+        /<p\b[^>]*class="[^"]*\bsdm-sr-only\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi,
+        ""
+      )
+      .replace(/<mjx-container\b[^>]*>[\s\S]*?<\/mjx-container>/gi, " ")
+      .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, " ")
+      // Fenced code blocks and Mermaid sources are implementation detail, not
+      // prose — indexing them bloats @localSearchIndexroot past the 2000 kB
+      // chunk budget and hurts result relevance. Code content is HTML-escaped,
+      // so no inner markup can contain a literal </div> or </pre>.
+      .replace(
+        /<div\b[^>]*class="[^"]*\blanguage-[^"]*"[^>]*>[\s\S]*?<\/div>/gi,
+        " "
+      )
+      .replace(
+        /<div\b[^>]*class="[^"]*\bmermaid\b[^"]*"[^>]*>[\s\S]*?<\/div>/gi,
+        " "
+      )
+      .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, " ")
+      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+      .replace(/&#39;|&apos;/gi, "'")
+      .replace(/&(?:amp|quot|lt|gt|nbsp);|&#\d+;|&#x[0-9a-f]+;/gi, " ")
+  );
 }
 
 /**
