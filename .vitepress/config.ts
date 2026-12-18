@@ -291,18 +291,8 @@ export default defineConfig({
       },
     },
     // Pre-bundle Vue for faster dev server cold starts.
-    // `fastdom` (+ its promised extension) is a CJS/UMD transitive dep that
-    // mermaid v11 imports from its lazy chunk. Because `mermaid` itself is
-    // excluded below, Vite would otherwise serve fastdom raw and the browser
-    // throws "does not provide an export named 'default'", leaving every
-    // diagram stuck on its loading placeholder in dev.
     optimizeDeps: {
-      include: [
-        "vue",
-        "fastdom",
-        "fastdom/extensions/fastdom-promised.js",
-        ...MERMAID_OPTIMIZE_DEPS,
-      ],
+      include: ["vue", ...MERMAID_OPTIMIZE_DEPS],
       exclude: ["mermaid", "vitepress-plugin-mermaid"],
     },
   },

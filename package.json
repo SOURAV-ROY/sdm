@@ -68,7 +68,6 @@
     "happy-dom": "^15.11.7",
     "markdown-it-mathjax3": "^4.3.2",
     "markdownlint-cli": "^0.50.0",
-    "mermaid": "^11.17.2",
     "prettier": "^3.8.1",
     "sharp": "^0.35.5",
     "ts-node": "^10.9.2",
@@ -84,6 +83,7 @@
     "animejs": "^4.5.0",
     "canvas-confetti": "^1.9.4",
     "markdown-it": "^14.1.0",
+    "mermaid": "^10.9.5",
     "ts-fsrs": "^6.0.0"
   }
 }
