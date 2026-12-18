@@ -62,7 +62,7 @@ export const RELATED_MIN = 1;
  *     to `/{module}/README`.
  */
 export function normalizeRelated(
-  raw: RelatedInput,
+  raw: RelatedInput | null | undefined,
   fallbackTitle = ""
 ): RelatedConcept | null {
   if (!raw) return null;

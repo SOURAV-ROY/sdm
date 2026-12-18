@@ -370,7 +370,11 @@ export function useFlashcards(options: UseFlashcardsOptions = {}) {
 
     // Call ts-fsrs scheduler
     const repeatRecord = f.repeat(baseCard, now);
-    const updatedCard = repeatRecord[rating].card;
+    // IPreview is deprecated in ts-fsrs and exposes no index signature;
+    // at runtime it is a Record<Rating, RecordLogItem>.
+    const updatedCard = (
+      repeatRecord as unknown as Record<number, { card: Card }>
+    )[rating].card;
 
     // Save updated card
     const newStored = {

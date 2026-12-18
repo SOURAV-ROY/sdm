@@ -53,6 +53,7 @@ import {
   invertTree,
   isSymmetric,
   kthSmallest,
+  TreeNode,
 } from "../../13-dsa/js/trees.js";
 import {
   Heap,
@@ -209,9 +210,9 @@ describe("linked lists", () => {
     expect(listToArray(reverseList(head))).toEqual([4, 3, 2, 1]);
   });
   it("hasCycle / detectCycle", () => {
-    const head = arrayToList([1, 2, 3, 4]);
+    const head = arrayToList([1, 2, 3, 4])!;
     expect(hasCycle(head)).toBe(false);
-    head.next.next.next.next = head.next; // cycle back to node 2
+    head.next!.next!.next!.next = head.next; // cycle back to node 2
     expect(hasCycle(head)).toBe(true);
     expect(detectCycle(head)?.val).toBe(2);
   });
@@ -226,9 +227,9 @@ describe("linked lists", () => {
   });
   it("removeNthFromEnd", () => {
     expect(
-      listToArray(removeNthFromEnd(arrayToList([1, 2, 3, 4, 5]), 2))
+      listToArray(removeNthFromEnd(arrayToList([1, 2, 3, 4, 5])!, 2))
     ).toEqual([1, 2, 3, 5]);
-    expect(listToArray(removeNthFromEnd(arrayToList([1]), 1))).toEqual([]);
+    expect(listToArray(removeNthFromEnd(arrayToList([1])!, 1))).toEqual([]);
   });
   it("middleNode", () => {
     expect(middleNode(arrayToList([1, 2, 3, 4, 5]))?.val).toBe(3);
@@ -243,7 +244,7 @@ describe("linked lists", () => {
   it("ListNode helper", () => {
     const n = new ListNode(7, new ListNode(8));
     expect(n.val).toBe(7);
-    expect(n.next.val).toBe(8);
+    expect(n.next!.val).toBe(8);
   });
 });
 
@@ -333,17 +334,17 @@ describe("trees", () => {
     expect(isValidBST(arrayToTree([1, 1]))).toBe(false);
   });
   it("lowestCommonAncestorBST", () => {
-    const t = arrayToTree([6, 2, 8, 0, 4, 7, 9, null, null, 3, 5]);
-    const find = (node, v) =>
+    const t = arrayToTree([6, 2, 8, 0, 4, 7, 9, null, null, 3, 5])!;
+    const find = (node: TreeNode | null, v: number): TreeNode | null =>
       !node
         ? null
         : node.val === v
           ? node
           : (find(node.left, v) ?? find(node.right, v));
-    const lca = lowestCommonAncestorBST(t, find(t, 2), find(t, 8));
-    expect(lca.val).toBe(6);
-    const lca2 = lowestCommonAncestorBST(t, find(t, 2), find(t, 4));
-    expect(lca2.val).toBe(2);
+    const lca = lowestCommonAncestorBST(t, find(t, 2)!, find(t, 8)!);
+    expect(lca!.val).toBe(6);
+    const lca2 = lowestCommonAncestorBST(t, find(t, 2)!, find(t, 4)!);
+    expect(lca2!.val).toBe(2);
   });
   it("diameterOfBinaryTree", () => {
     expect(diameterOfBinaryTree(arrayToTree([1, 2, 3, 4, 5]))).toBe(3);
@@ -357,7 +358,7 @@ describe("trees", () => {
     expect(isSymmetric(arrayToTree([1, 2, 2, null, 3, null, 3]))).toBe(false);
   });
   it("kthSmallest", () => {
-    const t = arrayToTree([5, 3, 6, 2, 4, null, null, 1]);
+    const t = arrayToTree([5, 3, 6, 2, 4, null, null, 1])!;
     expect(kthSmallest(t, 3)).toBe(3);
     expect(kthSmallest(t, 1)).toBe(1);
     expect(kthSmallest(t, 6)).toBe(6);

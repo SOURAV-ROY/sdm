@@ -17,6 +17,7 @@ import {
   ref,
   shallowRef,
   type Component,
+  type ShallowRef,
 } from "vue";
 
 export interface LazyComponentOptions {
@@ -71,12 +72,15 @@ export function createLazyComponent(
     inheritAttrs: false,
     setup(_props, { attrs }) {
       const anchor = ref<HTMLElement | null>(null);
-      const resolved = shallowRef<Component | null>(null);
+      const resolved: ShallowRef<Component | null> = shallowRef(null);
       let disposed = false;
       let dispose = () => {};
 
       const load = async () => {
-        if (resolved.value) return;
+        // Snapshot into a local — narrowing `resolved.value` here would
+        // otherwise pin its type to `null` for the rest of the function.
+        const alreadyResolved = resolved.value;
+        if (alreadyResolved) return;
         const module = await loader();
         // A real dynamic import() resolves to a module namespace; unwrap its
         // default export before handing it to h().

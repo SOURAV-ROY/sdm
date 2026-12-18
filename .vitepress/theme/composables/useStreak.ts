@@ -182,7 +182,7 @@ export interface UseStreakReturn {
   /** Whether a visit has been recorded today (reactive). */
   visitedToday: ComputedRef<boolean>;
   /** Record today's visit; returns the points gained (1 or 0). */
-  recordToday: () => number;
+  recordToday: (now?: Date) => number;
   enable: () => void;
   disable: () => void;
   reset: () => void;
