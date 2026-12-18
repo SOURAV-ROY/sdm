@@ -67,7 +67,9 @@ describe("useReducedMotion composable", () => {
       expect(wrapper.vm.isReduced).toBe(false);
 
       if (changeHandler) {
-        changeHandler({ matches: true } as MediaQueryListEvent);
+        (changeHandler as unknown as (e: MediaQueryListEvent) => void)({
+          matches: true,
+        } as MediaQueryListEvent);
         expect(wrapper.vm.isReduced).toBe(true);
       }
 

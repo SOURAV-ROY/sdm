@@ -301,8 +301,8 @@ gRPC (Google Remote Procedure Call) is a high-performance RPC framework that:
 flowchart TD
     subgraph REST["REST over HTTP/JSON"]
         direction TB
-        RA["Client sends:\nPOST /users\nContent-Type: application/json\n{\n  \"name\": \"Alice\",\n  \"email\": \"alice@example.com\",\n  \"age\": 30\n}\n= 72 bytes (text)"]
-        RB["Server responds:\n200 OK\n{\n  \"id\": 1,\n  \"name\": \"Alice\",\n  \"status\": \"created\"\n}\n= 48 bytes (text)"]
+        RA["Client sends:\nPOST /users\nContent-Type: application/json\n{\n  #quot;name#quot;: #quot;Alice#quot;,\n  #quot;email#quot;: #quot;alice@example.com#quot;,\n  #quot;age#quot;: 30\n}\n= 72 bytes (text)"]
+        RB["Server responds:\n200 OK\n{\n  #quot;id#quot;: 1,\n  #quot;name#quot;: #quot;Alice#quot;,\n  #quot;status#quot;: #quot;created#quot;\n}\n= 48 bytes (text)"]
         RA --> RB
     end
 

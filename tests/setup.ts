@@ -18,7 +18,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
     unobserve() {}
     disconnect() {}
   }
-  // @ts-expect-error — assigning to a global shim
+  // Assigning a minimal shim; shape intentionally narrower than the DOM type.
   globalThis.ResizeObserver = ResizeObserverShim;
 }
 
@@ -39,7 +39,7 @@ if (typeof globalThis.IntersectionObserver === "undefined") {
       return [];
     }
   }
-  // @ts-expect-error — assigning to a global shim
+  // Assigning a minimal shim; shape intentionally narrower than the DOM type.
   globalThis.IntersectionObserver = IntersectionObserverShim;
 }
 

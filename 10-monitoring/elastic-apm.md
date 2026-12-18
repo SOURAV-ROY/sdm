@@ -258,7 +258,7 @@ gantt
 
     section Payment Service
     Consume Kafka Message       :t5, 120, 10ms
-    Call Stripe API             :crit, t6, after t5, 540ms
+    Stripe API Call             :crit, t6, after t5, 540ms
     Write Payment Record (PG)   :t7, after t6, 45ms
 
     section Notification Svc

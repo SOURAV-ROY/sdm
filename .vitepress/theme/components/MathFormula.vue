@@ -240,6 +240,11 @@ function renderLatex(src: string): string {
   // Normalize whitespace.
   s = s.replace(/\\\\/g, "\n").replace(/\s+/g, " ");
 
+  // Unescape LaTeX escaped punctuation (\_ \% \& \# \{ \} \$) so authors can
+  // write literal characters. Must run before \text extraction; underscores
+  // inside \text{...} bodies are re-protected below so they stay literal.
+  s = s.replace(/\\([_%&#{}$])/g, "$1");
+
   // ── \frac{a}{b} ────────────────────────────────────────────
   s = s.replace(
     /\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g,
@@ -296,14 +301,20 @@ function renderLatex(src: string): string {
   s = s.replace(/\\mathbf\s*\{([^{}]+)\}/g, (_m, body) =>
     boldify(body, "mf-bf")
   );
-  s = s.replace(/\\mathit\s*\{([^{}]+)\}/g, (_m, body) => `<em>${body}</em>`);
+  // Literal-text commands keep their body verbatim — underscores are emitted
+  // as &#95; so the subscript pass below can't mistake them for scripts.
+  const literalText = (body: string) => body.replace(/_/g, "&#95;");
+  s = s.replace(
+    /\\mathit\s*\{([^{}]+)\}/g,
+    (_m, body) => `<em>${literalText(body)}</em>`
+  );
   s = s.replace(
     /\\mathrm\s*\{([^{}]+)\}/g,
-    (_m, body) => `<span class="mf-rm">${body}</span>`
+    (_m, body) => `<span class="mf-rm">${literalText(body)}</span>`
   );
   s = s.replace(
     /\\text\s*\{([^{}]+)\}/g,
-    (_m, body) => `<span class="mf-rm">${body}</span>`
+    (_m, body) => `<span class="mf-rm">${literalText(body)}</span>`
   );
 
   // ── \overline{x} — used inside sqrt ──────────────────────────
@@ -313,34 +324,11 @@ function renderLatex(src: string): string {
       `<span class="mf-overline"><span class="mf-overline-inner">${renderLatex(body)}</span></span>`
   );
 
-  // ── Superscript FIRST: x^2, x^{n-1} ──────────────────────────
-  // Process before subscript so chains like x_i^2 don't lose the caret
-  // when `_` wraps the previous letter in a span.
-  s = s.replace(
-    /([A-Za-z0-9\)\]}])(\^)\s*\{([^{}]+)\}/g,
-    (_m, base, _caret, sup) =>
-      `${escapeHtml(base)}<span class="mf-sup">${renderLatex(sup)}</span>`
-  );
-  s = s.replace(
-    /([A-Za-z0-9\)\]}])(\^)([A-Za-z0-9])/g,
-    (_m, base, _caret, sup) =>
-      `${escapeHtml(base)}<span class="mf-sup">${escapeHtml(sup)}</span>`
-  );
-
-  // ── Subscript: x_i, x_{i+1} ──────────────────────────────────
-  s = s.replace(
-    /([A-Za-z0-9\)\]}])_\s*\{([^{}]+)\}/g,
-    (_m, base, sub) =>
-      `${escapeHtml(base)}<span class="mf-sub">${renderLatex(sub)}</span>`
-  );
-  s = s.replace(
-    /([A-Za-z0-9\)\]}])_\s*([A-Za-z0-9])/g,
-    (_m, base, sub) =>
-      `${escapeHtml(base)}<span class="mf-sub">${escapeHtml(sub)}</span>`
-  );
-
   // ── Named symbols (Greek + ops) — \alpha etc. ─────────────────
-  s = s.replace(/\\([A-Za-z]+)\b/g, (m, name: string) => {
+  // Runs BEFORE the script passes so \alpha_i subscripts the rendered
+  // glyph (</i>) instead of mangling the command name into "\alph".
+  // `(?![A-Za-z0-9])` (not \b) so commands may be followed by `_`/`^`.
+  s = s.replace(/\\([A-Za-z]+)(?![A-Za-z0-9])/g, (m, name: string) => {
     if (GREEK[name]) return `<i>${GREEK[name]}</i>`;
     if (OPS[name]) return `<span class="mf-op">${OPS[name]}</span>`;
     if (FUNCS[name]) {
@@ -349,6 +337,37 @@ function renderLatex(src: string): string {
     }
     return m; // Unknown — leave as-is.
   });
+
+  // ── Superscript FIRST: x^2, x^{n-1} ──────────────────────────
+  // Process before subscript so chains like x_i^2 don't lose the caret
+  // when `_` wraps the previous letter in a span. Closing tags count as
+  // bases so scripts attach to rendered groups (\text{..}, \frac{..}{..},
+  // \alpha, \mathit{..}).
+  const scriptBase = (base: string) =>
+    base.startsWith("</") ? base : escapeHtml(base);
+  const SCRIPT_BASE = "(</span>|</i>|</em>|[A-Za-z0-9\\)\\]}])";
+  s = s.replace(
+    new RegExp(`${SCRIPT_BASE}\\^\\s*\\{([^{}]+)\\}`, "g"),
+    (_m, base, sup) =>
+      `${scriptBase(base)}<span class="mf-sup">${renderLatex(sup)}</span>`
+  );
+  s = s.replace(
+    new RegExp(`${SCRIPT_BASE}(\\^)([A-Za-z0-9])`, "g"),
+    (_m, base, _caret, sup) =>
+      `${scriptBase(base)}<span class="mf-sup">${escapeHtml(sup)}</span>`
+  );
+
+  // ── Subscript: x_i, x_{i+1} ──────────────────────────────────
+  s = s.replace(
+    new RegExp(`${SCRIPT_BASE}_\\s*\\{([^{}]+)\\}`, "g"),
+    (_m, base, sub) =>
+      `${scriptBase(base)}<span class="mf-sub">${renderLatex(sub)}</span>`
+  );
+  s = s.replace(
+    new RegExp(`${SCRIPT_BASE}_\\s*([A-Za-z0-9])`, "g"),
+    (_m, base, sub) =>
+      `${scriptBase(base)}<span class="mf-sub">${escapeHtml(sub)}</span>`
+  );
 
   // ── Punctuation cleanup: collapse stray braces and spaces ─────
   s = s

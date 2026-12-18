@@ -63,11 +63,11 @@ npx vitest run tests/dsa/dsa.spec.ts
 
 ```mermaid
 graph TD
-    A[Problem Input Size n] --> B{n range?}
-    B -->|n ≤ 20| C[Brute force / backtracking OK — 2^n]
-    B -->|n ≤ ~10^3| D[O(n²) acceptable]
-    B -->|n ≤ ~10^5| E[Need O(n) or O(n log n)]
-    B -->|n > 10^6| F[Streaming / O(log n) per op — heaps, balanced trees]
+    A["Problem Input Size n"] --> B{"n range?"}
+    B -->|"n ≤ 20"| C["Brute force / backtracking OK — 2^n"]
+    B -->|"n ≤ ~10^3"| D["O(n²) acceptable"]
+    B -->|"n ≤ ~10^5"| E["Need O(n) or O(n log n)"]
+    B -->|"n > 10^6"| F["Streaming / O(log n) per op — heaps, balanced trees"]
 ```
 
 | Notation     | Name         | Feels like                | Example                  |

@@ -58,12 +58,12 @@ describe("Auto-Generated Quizzes (Task 3.1.2)", () => {
               expect(q.answer.length).toBeGreaterThan(0);
               for (const ans of q.answer) {
                 expect(ans).toBeGreaterThanOrEqual(0);
-                expect(ans).toBeLessThan(q.options.length);
+                expect(ans).toBeLessThan(q.options!.length);
               }
             } else {
               expect(typeof q.answer).toBe("number");
               expect(q.answer).toBeGreaterThanOrEqual(0);
-              expect(q.answer).toBeLessThan(q.options.length);
+              expect(q.answer).toBeLessThan(q.options!.length);
             }
           }
         }

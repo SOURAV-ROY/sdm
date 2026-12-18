@@ -1497,3 +1497,33 @@ html.theme-transition *::after {
   }
 }
 /* PRINT-STYLES:END */
+
+/* ── Smooth diagram fade on theme (dark/light) switch ──────────────────
+ * Mermaid.vue re-renders every mounted diagram when <html> attributes change.
+ * The SVG swap is instant and reads as a layout "jump"; useDiagramThemeTransition
+ * adds .sdm-diagram-fade during that window so diagrams crossfade instead.
+ * `html .mermaid` matches the specificity of `html.theme-transition *` and is
+ * declared later, so the opacity transition wins during theme switches while
+ * the color-morph transition still applies everywhere else. */
+html .mermaid {
+  transition: opacity 0.3s ease !important;
+}
+
+html .mermaid.sdm-diagram-fade {
+  opacity: 0 !important;
+}
+
+/* ── Mermaid render scratch node ──────────────────────────────────────
+ * Mermaid v11 renders each diagram into a temporary `<div id="dmermaid-N">`
+ * appended to <body> while (re)rendering — e.g. on theme switches. It stays
+ * in the DOM for the duration of the async render and its height extends the
+ * document, which scroll anchoring compensates for (the page appears to
+ * "auto scroll"). The node is only a measurement scratchpad — the visible
+ * SVG is a separate clone inside .mermaid — so keep it out of flow. */
+[id^="dmermaid-"] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

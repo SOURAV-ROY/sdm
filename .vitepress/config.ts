@@ -174,7 +174,9 @@ export default defineConfig({
       // whole engine on every page). The real component is registered lazily
       // by the theme and imported on first-diagram intersection.
       MermaidMarkdown(md, { class: "mermaid" });
-      md.use(mathjax3);
+      // markdown-it-mathjax3's PluginSimple type targets @types/markdown-it,
+      // which conflicts with VitePress' bundled markdown-it v14 typings.
+      md.use(mathjax3 as unknown as Parameters<typeof md.use>[0]);
 
       // Task 4.1.3 — serve AVIF/WebP from Markdown images with PNG fallback.
       const defaultImage = md.renderer.rules.image;
@@ -273,10 +275,34 @@ export default defineConfig({
       // looks for `.vitepress/.temp/app.js` by exact name — any renaming
       // or chunk re-routing breaks the server-side rendering step.
       // VitePress already generates content-hashed asset filenames by default.
+      rollupOptions: {
+        onwarn(warning, warn) {
+          // @mermaid-js/core ships a doc comment that mentions `@__PURE__`
+          // in a position Rollup can't use as an annotation. The comment is
+          // stripped harmlessly — silence only this known-benign warning.
+          if (
+            typeof warning.message === "string" &&
+            warning.message.includes("annotation that Rollup cannot interpret")
+          ) {
+            return;
+          }
+          warn(warning);
+        },
+      },
     },
-    // Pre-bundle Vue for faster dev server cold starts
+    // Pre-bundle Vue for faster dev server cold starts.
+    // `fastdom` (+ its promised extension) is a CJS/UMD transitive dep that
+    // mermaid v11 imports from its lazy chunk. Because `mermaid` itself is
+    // excluded below, Vite would otherwise serve fastdom raw and the browser
+    // throws "does not provide an export named 'default'", leaving every
+    // diagram stuck on its loading placeholder in dev.
     optimizeDeps: {
-      include: ["vue", ...MERMAID_OPTIMIZE_DEPS],
+      include: [
+        "vue",
+        "fastdom",
+        "fastdom/extensions/fastdom-promised.js",
+        ...MERMAID_OPTIMIZE_DEPS,
+      ],
       exclude: ["mermaid", "vitepress-plugin-mermaid"],
     },
   },

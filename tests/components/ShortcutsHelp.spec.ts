@@ -40,9 +40,9 @@ describe("<ShortcutsHelp /> Component (Task 3.1.10)", () => {
 
   it("lists every registered shortcut in the help dialog", async () => {
     const w = mountHelp();
-    w.vm.openHelp();
-    await w.vm.$nextTick();
-    await w.vm.$nextTick();
+    (w.vm as any).openHelp();
+    await (w.vm as any).$nextTick();
+    await (w.vm as any).$nextTick();
 
     const rows = document.querySelectorAll(".sdm-shortcuts-help__row");
     expect(rows.length).toBe(KEYBOARD_SHORTCUTS.length);
@@ -55,19 +55,19 @@ describe("<ShortcutsHelp /> Component (Task 3.1.10)", () => {
     const w = mountHelp();
 
     window.dispatchEvent(key("?"));
-    await w.vm.$nextTick();
-    expect(w.vm.open).toBe(true);
+    await (w.vm as any).$nextTick();
+    expect((w.vm as any).open).toBe(true);
 
     window.dispatchEvent(key("Escape"));
-    await w.vm.$nextTick();
-    expect(w.vm.open).toBe(false);
+    await (w.vm as any).$nextTick();
+    expect((w.vm as any).open).toBe(false);
   });
 
   it("exposes an accessible dialog with a labelled title and close button", async () => {
     const w = mountHelp();
-    w.vm.openHelp();
-    await w.vm.$nextTick();
-    await w.vm.$nextTick();
+    (w.vm as any).openHelp();
+    await (w.vm as any).$nextTick();
+    await (w.vm as any).$nextTick();
 
     const dialog = document.querySelector('[role="dialog"]');
     expect(dialog).not.toBeNull();
@@ -85,26 +85,26 @@ describe("<ShortcutsHelp /> Component (Task 3.1.10)", () => {
 
   it("closes when the backdrop is clicked", async () => {
     const w = mountHelp();
-    w.vm.openHelp();
-    await w.vm.$nextTick();
-    await w.vm.$nextTick();
+    (w.vm as any).openHelp();
+    await (w.vm as any).$nextTick();
+    await (w.vm as any).$nextTick();
 
     const backdrop = document.querySelector(
       ".sdm-shortcuts-help__backdrop"
     ) as HTMLElement;
     backdrop.click();
-    await w.vm.$nextTick();
-    expect(w.vm.open).toBe(false);
+    await (w.vm as any).$nextTick();
+    expect((w.vm as any).open).toBe(false);
   });
 
   it("locks body scroll while open and restores it on close", async () => {
     const w = mountHelp();
-    w.vm.openHelp();
-    await w.vm.$nextTick();
+    (w.vm as any).openHelp();
+    await (w.vm as any).$nextTick();
     expect(document.body.style.overflow).toBe("hidden");
 
-    w.vm.closeHelp();
-    await w.vm.$nextTick();
+    (w.vm as any).closeHelp();
+    await (w.vm as any).$nextTick();
     expect(document.body.style.overflow).toBe("");
   });
 
@@ -112,13 +112,13 @@ describe("<ShortcutsHelp /> Component (Task 3.1.10)", () => {
     const w = mountHelp();
 
     window.dispatchEvent(key("g"));
-    await w.vm.$nextTick();
-    expect(w.vm.chordArmed).toBe(true);
+    await (w.vm as any).$nextTick();
+    expect((w.vm as any).chordArmed).toBe(true);
     expect(w.text()).toContain("home");
 
     window.dispatchEvent(key("h"));
-    await w.vm.$nextTick();
-    expect(w.vm.chordArmed).toBe(false);
+    await (w.vm as any).$nextTick();
+    expect((w.vm as any).chordArmed).toBe(false);
   });
 
   it("removes its listeners and restores scroll on unmount", () => {
